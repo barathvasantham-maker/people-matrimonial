@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.process-profile-photo]
 verify_jwt = false
+
+[functions.process-payout]
+verify_jwt = true

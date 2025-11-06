@@ -7,6 +7,7 @@ import AgentHome from './agent/AgentHome';
 import ManageProfiles from './agent/ManageProfiles';
 import Leads from './agent/Leads';
 import Wallet from './agent/Wallet';
+import RequestPayout from './agent/RequestPayout';
 
 const AgentDashboard = () => {
   const { user, loading, signOut, userRole } = useAuth();
@@ -55,6 +56,7 @@ const AgentDashboard = () => {
           <Route path="profiles" element={<ManageProfiles />} />
           <Route path="leads" element={<Leads />} />
           <Route path="wallet" element={<Wallet />} />
+          <Route path="request-payout" element={<RequestPayout />} />
         </Routes>
       </div>
     </div>

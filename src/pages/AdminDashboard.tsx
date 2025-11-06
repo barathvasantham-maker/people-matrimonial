@@ -293,6 +293,9 @@ const AdminDashboard = () => {
               <Link to="/admin/agents">
                 <Button variant="ghost" size="sm">Agents</Button>
               </Link>
+              <Link to="/admin/payouts">
+                <Button variant="ghost" size="sm">Payouts</Button>
+              </Link>
             </nav>
             <div className="flex items-center gap-3 border-l pl-4">
               <span className="text-sm text-muted-foreground">{user.email}</span>
@@ -311,6 +314,7 @@ const AdminDashboard = () => {
           <Route index element={<AdminHome />} />
           <Route path="configs" element={<Configs />} />
           <Route path="agents" element={<Agents />} />
+          <Route path="payouts" element={<PayoutRequests />} />
         </Routes>
       </div>
     </div>

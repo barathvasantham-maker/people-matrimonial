@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -23,18 +20,11 @@ interface Transaction {
 
 const Wallet = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [minPayoutThreshold, setMinPayoutThreshold] = useState(50000); // ₹500 default
-  const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
-  const [payoutForm, setPayoutForm] = useState({
-    amount: '',
-    method: 'bank_transfer',
-    bankAccount: '',
-    bankIfsc: '',
-    upiId: '',
-  });
 
   useEffect(() => {
     if (user) {
@@ -83,55 +73,6 @@ const Wallet = () => {
     setLoading(false);
   };
 
-  const handlePayoutRequest = async () => {
-    const amount = parseFloat(payoutForm.amount) * 100; // Convert to paise
-
-    if (amount < minPayoutThreshold) {
-      toast.error(`Minimum payout amount is ₹${(minPayoutThreshold / 100).toFixed(2)}`);
-      return;
-    }
-
-    if (amount > balance) {
-      toast.error('Insufficient balance');
-      return;
-    }
-
-    if (payoutForm.method === 'bank_transfer' && (!payoutForm.bankAccount || !payoutForm.bankIfsc)) {
-      toast.error('Please provide bank account details');
-      return;
-    }
-
-    if (payoutForm.method === 'upi' && !payoutForm.upiId) {
-      toast.error('Please provide UPI ID');
-      return;
-    }
-
-    const { error } = await supabase.from('payout_requests').insert([{
-      agent_user_id: user?.id!,
-      amount_minor_units: amount,
-      payout_method: payoutForm.method as 'bank' | 'upi',
-      bank_account: payoutForm.method === 'bank_transfer' ? payoutForm.bankAccount : null,
-      bank_ifsc: payoutForm.method === 'bank_transfer' ? payoutForm.bankIfsc : null,
-      upi_id: payoutForm.method === 'upi' ? payoutForm.upiId : null,
-      status: 'pending',
-    }]);
-
-    if (error) {
-      toast.error('Failed to submit payout request');
-    } else {
-      toast.success('Payout request submitted successfully');
-      setIsPayoutModalOpen(false);
-      setPayoutForm({
-        amount: '',
-        method: 'bank_transfer',
-        bankAccount: '',
-        bankIfsc: '',
-        upiId: '',
-      });
-      fetchWalletData();
-    }
-  };
-
   const formatCurrency = (minorUnits: number) => {
     return `₹${(minorUnits / 100).toFixed(2)}`;
   };
@@ -160,12 +101,23 @@ const Wallet = () => {
             </div>
             <WalletIcon className="h-16 w-16 text-primary" />
           </div>
-          <div className="mt-6 flex gap-3">
-            <Dialog open={isPayoutModalOpen} onOpenChange={setIsPayoutModalOpen}>
-              <DialogTrigger asChild>
-                <Button 
-                  size="lg" 
-                  disabled={balance < minPayoutThreshold}
+          <div className="mt-6">
+            <Button 
+              size="lg" 
+              disabled={balance < minPayoutThreshold}
+              className="w-full"
+              onClick={() => navigate('/agent/request-payout')}
+            >
+              Request Payout
+            </Button>
+            {balance < minPayoutThreshold && (
+              <p className="text-xs text-muted-foreground mt-2 text-center">
+                Minimum balance required: {formatCurrency(minPayoutThreshold)}
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
                   className="flex-1"
                 >
                   Request Payout

@@ -14,6 +14,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import Search from "./pages/Search";
 import ProfileView from "./pages/ProfileView";
 import ProfileSettings from "./pages/ProfileSettings";
+import RequestPayout from "./pages/agent/RequestPayout";
+import PayoutRequests from "./pages/admin/PayoutRequests";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
