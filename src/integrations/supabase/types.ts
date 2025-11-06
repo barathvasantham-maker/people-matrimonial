@@ -183,6 +183,48 @@ export type Database = {
         }
         Relationships: []
       }
+      payments_meta: {
+        Row: {
+          amount_minor_units: number
+          buyer_user_id: string
+          created_at: string
+          currency: string
+          order_id: string
+          profile_id: string
+        }
+        Insert: {
+          amount_minor_units: number
+          buyer_user_id: string
+          created_at?: string
+          currency?: string
+          order_id: string
+          profile_id: string
+        }
+        Update: {
+          amount_minor_units?: number
+          buyer_user_id?: string
+          created_at?: string
+          currency?: string
+          order_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_meta_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_meta_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payout_requests: {
         Row: {
           admin_note: string | null
