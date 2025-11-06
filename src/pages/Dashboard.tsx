@@ -110,6 +110,19 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/profile/settings')}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5 text-accent" />
+                Privacy Settings
+              </CardTitle>
+              <CardDescription>Manage photo privacy and visibility</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="outline" className="w-full">Privacy Settings</Button>
+            </CardContent>
+          </Card>
+
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/dashboard/preferences')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
