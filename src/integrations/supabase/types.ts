@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      agents_overrides: {
+        Row: {
+          agent_user_id: string
+          commission_pct: number
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          agent_user_id: string
+          commission_pct: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          agent_user_id?: string
+          commission_pct?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agents_overrides_agent_user_id_fkey"
+            columns: ["agent_user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
