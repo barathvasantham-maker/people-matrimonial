@@ -14,16 +14,803 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          diff_json: Json | null
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          diff_json?: Json | null
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          diff_json?: Json | null
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      configs: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          value_json: Json
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          value_json: Json
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          value_json?: Json
+        }
+        Relationships: []
+      }
+      contact_unlocks: {
+        Row: {
+          buyer_user_id: string
+          created_at: string
+          currency: string
+          id: string
+          managed_by_agent_id: string | null
+          payment_order_id: string | null
+          payment_receipt_id: string | null
+          price_minor_units: number
+          profile_id: string
+          provider: Database["public"]["Enums"]["payment_provider"]
+          status: Database["public"]["Enums"]["payment_status"]
+          unlocked_at: string | null
+        }
+        Insert: {
+          buyer_user_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          managed_by_agent_id?: string | null
+          payment_order_id?: string | null
+          payment_receipt_id?: string | null
+          price_minor_units: number
+          profile_id: string
+          provider: Database["public"]["Enums"]["payment_provider"]
+          status?: Database["public"]["Enums"]["payment_status"]
+          unlocked_at?: string | null
+        }
+        Update: {
+          buyer_user_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          managed_by_agent_id?: string | null
+          payment_order_id?: string | null
+          payment_receipt_id?: string | null
+          price_minor_units?: number
+          profile_id?: string
+          provider?: Database["public"]["Enums"]["payment_provider"]
+          status?: Database["public"]["Enums"]["payment_status"]
+          unlocked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_unlocks_buyer_user_id_fkey"
+            columns: ["buyer_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_unlocks_managed_by_agent_id_fkey"
+            columns: ["managed_by_agent_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_unlocks_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_unlocks_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          provider: Database["public"]["Enums"]["payment_provider"]
+          raw_webhook_json: Json | null
+          signature_json: Json | null
+          status: Database["public"]["Enums"]["payment_status"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          provider: Database["public"]["Enums"]["payment_provider"]
+          raw_webhook_json?: Json | null
+          signature_json?: Json | null
+          status: Database["public"]["Enums"]["payment_status"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          provider?: Database["public"]["Enums"]["payment_provider"]
+          raw_webhook_json?: Json | null
+          signature_json?: Json | null
+          status?: Database["public"]["Enums"]["payment_status"]
+        }
+        Relationships: []
+      }
+      payout_requests: {
+        Row: {
+          admin_note: string | null
+          agent_user_id: string
+          amount_minor_units: number
+          bank_account: string | null
+          bank_ifsc: string | null
+          created_at: string
+          currency: string
+          id: string
+          payout_method: Database["public"]["Enums"]["payout_method"]
+          processed_at: string | null
+          status: Database["public"]["Enums"]["payout_status"]
+          upi_id: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          agent_user_id: string
+          amount_minor_units: number
+          bank_account?: string | null
+          bank_ifsc?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          payout_method: Database["public"]["Enums"]["payout_method"]
+          processed_at?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          upi_id?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          agent_user_id?: string
+          amount_minor_units?: number
+          bank_account?: string | null
+          bank_ifsc?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          payout_method?: Database["public"]["Enums"]["payout_method"]
+          processed_at?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          upi_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payout_requests_agent_user_id_fkey"
+            columns: ["agent_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      preferences: {
+        Row: {
+          castes: string[] | null
+          cities: string[] | null
+          countries: string[] | null
+          created_at: string
+          education_levels: string[] | null
+          has_horoscope: boolean | null
+          id: string
+          marital_statuses: string[] | null
+          max_age: number | null
+          max_height: number | null
+          min_age: number | null
+          min_height: number | null
+          professions: string[] | null
+          religions: string[] | null
+          states: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          castes?: string[] | null
+          cities?: string[] | null
+          countries?: string[] | null
+          created_at?: string
+          education_levels?: string[] | null
+          has_horoscope?: boolean | null
+          id?: string
+          marital_statuses?: string[] | null
+          max_age?: number | null
+          max_height?: number | null
+          min_age?: number | null
+          min_height?: number | null
+          professions?: string[] | null
+          religions?: string[] | null
+          states?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          castes?: string[] | null
+          cities?: string[] | null
+          countries?: string[] | null
+          created_at?: string
+          education_levels?: string[] | null
+          has_horoscope?: boolean | null
+          id?: string
+          marital_statuses?: string[] | null
+          max_age?: number | null
+          max_height?: number | null
+          min_age?: number | null
+          min_height?: number | null
+          professions?: string[] | null
+          religions?: string[] | null
+          states?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_views: {
+        Row: {
+          id: string
+          profile_id: string
+          viewed_at: string
+          viewer_user_id: string
+        }
+        Insert: {
+          id?: string
+          profile_id: string
+          viewed_at?: string
+          viewer_user_id: string
+        }
+        Update: {
+          id?: string
+          profile_id?: string
+          viewed_at?: string
+          viewer_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_views_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_views_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_views_viewer_user_id_fkey"
+            columns: ["viewer_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          about: string | null
+          caste: string | null
+          city: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          contact_whatsapp: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string
+          education: string | null
+          gender: Database["public"]["Enums"]["gender"]
+          height_cm: number | null
+          horoscope_data: Json | null
+          id: string
+          income_range: string | null
+          languages: string[] | null
+          managed_by_agent_id: string | null
+          marital_status: Database["public"]["Enums"]["marital_status"]
+          mother_tongue: string | null
+          owner_user_id: string
+          photos: string[] | null
+          privacy: Database["public"]["Enums"]["privacy_level"]
+          profession: string | null
+          religion: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["profile_status"]
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          about?: string | null
+          caste?: string | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          contact_whatsapp?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth: string
+          education?: string | null
+          gender: Database["public"]["Enums"]["gender"]
+          height_cm?: number | null
+          horoscope_data?: Json | null
+          id?: string
+          income_range?: string | null
+          languages?: string[] | null
+          managed_by_agent_id?: string | null
+          marital_status: Database["public"]["Enums"]["marital_status"]
+          mother_tongue?: string | null
+          owner_user_id: string
+          photos?: string[] | null
+          privacy?: Database["public"]["Enums"]["privacy_level"]
+          profession?: string | null
+          religion?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          about?: string | null
+          caste?: string | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          contact_whatsapp?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string
+          education?: string | null
+          gender?: Database["public"]["Enums"]["gender"]
+          height_cm?: number | null
+          horoscope_data?: Json | null
+          id?: string
+          income_range?: string | null
+          languages?: string[] | null
+          managed_by_agent_id?: string | null
+          marital_status?: Database["public"]["Enums"]["marital_status"]
+          mother_tongue?: string | null
+          owner_user_id?: string
+          photos?: string[] | null
+          privacy?: Database["public"]["Enums"]["privacy_level"]
+          profession?: string | null
+          religion?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_managed_by_agent_id_fkey"
+            columns: ["managed_by_agent_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          reason: string
+          reporter_user_id: string | null
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["report_status"]
+          target_profile_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_user_id?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          target_profile_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_user_id?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          target_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_user_id_fkey"
+            columns: ["reporter_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_profile_id_fkey"
+            columns: ["target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_profile_id_fkey"
+            columns: ["target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shortlists: {
+        Row: {
+          created_at: string
+          id: string
+          profile_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          profile_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          profile_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shortlists_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shortlists_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shortlists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      users: {
+        Row: {
+          country: string | null
+          created_at: string
+          email: string
+          id: string
+          is_email_verified: boolean | null
+          is_phone_verified: boolean | null
+          kyc_approved: boolean | null
+          language: string | null
+          phone: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          timezone: string | null
+          updated_at: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          email: string
+          id: string
+          is_email_verified?: boolean | null
+          is_phone_verified?: boolean | null
+          kyc_approved?: boolean | null
+          language?: string | null
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          timezone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          is_email_verified?: boolean | null
+          is_phone_verified?: boolean | null
+          kyc_approved?: boolean | null
+          language?: string | null
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          timezone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      wallet_txns: {
+        Row: {
+          amount_minor_units: number
+          created_at: string
+          direction: Database["public"]["Enums"]["transaction_direction"]
+          id: string
+          note: string | null
+          reference_id: string | null
+          source: Database["public"]["Enums"]["transaction_source"]
+          wallet_id: string
+        }
+        Insert: {
+          amount_minor_units: number
+          created_at?: string
+          direction: Database["public"]["Enums"]["transaction_direction"]
+          id?: string
+          note?: string | null
+          reference_id?: string | null
+          source: Database["public"]["Enums"]["transaction_source"]
+          wallet_id: string
+        }
+        Update: {
+          amount_minor_units?: number
+          created_at?: string
+          direction?: Database["public"]["Enums"]["transaction_direction"]
+          id?: string
+          note?: string | null
+          reference_id?: string | null
+          source?: Database["public"]["Enums"]["transaction_source"]
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_txns_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          balance_minor_units: number
+          currency: string
+          id: string
+          owner_id: string | null
+          owner_type: Database["public"]["Enums"]["wallet_owner_type"]
+          updated_at: string
+        }
+        Insert: {
+          balance_minor_units?: number
+          currency?: string
+          id?: string
+          owner_id?: string | null
+          owner_type: Database["public"]["Enums"]["wallet_owner_type"]
+          updated_at?: string
+        }
+        Update: {
+          balance_minor_units?: number
+          currency?: string
+          id?: string
+          owner_id?: string | null
+          owner_type?: Database["public"]["Enums"]["wallet_owner_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      profiles_safe: {
+        Row: {
+          about: string | null
+          caste: string | null
+          city: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          contact_whatsapp: string | null
+          country: string | null
+          created_at: string | null
+          date_of_birth: string | null
+          education: string | null
+          gender: Database["public"]["Enums"]["gender"] | null
+          height_cm: number | null
+          horoscope_data: Json | null
+          id: string | null
+          income_range: string | null
+          languages: string[] | null
+          managed_by_agent_id: string | null
+          marital_status: Database["public"]["Enums"]["marital_status"] | null
+          mother_tongue: string | null
+          owner_user_id: string | null
+          photos: string[] | null
+          privacy: Database["public"]["Enums"]["privacy_level"] | null
+          profession: string | null
+          religion: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["profile_status"] | null
+          updated_at: string | null
+          video_url: string | null
+        }
+        Insert: {
+          about?: string | null
+          caste?: string | null
+          city?: string | null
+          contact_email?: never
+          contact_phone?: never
+          contact_whatsapp?: never
+          country?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          education?: string | null
+          gender?: Database["public"]["Enums"]["gender"] | null
+          height_cm?: number | null
+          horoscope_data?: Json | null
+          id?: string | null
+          income_range?: string | null
+          languages?: string[] | null
+          managed_by_agent_id?: string | null
+          marital_status?: Database["public"]["Enums"]["marital_status"] | null
+          mother_tongue?: string | null
+          owner_user_id?: string | null
+          photos?: string[] | null
+          privacy?: Database["public"]["Enums"]["privacy_level"] | null
+          profession?: string | null
+          religion?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["profile_status"] | null
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          about?: string | null
+          caste?: string | null
+          city?: string | null
+          contact_email?: never
+          contact_phone?: never
+          contact_whatsapp?: never
+          country?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          education?: string | null
+          gender?: Database["public"]["Enums"]["gender"] | null
+          height_cm?: number | null
+          horoscope_data?: Json | null
+          id?: string | null
+          income_range?: string | null
+          languages?: string[] | null
+          managed_by_agent_id?: string | null
+          marital_status?: Database["public"]["Enums"]["marital_status"] | null
+          mother_tongue?: string | null
+          owner_user_id?: string | null
+          photos?: string[] | null
+          privacy?: Database["public"]["Enums"]["privacy_level"] | null
+          profession?: string | null
+          religion?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["profile_status"] | null
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_managed_by_agent_id_fkey"
+            columns: ["managed_by_agent_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      can_view_contact: {
+        Args: { _profile_id: string; _viewer_id: string }
+        Returns: boolean
+      }
+      has_unlocked: {
+        Args: { _profile_id: string; _viewer_id: string }
+        Returns: boolean
+      }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_agent: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "user" | "agent" | "admin"
+      gender: "male" | "female" | "other"
+      marital_status: "never_married" | "divorced" | "widowed" | "separated"
+      payment_provider: "razorpay" | "stripe" | "paypal" | "dummy"
+      payment_status: "pending" | "success" | "failed"
+      payout_method: "upi" | "bank"
+      payout_status: "pending" | "approved" | "rejected" | "paid"
+      privacy_level: "public" | "blurred" | "private"
+      profile_status: "draft" | "active" | "paused" | "blocked"
+      report_status: "open" | "under_review" | "resolved" | "rejected"
+      transaction_direction: "credit" | "debit"
+      transaction_source: "contact_unlock" | "manual_adjust" | "payout"
+      wallet_owner_type: "agent" | "platform"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +937,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["user", "agent", "admin"],
+      gender: ["male", "female", "other"],
+      marital_status: ["never_married", "divorced", "widowed", "separated"],
+      payment_provider: ["razorpay", "stripe", "paypal", "dummy"],
+      payment_status: ["pending", "success", "failed"],
+      payout_method: ["upi", "bank"],
+      payout_status: ["pending", "approved", "rejected", "paid"],
+      privacy_level: ["public", "blurred", "private"],
+      profile_status: ["draft", "active", "paused", "blocked"],
+      report_status: ["open", "under_review", "resolved", "rejected"],
+      transaction_direction: ["credit", "debit"],
+      transaction_source: ["contact_unlock", "manual_adjust", "payout"],
+      wallet_owner_type: ["agent", "platform"],
+    },
   },
 } as const
