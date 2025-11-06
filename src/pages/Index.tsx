@@ -18,7 +18,7 @@ const Index = () => {
           <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">People Matrimony</Link>
           <nav className="hidden md:flex items-center gap-6">
             <Link to="/search" className="text-foreground/80 hover:text-foreground transition-colors">
-              Search
+              Find Partner Here
             </Link>
             <Link to="/pricing" className="text-foreground/80 hover:text-foreground transition-colors">
               Pricing
