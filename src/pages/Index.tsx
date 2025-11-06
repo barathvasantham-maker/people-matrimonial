@@ -4,24 +4,18 @@ import { Input } from '@/components/ui/input';
 import { Search, Heart, Shield, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
   };
-
-  return (
-    <div className="min-h-screen">
+  return <div className="min-h-screen">
       {/* Header */}
       <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            SaathMatch
-          </Link>
+          <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">People Matrimony</Link>
           <nav className="hidden md:flex items-center gap-6">
             <Link to="/search" className="text-foreground/80 hover:text-foreground transition-colors">
               Search
@@ -60,12 +54,7 @@ const Index = () => {
             {/* Hero Search */}
             <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
               <div className="flex gap-2 bg-card p-2 rounded-lg shadow-card border">
-                <Input
-                  placeholder="Search by city, profession, religion..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-0 focus-visible:ring-0"
-                />
+                <Input placeholder="Search by city, profession, religion..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="border-0 focus-visible:ring-0" />
                 <Button type="submit" size="lg">
                   <Search className="h-5 w-5 mr-2" />
                   Search
@@ -170,8 +159,6 @@ const Index = () => {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
