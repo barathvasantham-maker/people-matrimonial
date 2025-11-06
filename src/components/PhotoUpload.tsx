@@ -29,43 +29,50 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
     setUploading(true);
 
     try {
-      // Read file as base64
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const imageData = e.target?.result as string;
-        const filename = `photo-${Date.now()}.jpg`;
+      // Upload original to private bucket first
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/${profileId}-${Date.now()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('profile-photos-original')
+        .upload(fileName, file, { upsert: true });
 
-        // Call processing edge function
-        const { data, error } = await supabase.functions.invoke('process-profile-photo', {
-          body: {
-            imageData,
-            userId: user.id,
-            filename,
-            privacy: selectedPrivacy,
-            addWatermark,
-          },
-        });
+      if (uploadError) throw uploadError;
 
-        if (error) throw error;
+      // Get public URL of original
+      const { data: { publicUrl } } = supabase.storage
+        .from('profile-photos-original')
+        .getPublicUrl(fileName);
 
-        // Update profile with new photo URL
-        const updatedPhotos = [...currentPhotos, data.publicUrl];
-        
-        const { error: updateError } = await supabase
-          .from('profiles')
-          .update({ 
-            photos: updatedPhotos,
-            privacy: selectedPrivacy,
-          })
-          .eq('id', profileId);
+      // Call processing edge function
+      const { data, error } = await supabase.functions.invoke('process-profile-photo', {
+        body: {
+          photoUrl: publicUrl,
+          userId: user.id,
+          profileId,
+          privacy: selectedPrivacy,
+          addWatermark,
+        },
+      });
 
-        if (updateError) throw updateError;
+      if (error) throw error;
 
-        toast.success('Photo uploaded successfully');
-        onPhotosUpdated(updatedPhotos, selectedPrivacy);
-      };
+      // Add processed photo URL to profile
+      const newPhotoUrl = data.publicUrl || publicUrl;
+      const updatedPhotos = [...currentPhotos, newPhotoUrl];
+      
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ 
+          photos: updatedPhotos,
+          privacy: selectedPrivacy,
+        })
+        .eq('id', profileId);
 
-      reader.readAsDataURL(file);
+      if (updateError) throw updateError;
+
+      toast.success('Photo uploaded successfully');
+      onPhotosUpdated(updatedPhotos, selectedPrivacy);
     } catch (error: any) {
       console.error('Upload error:', error);
       toast.error(error.message || 'Failed to upload photo');
@@ -100,16 +107,43 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
           <h3 className="text-lg font-semibold mb-4">Profile Photos</h3>
           
           {/* Current Photos */}
-          <div className="grid grid-cols-3 gap-4 mb-4">
-            {currentPhotos.map((photo, index) => (
-              <div key={index} className="aspect-square rounded-lg overflow-hidden bg-muted">
-                <img src={photo} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
+          {currentPhotos.length > 0 && (
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              {currentPhotos.map((photo, index) => (
+                <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-muted group">
+                  <img src={photo} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={async () => {
+                        const updatedPhotos = currentPhotos.filter((_, i) => i !== index);
+                        const { error } = await supabase
+                          .from('profiles')
+                          .update({ photos: updatedPhotos })
+                          .eq('id', profileId);
+                        if (!error) {
+                          toast.success('Photo removed');
+                          onPhotosUpdated(updatedPhotos, selectedPrivacy);
+                        }
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {currentPhotos.length === 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              <ImageIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
+              <p>No photos uploaded yet</p>
+            </div>
+          )}
 
           {/* Upload Button */}
-          <div className="border-2 border-dashed border-muted rounded-lg p-8 text-center">
+          <div className="border-2 border-dashed rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
             <input
               type="file"
               accept="image/*"
@@ -118,12 +152,12 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
               className="hidden"
               id="photo-upload"
             />
-            <label htmlFor="photo-upload" className="cursor-pointer">
+            <label htmlFor="photo-upload" className={uploading ? "cursor-not-allowed" : "cursor-pointer"}>
               <div className="flex flex-col items-center gap-3">
                 {uploading ? (
                   <>
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                    <p className="text-sm text-muted-foreground">Uploading...</p>
+                    <p className="text-sm text-muted-foreground">Processing photo...</p>
                   </>
                 ) : (
                   <>
