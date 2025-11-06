@@ -13,6 +13,7 @@ import AgentDashboard from "./pages/AgentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Search from "./pages/Search";
 import ProfileView from "./pages/ProfileView";
+import ProfileSettings from "./pages/ProfileSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
               <Route path="/auth/signin" element={<SignIn />} />
               <Route path="/auth/signup" element={<SignUp />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/profile/settings" element={<ProfileSettings />} />
               <Route path="/agent/*" element={<AgentDashboard />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="/search" element={<Search />} />

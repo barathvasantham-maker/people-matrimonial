@@ -170,7 +170,14 @@ const ProfileView = () => {
                   <img
                     src={profile.photos[0]}
                     alt="Profile"
-                    className={`w-full h-full object-cover ${profile.privacy === 'blurred' && !hasUnlocked ? 'blur-xl' : ''}`}
+                    className={`w-full h-full object-cover ${
+                      profile.privacy === 'blurred' && !hasUnlocked ? 'blur-xl' : ''
+                    }`}
+                    style={
+                      profile.privacy === 'blurred' && !hasUnlocked
+                        ? { filter: 'blur(20px)' }
+                        : undefined
+                    }
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground">
