@@ -28,7 +28,7 @@ const App = () => (
             <Route path="/auth/signin" element={<SignIn />} />
             <Route path="/auth/signup" element={<SignUp />} />
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/agent" element={<AgentDashboard />} />
+            <Route path="/agent/*" element={<AgentDashboard />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/search" element={<Search />} />
             <Route path="/profile/:id" element={<ProfileView />} />
