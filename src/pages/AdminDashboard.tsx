@@ -9,6 +9,7 @@ import { AdminCharts } from '@/components/admin/AdminCharts';
 import { TopAgentsTable } from '@/components/admin/TopAgentsTable';
 import Configs from './admin/Configs';
 import Agents from './admin/Agents';
+import PayoutRequests from './admin/PayoutRequests';
 
 interface KPIData {
   newProfiles7d: number;
