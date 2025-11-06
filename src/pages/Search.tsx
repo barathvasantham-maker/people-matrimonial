@@ -37,7 +37,7 @@ const Search = () => {
     const {
       data,
       error
-    } = await supabase.from('profiles').select('*').eq('status', 'active').limit(20);
+    } = await supabase.from('profiles_safe').select('*').eq('status', 'active').limit(20);
     if (!error && data) {
       setProfiles(data);
     }

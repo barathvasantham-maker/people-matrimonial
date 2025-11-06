@@ -65,14 +65,55 @@ const ProfileView = () => {
     return age;
   };
 
-  const handleUnlock = () => {
+  const handleUnlock = async () => {
     if (!user) {
       toast.error('Please sign in to unlock contacts');
       navigate('/auth/signin');
       return;
     }
-    // Implement payment flow
-    toast.info('Payment integration coming soon!');
+
+    try {
+      // Call create-order edge function
+      const { data, error } = await supabase.functions.invoke('create-order', {
+        body: { profileId: id },
+      });
+
+      if (error) throw error;
+
+      if (data.alreadyUnlocked) {
+        toast.success('Contact already unlocked!');
+        setHasUnlocked(true);
+        await fetchProfile();
+        return;
+      }
+
+      // Initialize Razorpay payment
+      const options = {
+        key: data.razorpayKey,
+        amount: data.amount,
+        currency: data.currency,
+        order_id: data.orderId,
+        name: 'People Matrimony',
+        description: 'Unlock Contact Details',
+        handler: async function (response: any) {
+          toast.success('Payment successful! Contact details unlocked.');
+          setHasUnlocked(true);
+          await fetchProfile();
+        },
+        prefill: {
+          email: user.email,
+        },
+        theme: {
+          color: '#6366f1',
+        },
+      };
+
+      const razorpay = new (window as any).Razorpay(options);
+      razorpay.open();
+    } catch (error: any) {
+      console.error('Unlock error:', error);
+      toast.error(error.message || 'Failed to initiate payment');
+    }
   };
 
   if (loading) {
@@ -230,24 +271,69 @@ const ProfileView = () => {
             <Card className="border-primary/50 bg-gradient-to-br from-primary/5 to-accent/5">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg mb-4">Contact Information</h3>
-                {hasUnlocked || profile.contact_phone ? (
+                {profile.contact_phone || profile.contact_email || profile.contact_whatsapp ? (
                   <div className="space-y-3">
                     {profile.contact_phone && (
-                      <div className="flex items-center gap-3 p-3 bg-background rounded-lg">
-                        <Phone className="h-5 w-5 text-primary" />
-                        <div>
-                          <div className="text-sm text-muted-foreground">Phone</div>
-                          <div className="font-medium">{profile.contact_phone}</div>
+                      <div className="flex items-center justify-between gap-3 p-3 bg-background rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Phone className="h-5 w-5 text-primary" />
+                          <div>
+                            <div className="text-sm text-muted-foreground">Phone</div>
+                            <div className="font-medium">{profile.contact_phone}</div>
+                          </div>
                         </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            navigator.clipboard.writeText(profile.contact_phone);
+                            toast.success('Phone number copied!');
+                          }}
+                        >
+                          Copy
+                        </Button>
                       </div>
                     )}
                     {profile.contact_email && (
-                      <div className="flex items-center gap-3 p-3 bg-background rounded-lg">
-                        <Mail className="h-5 w-5 text-primary" />
-                        <div>
-                          <div className="text-sm text-muted-foreground">Email</div>
-                          <div className="font-medium">{profile.contact_email}</div>
+                      <div className="flex items-center justify-between gap-3 p-3 bg-background rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Mail className="h-5 w-5 text-primary" />
+                          <div>
+                            <div className="text-sm text-muted-foreground">Email</div>
+                            <div className="font-medium">{profile.contact_email}</div>
+                          </div>
                         </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            navigator.clipboard.writeText(profile.contact_email);
+                            toast.success('Email copied!');
+                          }}
+                        >
+                          Copy
+                        </Button>
+                      </div>
+                    )}
+                    {profile.contact_whatsapp && (
+                      <div className="flex items-center justify-between gap-3 p-3 bg-background rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Phone className="h-5 w-5 text-primary" />
+                          <div>
+                            <div className="text-sm text-muted-foreground">WhatsApp</div>
+                            <div className="font-medium">{profile.contact_whatsapp}</div>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            navigator.clipboard.writeText(profile.contact_whatsapp);
+                            toast.success('WhatsApp number copied!');
+                          }}
+                        >
+                          Copy
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -257,7 +343,7 @@ const ProfileView = () => {
                     <p className="text-sm text-muted-foreground mb-4">
                       Unlock contact details to connect with this profile
                     </p>
-                    <div className="text-2xl font-bold text-primary mb-4">₹49</div>
+                    <div className="text-2xl font-bold text-primary mb-4">₹99</div>
                     <Button size="lg" onClick={handleUnlock} className="w-full">
                       Unlock Contact Details
                     </Button>
