@@ -109,7 +109,7 @@ const Index = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Pay Per Contact</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Only pay ₹49 when you unlock a contact. No subscriptions, no hidden charges, no ongoing commitments.
+                Only pay ₹99 when you unlock a contact. No subscriptions, no hidden charges, no ongoing commitments.
               </p>
             </div>
             
