@@ -832,6 +832,18 @@ export type Database = {
         Args: { _profile_id: string; _viewer_id: string }
         Returns: boolean
       }
+      handle_successful_unlock: {
+        Args: {
+          p_amount_minor_units: number
+          p_buyer_user_id: string
+          p_currency: string
+          p_order_id: string
+          p_payment_id: string
+          p_profile_id: string
+          p_provider: string
+        }
+        Returns: undefined
+      }
       has_unlocked: {
         Args: { _profile_id: string; _viewer_id: string }
         Returns: boolean
