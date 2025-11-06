@@ -98,7 +98,7 @@ const ProfileView = () => {
               Back
             </Button>
             <Link to="/" className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              SaathMatch
+              People Matrimony
             </Link>
           </div>
           <nav className="flex items-center gap-3">

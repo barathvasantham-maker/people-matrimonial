@@ -58,7 +58,7 @@ const SignUp = () => {
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
           <CardDescription className="text-center">
-            Join SaathMatch and find your perfect match
+            Join People Matrimony and find your perfect match
           </CardDescription>
         </CardHeader>
         <CardContent>

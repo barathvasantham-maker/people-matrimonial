@@ -165,7 +165,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <h3 className="font-semibold mb-4">SaathMatch</h3>
+              <h3 className="font-semibold mb-4">People Matrimony</h3>
               <p className="text-sm text-muted-foreground">
                 India's most transparent matrimonial platform
               </p>
@@ -195,7 +195,7 @@ const Index = () => {
             </div>
           </div>
           <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-            <p>© 2025 SaathMatch. All rights reserved.</p>
+            <p>© 2025 People Matrimony. All rights reserved.</p>
           </div>
         </div>
       </footer>
