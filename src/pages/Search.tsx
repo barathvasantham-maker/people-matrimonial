@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search as SearchIcon, Filter, Heart } from 'lucide-react';
+import { Search as SearchIcon, Filter, Heart, ShieldCheck, MapPin, Briefcase } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -59,11 +59,14 @@ const Search = () => {
     // Implement search logic
     fetchProfiles();
   };
-  return <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-gradient-to-b from-background via-muted/20 to-background">
       {/* Header */}
-      <header className="border-b bg-card sticky top-0 z-50">
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">People Matrimony</Link>
+          <Link to="/" className="flex items-center gap-2">
+            <Heart className="h-6 w-6 text-secondary" />
+            <span className="text-xl font-bold text-primary">People Matrimony</span>
+          </Link>
           <nav className="flex items-center gap-4">
             <LanguageSwitcher />
             {user ? <Link to="/dashboard">
@@ -73,7 +76,7 @@ const Search = () => {
                   <Button variant="ghost">{t.buttons.signIn}</Button>
                 </Link>
                 <Link to="/auth/signup">
-                  <Button>{t.buttons.signUp}</Button>
+                  <Button className="gradient-cta hover:opacity-90">{t.buttons.signUp}</Button>
                 </Link>
               </>}
           </nav>
@@ -83,51 +86,115 @@ const Search = () => {
       <div className="container mx-auto px-4 py-8">
         {/* Search Bar */}
         <form onSubmit={handleSearch} className="mb-8">
-          <div className="flex gap-2 max-w-2xl mx-auto">
-            <Input placeholder="Search by city, profession, religion..." value={query} onChange={e => setQuery(e.target.value)} className="flex-1" />
-            <Button type="submit">
-              <SearchIcon className="h-4 w-4 mr-2" />
+          <div className="flex gap-2 max-w-3xl mx-auto">
+            <Input 
+              placeholder="Search by city, profession, religion..." 
+              value={query} 
+              onChange={e => setQuery(e.target.value)} 
+              className="flex-1 h-12 shadow-md bg-card" 
+            />
+            <Button type="submit" size="lg" className="gradient-cta hover:opacity-90">
+              <SearchIcon className="h-5 w-5 mr-2" />
               {t.buttons.search}
             </Button>
-            <Button type="button" variant="outline">
-              <Filter className="h-4 w-4 mr-2" />
+            <Button type="button" variant="outline" size="lg" className="border-2">
+              <Filter className="h-5 w-5 mr-2" />
               Filters
             </Button>
           </div>
         </form>
 
         {/* Results */}
-        {loading ? <div className="text-center py-12">
-            <div className="animate-pulse text-lg">Loading profiles...</div>
-          </div> : profiles.length === 0 ? <div className="text-center py-12">
-            <p className="text-muted-foreground">No profiles found. Try adjusting your search.</p>
-          </div> : <>
-            <div className="mb-6 text-sm text-muted-foreground">
-              Found {profiles.length} profiles
+        {loading ? <div className="text-center py-20">
+            <div className="animate-pulse text-lg text-muted-foreground">Discovering profiles...</div>
+          </div> : profiles.length === 0 ? <div className="text-center py-20">
+            <div className="max-w-md mx-auto space-y-4">
+              <SearchIcon className="h-16 w-16 text-muted-foreground mx-auto" />
+              <p className="text-lg text-muted-foreground">No profiles found. Try adjusting your search.</p>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          </div> : <>
+            <div className="mb-6 flex items-center justify-between">
+              <div className="text-sm text-muted-foreground">
+                Found <span className="font-semibold text-foreground">{profiles.length} profiles</span>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {profiles.map(profile => <Link key={profile.id} to={`/profile/${profile.id}`}>
-                  <Card className="hover:shadow-lg transition-all cursor-pointer h-full">
-                    <div className="aspect-[3/4] bg-muted relative overflow-hidden">
-                      {profile.photos && profile.photos.length > 0 ? <img src={profile.photos[0]} alt="Profile" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          No photo
+                  <Card className="hover:shadow-2xl transition-all duration-300 cursor-pointer h-full overflow-hidden border-2 border-transparent hover:border-secondary/50 group">
+                    <div className="aspect-[3/4] bg-gradient-to-br from-muted to-muted/50 relative overflow-hidden">
+                      {profile.photos && profile.photos.length > 0 ? <img 
+                          src={profile.photos[0]} 
+                          alt="Profile" 
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                        /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <SearchIcon className="h-12 w-12" />
                         </div>}
-                      <button className="absolute top-4 right-4 p-2 bg-background/90 rounded-full hover:bg-background transition-colors" onClick={e => {
-                  e.preventDefault();
-                  // Handle shortlist
-                }}>
-                        <Heart className="h-5 w-5" />
+                      
+                      {/* Verified Badge */}
+                      <div className="absolute top-3 left-3 bg-secondary/90 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 backdrop-blur-sm">
+                        <ShieldCheck className="h-3 w-3" />
+                        Verified
+                      </div>
+
+                      {/* Shortlist Button */}
+                      <button 
+                        className="absolute top-3 right-3 p-2.5 bg-white/90 hover:bg-white rounded-full hover:scale-110 transition-all shadow-lg" 
+                        onClick={e => {
+                          e.preventDefault();
+                          // Handle shortlist
+                        }}
+                      >
+                        <Heart className="h-5 w-5 text-secondary" />
                       </button>
+
+                      {/* Gradient Overlay */}
+                      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/60 to-transparent"></div>
                     </div>
-                    <CardContent className="p-4">
-                      <div className="font-semibold text-lg mb-2">
-                        {calculateAge(profile.date_of_birth)} years • {profile.city || 'Location not specified'}
+                    
+                    <CardContent className="p-5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="font-bold text-lg text-foreground">
+                          {calculateAge(profile.date_of_birth)} years
+                        </div>
+                        <div className="text-xs text-muted-foreground font-medium">
+                          ID: {profile.id.slice(0, 8)}
+                        </div>
                       </div>
-                      <div className="space-y-1 text-sm text-muted-foreground">
-                        {profile.profession && <p>{profile.profession}</p>}
-                        {profile.education && <p>{profile.education}</p>}
-                        {profile.religion && <p>{profile.religion} {profile.caste && `• ${profile.caste}`}</p>}
+                      
+                      <div className="space-y-2">
+                        {profile.city && (
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <MapPin className="h-4 w-4 text-secondary" />
+                            <span>{profile.city}, {profile.state}</span>
+                          </div>
+                        )}
+                        {profile.profession && (
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Briefcase className="h-4 w-4 text-secondary" />
+                            <span className="truncate">{profile.profession}</span>
+                          </div>
+                        )}
                       </div>
+
+                      {profile.education && (
+                        <p className="text-sm text-muted-foreground truncate">{profile.education}</p>
+                      )}
+                      
+                      {profile.religion && (
+                        <div className="pt-2 border-t">
+                          <p className="text-xs text-muted-foreground">
+                            {profile.religion} {profile.caste && `• ${profile.caste}`}
+                          </p>
+                        </div>
+                      )}
+
+                      <Button 
+                        className="w-full mt-2 gradient-cta hover:opacity-90 shadow-md" 
+                        size="sm"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        View Profile
+                      </Button>
                     </CardContent>
                   </Card>
                 </Link>)}
