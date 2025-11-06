@@ -6,6 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Search as SearchIcon, Filter, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
+import { useLanguage } from '@/lib/LanguageContext';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 interface Profile {
   id: string;
   gender: string;
@@ -26,9 +28,8 @@ const Search = () => {
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
-  const {
-    user
-  } = useAuth();
+  const { user } = useAuth();
+  const { t } = useLanguage();
   useEffect(() => {
     fetchProfiles();
   }, [searchParams]);
@@ -64,14 +65,15 @@ const Search = () => {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">People Matrimony</Link>
           <nav className="flex items-center gap-4">
+            <LanguageSwitcher />
             {user ? <Link to="/dashboard">
-                <Button variant="outline">Dashboard</Button>
+                <Button variant="outline">{t.buttons.dashboard}</Button>
               </Link> : <>
                 <Link to="/auth/signin">
-                  <Button variant="ghost">Sign In</Button>
+                  <Button variant="ghost">{t.buttons.signIn}</Button>
                 </Link>
                 <Link to="/auth/signup">
-                  <Button>Sign Up</Button>
+                  <Button>{t.buttons.signUp}</Button>
                 </Link>
               </>}
           </nav>
@@ -85,7 +87,7 @@ const Search = () => {
             <Input placeholder="Search by city, profession, religion..." value={query} onChange={e => setQuery(e.target.value)} className="flex-1" />
             <Button type="submit">
               <SearchIcon className="h-4 w-4 mr-2" />
-              Search
+              {t.buttons.search}
             </Button>
             <Button type="button" variant="outline">
               <Filter className="h-4 w-4 mr-2" />

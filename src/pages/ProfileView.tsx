@@ -6,12 +6,15 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
+import { useLanguage } from '@/lib/LanguageContext';
 import { toast } from 'sonner';
 import { ArrowLeft, Heart, Shield, Phone, Mail } from 'lucide-react';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const ProfileView = () => {
   const { id } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -67,7 +70,7 @@ const ProfileView = () => {
 
   const handleUnlock = async () => {
     if (!user) {
-      toast.error('Please sign in to unlock contacts');
+      toast.error(t.messages.pleaseSignIn);
       navigate('/auth/signin');
       return;
     }
@@ -96,7 +99,7 @@ const ProfileView = () => {
         name: 'People Matrimony',
         description: 'Unlock Contact Details',
         handler: async function (response: any) {
-          toast.success('Payment successful! Contact details unlocked.');
+          toast.success(t.messages.paymentSuccessful);
           setHasUnlocked(true);
           await fetchProfile();
         },
@@ -112,7 +115,7 @@ const ProfileView = () => {
       razorpay.open();
     } catch (error: any) {
       console.error('Unlock error:', error);
-      toast.error(error.message || 'Failed to initiate payment');
+      toast.error(error.message || t.errors.paymentFailed);
     }
   };
 
@@ -143,13 +146,14 @@ const ProfileView = () => {
             </Link>
           </div>
           <nav className="flex items-center gap-3">
+            <LanguageSwitcher />
             {user ? (
               <Link to="/dashboard">
-                <Button variant="outline">Dashboard</Button>
+                <Button variant="outline">{t.buttons.dashboard}</Button>
               </Link>
             ) : (
               <Link to="/auth/signin">
-                <Button>Sign In</Button>
+                <Button>{t.buttons.signIn}</Button>
               </Link>
             )}
           </nav>
@@ -278,7 +282,7 @@ const ProfileView = () => {
                         <div className="flex items-center gap-3">
                           <Phone className="h-5 w-5 text-primary" />
                           <div>
-                            <div className="text-sm text-muted-foreground">Phone</div>
+                            <div className="text-sm text-muted-foreground">{t.labels.contactPhone}</div>
                             <div className="font-medium">{profile.contact_phone}</div>
                           </div>
                         </div>
@@ -299,7 +303,7 @@ const ProfileView = () => {
                         <div className="flex items-center gap-3">
                           <Mail className="h-5 w-5 text-primary" />
                           <div>
-                            <div className="text-sm text-muted-foreground">Email</div>
+                            <div className="text-sm text-muted-foreground">{t.labels.contactEmail}</div>
                             <div className="font-medium">{profile.contact_email}</div>
                           </div>
                         </div>
@@ -320,7 +324,7 @@ const ProfileView = () => {
                         <div className="flex items-center gap-3">
                           <Phone className="h-5 w-5 text-primary" />
                           <div>
-                            <div className="text-sm text-muted-foreground">WhatsApp</div>
+                            <div className="text-sm text-muted-foreground">{t.labels.contactWhatsapp}</div>
                             <div className="font-medium">{profile.contact_whatsapp}</div>
                           </div>
                         </div>
@@ -341,14 +345,14 @@ const ProfileView = () => {
                   <div className="text-center py-6">
                     <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                     <p className="text-sm text-muted-foreground mb-4">
-                      Unlock contact details to connect with this profile
+                      {t.messages.unlockContactDetails}
                     </p>
                     <div className="text-2xl font-bold text-primary mb-4">₹99</div>
                     <Button size="lg" onClick={handleUnlock} className="w-full">
-                      Unlock Contact Details
+                      {t.buttons.unlock}
                     </Button>
                     <p className="text-xs text-muted-foreground mt-3">
-                      One-time payment • Instant access • No subscription
+                      {t.messages.oneTimePayment}
                     </p>
                   </div>
                 )}
