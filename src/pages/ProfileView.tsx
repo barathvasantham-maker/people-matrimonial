@@ -223,7 +223,10 @@ const ProfileView = () => {
                   </div>
                   <div className="flex gap-2">
                     {isOwnProfile && (
-                      <Button variant="outline" onClick={() => navigate('/profile/settings')}>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => navigate('/profile/create', { state: { profileId: profile.id } })}
+                      >
                         <Edit className="h-4 w-4 mr-2" />
                         Edit Profile
                       </Button>

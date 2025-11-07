@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,14 @@ import { Loader2, Upload, X } from "lucide-react";
 
 export default function CreateProfile() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [familyMembers, setFamilyMembers] = useState<Array<{ relation: string; occupation: string; marital_status: string }>>([]);
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
 
   const [formData, setFormData] = useState({
     gender: "",
@@ -45,6 +48,69 @@ export default function CreateProfile() {
     contact_email: "",
     contact_whatsapp: "",
   });
+
+  // Load existing profile if editing
+  useEffect(() => {
+    const profileId = location.state?.profileId;
+    if (profileId && user) {
+      setEditingProfileId(profileId);
+      loadProfile(profileId);
+    } else {
+      setLoadingProfile(false);
+    }
+  }, [location.state, user]);
+
+  const loadProfile = async (profileId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', profileId)
+        .eq('owner_user_id', user?.id)
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        setFormData({
+          gender: data.gender || "",
+          date_of_birth: data.date_of_birth || "",
+          height_cm: data.height_cm?.toString() || "",
+          marital_status: data.marital_status || "",
+          children_status: data.children_status || "none",
+          education: data.education || "",
+          profession: data.profession || "",
+          income_range: data.income_range || "",
+          assets: data.assets || "",
+          religion: data.religion || "",
+          caste: data.caste || "",
+          mother_tongue: data.mother_tongue || "",
+          native_city: data.native_city || "",
+          native_state: data.native_state || "",
+          city: data.city || "",
+          state: data.state || "",
+          country: data.country || "IN",
+          smoking_habit: data.smoking_habit || "none",
+          drinking_habit: data.drinking_habit || "none",
+          food_preference: data.food_preference || "vegetarian",
+          about: data.about || "",
+          contact_phone: data.contact_phone || "",
+          contact_email: data.contact_email || "",
+          contact_whatsapp: data.contact_whatsapp || "",
+        });
+        setPhotos(data.photos || []);
+        const familyDetailsArray = Array.isArray(data.family_details) 
+          ? data.family_details as Array<{ relation: string; occupation: string; marital_status: string }>
+          : [];
+        setFamilyMembers(familyDetailsArray);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to load profile");
+      navigate('/dashboard');
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -132,7 +198,7 @@ export default function CreateProfile() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.from("profiles").insert({
+      const profileData = {
         owner_user_id: user.id,
         gender: formData.gender as any,
         date_of_birth: formData.date_of_birth,
@@ -161,20 +227,45 @@ export default function CreateProfile() {
         contact_phone: formData.contact_phone,
         contact_email: formData.contact_email,
         contact_whatsapp: formData.contact_whatsapp,
-        status: 'draft',
-        privacy: 'public',
-      });
+        status: 'draft' as const,
+        privacy: 'public' as const,
+      };
 
-      if (error) throw error;
+      if (editingProfileId) {
+        // Update existing profile
+        const { error } = await supabase
+          .from("profiles")
+          .update(profileData)
+          .eq('id', editingProfileId)
+          .eq('owner_user_id', user.id);
 
-      toast.success("Profile created successfully!");
-      navigate("/dashboard");
+        if (error) throw error;
+        toast.success("Profile updated successfully!");
+      } else {
+        // Create new profile
+        const { error } = await supabase
+          .from("profiles")
+          .insert(profileData);
+
+        if (error) throw error;
+        toast.success("Profile created successfully!");
+      }
+
+      navigate("/dashboard", { replace: true });
     } catch (error: any) {
-      toast.error(error.message || "Failed to create profile");
+      toast.error(error.message || `Failed to ${editingProfileId ? 'update' : 'create'} profile`);
     } finally {
       setLoading(false);
     }
   };
+
+  if (loadingProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse text-lg">Loading profile...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary via-secondary/20 to-background py-12 px-4">
@@ -182,9 +273,9 @@ export default function CreateProfile() {
         <Card className="shadow-2xl border-0 backdrop-blur-sm bg-background/95">
           <CardHeader className="text-center pb-8">
             <CardTitle className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              Create Your Profile
+              {editingProfileId ? 'Edit Your Profile' : 'Create Your Profile'}
             </CardTitle>
-            <p className="text-muted-foreground mt-2">Share your details to find your perfect match</p>
+            <p className="text-muted-foreground mt-2">{editingProfileId ? 'Update your details' : 'Share your details to find your perfect match'}</p>
           </CardHeader>
           
           <CardContent>
@@ -196,7 +287,11 @@ export default function CreateProfile() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="gender">Gender *</Label>
-                    <Select onValueChange={(value) => handleInputChange("gender", value)} required>
+                    <Select 
+                      value={formData.gender}
+                      onValueChange={(value) => handleInputChange("gender", value)} 
+                      required
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
@@ -231,7 +326,11 @@ export default function CreateProfile() {
 
                   <div>
                     <Label htmlFor="marital_status">Marital Status *</Label>
-                    <Select onValueChange={(value) => handleInputChange("marital_status", value)} required>
+                    <Select 
+                      value={formData.marital_status}
+                      onValueChange={(value) => handleInputChange("marital_status", value)} 
+                      required
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select status" />
                       </SelectTrigger>
@@ -246,7 +345,10 @@ export default function CreateProfile() {
 
                   <div>
                     <Label htmlFor="children_status">Children</Label>
-                    <Select onValueChange={(value) => handleInputChange("children_status", value)}>
+                    <Select 
+                      value={formData.children_status}
+                      onValueChange={(value) => handleInputChange("children_status", value)}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
@@ -285,7 +387,10 @@ export default function CreateProfile() {
 
                   <div>
                     <Label htmlFor="income_range">Annual Income</Label>
-                    <Select onValueChange={(value) => handleInputChange("income_range", value)}>
+                    <Select 
+                      value={formData.income_range}
+                      onValueChange={(value) => handleInputChange("income_range", value)}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select range" />
                       </SelectTrigger>
@@ -392,7 +497,10 @@ export default function CreateProfile() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <Label htmlFor="smoking_habit">Smoking</Label>
-                    <Select onValueChange={(value) => handleInputChange("smoking_habit", value)}>
+                    <Select 
+                      value={formData.smoking_habit}
+                      onValueChange={(value) => handleInputChange("smoking_habit", value)}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
@@ -406,7 +514,10 @@ export default function CreateProfile() {
 
                   <div>
                     <Label htmlFor="drinking_habit">Drinking</Label>
-                    <Select onValueChange={(value) => handleInputChange("drinking_habit", value)}>
+                    <Select 
+                      value={formData.drinking_habit}
+                      onValueChange={(value) => handleInputChange("drinking_habit", value)}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
@@ -420,7 +531,10 @@ export default function CreateProfile() {
 
                   <div>
                     <Label htmlFor="food_preference">Food Preference</Label>
-                    <Select onValueChange={(value) => handleInputChange("food_preference", value)}>
+                    <Select 
+                      value={formData.food_preference}
+                      onValueChange={(value) => handleInputChange("food_preference", value)}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
@@ -587,10 +701,10 @@ export default function CreateProfile() {
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Creating Profile...
+                    {editingProfileId ? 'Updating Profile...' : 'Creating Profile...'}
                   </>
                 ) : (
-                  "Create Profile"
+                  editingProfileId ? 'Update Profile' : 'Create Profile'
                 )}
               </Button>
             </form>
