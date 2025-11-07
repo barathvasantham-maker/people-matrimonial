@@ -123,6 +123,13 @@ export default function CreateProfile() {
       return;
     }
 
+    // Validate marital status to match backend enum
+    const allowedMarital = ["never_married", "divorced", "widowed", "separated"] as const;
+    if (!allowedMarital.includes(formData.marital_status as any)) {
+      toast.error("Please select a valid marital status");
+      return;
+    }
+
     setLoading(true);
     try {
       const { error } = await supabase.from("profiles").insert({
@@ -229,9 +236,8 @@ export default function CreateProfile() {
                         <SelectValue placeholder="Select status" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="unmarried">Unmarried</SelectItem>
+                        <SelectItem value="never_married">Never Married</SelectItem>
                         <SelectItem value="divorced">Divorced</SelectItem>
-                        <SelectItem value="waiting_divorce">Waiting Divorce</SelectItem>
                         <SelectItem value="separated">Separated</SelectItem>
                         <SelectItem value="widowed">Widowed</SelectItem>
                       </SelectContent>
