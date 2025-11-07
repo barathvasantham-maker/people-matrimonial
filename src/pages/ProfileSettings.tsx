@@ -92,7 +92,7 @@ const ProfileSettings = () => {
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">You don't have a profile yet.</p>
-              <Button onClick={() => navigate('/dashboard')}>
+              <Button onClick={() => navigate('/profile/create')}>
                 Create Profile
               </Button>
             </div>
