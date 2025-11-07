@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogOut, User, Heart, Search, Settings } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
   const { user, loading, signOut, userRole } = useAuth();
   const navigate = useNavigate();
+  const [profileId, setProfileId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -22,7 +24,26 @@ const Dashboard = () => {
         navigate('/admin');
       }
     }
+
+    // Fetch user's profile ID
+    if (user) {
+      fetchProfileId();
+    }
   }, [user, loading, navigate, userRole]);
+
+  const fetchProfileId = async () => {
+    if (!user) return;
+    
+    const { data } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('owner_user_id', user.id)
+      .maybeSingle();
+    
+    if (data) {
+      setProfileId(data.id);
+    }
+  };
 
   if (loading || !user) {
     return (
@@ -58,16 +79,16 @@ const Dashboard = () => {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/profile/settings')}>
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => profileId ? navigate(`/profile/${profileId}`) : navigate('/profile/create')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5 text-primary" />
                 My Profile
               </CardTitle>
-              <CardDescription>Create and manage your matrimonial profile</CardDescription>
+              <CardDescription>{profileId ? 'View your matrimonial profile' : 'Create your matrimonial profile'}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full">View Profile</Button>
+              <Button className="w-full">{profileId ? 'View Profile' : 'Create Profile'}</Button>
             </CardContent>
           </Card>
 

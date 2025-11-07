@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { toast } from 'sonner';
-import { ArrowLeft, Heart, Shield, Phone, Mail } from 'lucide-react';
+import { ArrowLeft, Heart, Shield, Phone, Mail, Edit } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const ProfileView = () => {
@@ -19,15 +19,29 @@ const ProfileView = () => {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [hasUnlocked, setHasUnlocked] = useState(false);
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
 
   useEffect(() => {
     if (id) {
       fetchProfile();
       if (user) {
         checkUnlockStatus();
+        checkIfOwnProfile();
       }
     }
   }, [id, user]);
+
+  const checkIfOwnProfile = async () => {
+    if (!user || !id) return;
+    
+    const { data } = await supabase
+      .from('profiles')
+      .select('owner_user_id')
+      .eq('id', id)
+      .maybeSingle();
+    
+    setIsOwnProfile(data?.owner_user_id === user.id);
+  };
 
   const fetchProfile = async () => {
     const { data, error } = await supabase
@@ -207,9 +221,19 @@ const ProfileView = () => {
                       {calculateAge(profile.date_of_birth)} years • {profile.city}, {profile.state}
                     </p>
                   </div>
-                  <Button variant="outline" size="icon">
-                    <Heart className="h-5 w-5" />
-                  </Button>
+                  <div className="flex gap-2">
+                    {isOwnProfile && (
+                      <Button variant="outline" onClick={() => navigate('/profile/settings')}>
+                        <Edit className="h-4 w-4 mr-2" />
+                        Edit Profile
+                      </Button>
+                    )}
+                    {!isOwnProfile && (
+                      <Button variant="outline" size="icon">
+                        <Heart className="h-5 w-5" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <Separator className="my-6" />
