@@ -424,7 +424,9 @@ export type Database = {
       profiles: {
         Row: {
           about: string | null
+          assets: string | null
           caste: string | null
+          children_status: Database["public"]["Enums"]["children_status"] | null
           city: string | null
           contact_email: string | null
           contact_phone: string | null
@@ -432,21 +434,29 @@ export type Database = {
           country: string | null
           created_at: string
           date_of_birth: string
+          drinking_habit: Database["public"]["Enums"]["drinking_habit"] | null
           education: string | null
+          family_details: Json | null
+          family_members: number | null
+          food_preference: Database["public"]["Enums"]["food_preference"] | null
           gender: Database["public"]["Enums"]["gender"]
           height_cm: number | null
           horoscope_data: Json | null
           id: string
           income_range: string | null
           languages: string[] | null
+          living_with_family: boolean | null
           managed_by_agent_id: string | null
           marital_status: Database["public"]["Enums"]["marital_status"]
           mother_tongue: string | null
+          native_city: string | null
+          native_state: string | null
           owner_user_id: string
           photos: string[] | null
           privacy: Database["public"]["Enums"]["privacy_level"]
           profession: string | null
           religion: string | null
+          smoking_habit: Database["public"]["Enums"]["smoking_habit"] | null
           state: string | null
           status: Database["public"]["Enums"]["profile_status"]
           updated_at: string
@@ -454,7 +464,11 @@ export type Database = {
         }
         Insert: {
           about?: string | null
+          assets?: string | null
           caste?: string | null
+          children_status?:
+            | Database["public"]["Enums"]["children_status"]
+            | null
           city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
@@ -462,21 +476,31 @@ export type Database = {
           country?: string | null
           created_at?: string
           date_of_birth: string
+          drinking_habit?: Database["public"]["Enums"]["drinking_habit"] | null
           education?: string | null
+          family_details?: Json | null
+          family_members?: number | null
+          food_preference?:
+            | Database["public"]["Enums"]["food_preference"]
+            | null
           gender: Database["public"]["Enums"]["gender"]
           height_cm?: number | null
           horoscope_data?: Json | null
           id?: string
           income_range?: string | null
           languages?: string[] | null
+          living_with_family?: boolean | null
           managed_by_agent_id?: string | null
           marital_status: Database["public"]["Enums"]["marital_status"]
           mother_tongue?: string | null
+          native_city?: string | null
+          native_state?: string | null
           owner_user_id: string
           photos?: string[] | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
           profession?: string | null
           religion?: string | null
+          smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
@@ -484,7 +508,11 @@ export type Database = {
         }
         Update: {
           about?: string | null
+          assets?: string | null
           caste?: string | null
+          children_status?:
+            | Database["public"]["Enums"]["children_status"]
+            | null
           city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
@@ -492,21 +520,31 @@ export type Database = {
           country?: string | null
           created_at?: string
           date_of_birth?: string
+          drinking_habit?: Database["public"]["Enums"]["drinking_habit"] | null
           education?: string | null
+          family_details?: Json | null
+          family_members?: number | null
+          food_preference?:
+            | Database["public"]["Enums"]["food_preference"]
+            | null
           gender?: Database["public"]["Enums"]["gender"]
           height_cm?: number | null
           horoscope_data?: Json | null
           id?: string
           income_range?: string | null
           languages?: string[] | null
+          living_with_family?: boolean | null
           managed_by_agent_id?: string | null
           marital_status?: Database["public"]["Enums"]["marital_status"]
           mother_tongue?: string | null
+          native_city?: string | null
+          native_state?: string | null
           owner_user_id?: string
           photos?: string[] | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
           profession?: string | null
           religion?: string | null
+          smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
@@ -885,6 +923,9 @@ export type Database = {
     }
     Enums: {
       app_role: "user" | "agent" | "admin"
+      children_status: "none" | "have_children"
+      drinking_habit: "none" | "social" | "regular"
+      food_preference: "vegetarian" | "non_vegetarian" | "eggetarian"
       gender: "male" | "female" | "other"
       marital_status: "never_married" | "divorced" | "widowed" | "separated"
       payment_provider: "razorpay" | "stripe" | "paypal" | "dummy"
@@ -894,6 +935,7 @@ export type Database = {
       privacy_level: "public" | "blurred" | "private"
       profile_status: "draft" | "active" | "paused" | "blocked"
       report_status: "open" | "under_review" | "resolved" | "rejected"
+      smoking_habit: "none" | "social" | "regular"
       transaction_direction: "credit" | "debit"
       transaction_source: "contact_unlock" | "manual_adjust" | "payout"
       wallet_owner_type: "agent" | "platform"
@@ -1025,6 +1067,9 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["user", "agent", "admin"],
+      children_status: ["none", "have_children"],
+      drinking_habit: ["none", "social", "regular"],
+      food_preference: ["vegetarian", "non_vegetarian", "eggetarian"],
       gender: ["male", "female", "other"],
       marital_status: ["never_married", "divorced", "widowed", "separated"],
       payment_provider: ["razorpay", "stripe", "paypal", "dummy"],
@@ -1034,6 +1079,7 @@ export const Constants = {
       privacy_level: ["public", "blurred", "private"],
       profile_status: ["draft", "active", "paused", "blocked"],
       report_status: ["open", "under_review", "resolved", "rejected"],
+      smoking_habit: ["none", "social", "regular"],
       transaction_direction: ["credit", "debit"],
       transaction_source: ["contact_unlock", "manual_adjust", "payout"],
       wallet_owner_type: ["agent", "platform"],

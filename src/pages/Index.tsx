@@ -120,7 +120,7 @@ const Index = () => {
                     Start Searching
                   </Button>
                 </Link>
-                <Link to="/auth/signup">
+                <Link to="/profile/create">
                   <Button size="lg" variant="outline" className="border-2 border-secondary text-secondary hover:bg-secondary/10">
                     Create Free Profile
                   </Button>
@@ -256,7 +256,7 @@ const Index = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/auth/signup">
+              <Link to="/profile/create">
                 <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl text-lg px-8">
                   Create Your Profile - It's Free!
                 </Button>
