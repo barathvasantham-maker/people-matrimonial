@@ -693,20 +693,32 @@ export default function CreateProfile() {
                 </div>
               </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 transition-opacity text-white py-6 text-lg"
-                disabled={loading || uploadingPhotos}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    {editingProfileId ? 'Updating Profile...' : 'Creating Profile...'}
-                  </>
-                ) : (
-                  editingProfileId ? 'Update Profile' : 'Create Profile'
+              <div className={editingProfileId ? "flex gap-4" : ""}>
+                {editingProfileId && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full py-6 text-lg"
+                    onClick={() => navigate(`/profile/${editingProfileId}`)}
+                  >
+                    Cancel
+                  </Button>
                 )}
-              </Button>
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 transition-opacity text-white py-6 text-lg"
+                  disabled={loading || uploadingPhotos}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      {editingProfileId ? 'Updating Profile...' : 'Creating Profile...'}
+                    </>
+                  ) : (
+                    editingProfileId ? 'Update Profile' : 'Create Profile'
+                  )}
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
