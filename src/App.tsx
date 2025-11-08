@@ -26,6 +26,10 @@ import PhotoModeration from "./pages/owner/PhotoModeration";
 import ProfileEdits from "./pages/owner/ProfileEdits";
 import AdminEmployees from "./pages/owner/AdminEmployees";
 import Permissions from "./pages/owner/Permissions";
+import DeletionRequests from "./pages/owner/DeletionRequests";
+import PeopleManagement from "./pages/owner/PeopleManagement";
+import SafetySettings from "./pages/owner/SafetySettings";
+import AuditLogs from "./pages/owner/AuditLogs";
 import OwnerRoute from "./components/OwnerRoute";
 
 const queryClient = new QueryClient();
@@ -60,6 +64,10 @@ const App = () => (
               <Route path="/owner/moderation/edits" element={<OwnerRoute><ProfileEdits /></OwnerRoute>} />
               <Route path="/owner/admins" element={<OwnerRoute><AdminEmployees /></OwnerRoute>} />
               <Route path="/owner/permissions" element={<OwnerRoute><Permissions /></OwnerRoute>} />
+              <Route path="/owner/deletions" element={<OwnerRoute><DeletionRequests /></OwnerRoute>} />
+              <Route path="/owner/people" element={<OwnerRoute><PeopleManagement /></OwnerRoute>} />
+              <Route path="/owner/settings" element={<OwnerRoute><SafetySettings /></OwnerRoute>} />
+              <Route path="/owner/audit" element={<OwnerRoute><AuditLogs /></OwnerRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
