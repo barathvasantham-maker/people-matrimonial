@@ -84,6 +84,119 @@ export type Database = {
           },
         ]
       }
+      chat_messages: {
+        Row: {
+          chat_id: string
+          created_at: string
+          id: string
+          is_flagged: boolean
+          is_read: boolean
+          message_text: string
+          message_type: Database["public"]["Enums"]["message_type"]
+          sender_id: string
+        }
+        Insert: {
+          chat_id: string
+          created_at?: string
+          id?: string
+          is_flagged?: boolean
+          is_read?: boolean
+          message_text: string
+          message_type?: Database["public"]["Enums"]["message_type"]
+          sender_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          id?: string
+          is_flagged?: boolean
+          is_read?: boolean
+          message_text?: string
+          message_type?: Database["public"]["Enums"]["message_type"]
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_moderation_logs: {
+        Row: {
+          chat_id: string
+          created_at: string
+          id: string
+          message_id: string | null
+          original_content: string | null
+          reason: string
+          sender_id: string
+        }
+        Insert: {
+          chat_id: string
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          original_content?: string | null
+          reason: string
+          sender_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          original_content?: string | null
+          reason?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_moderation_logs_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_moderation_logs_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          last_message_at: string
+          user_a: string
+          user_b: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_message_at?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_message_at?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: []
+      }
       configs: {
         Row: {
           created_at: string
@@ -920,6 +1033,10 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_agent: { Args: { _user_id: string }; Returns: boolean }
+      users_have_mutual_unlock: {
+        Args: { _user_a: string; _user_b: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "user" | "agent" | "admin"
@@ -928,6 +1045,7 @@ export type Database = {
       food_preference: "vegetarian" | "non_vegetarian" | "eggetarian"
       gender: "male" | "female" | "other"
       marital_status: "never_married" | "divorced" | "widowed" | "separated"
+      message_type: "text" | "image" | "system"
       payment_provider: "razorpay" | "stripe" | "paypal" | "dummy"
       payment_status: "pending" | "success" | "failed"
       payout_method: "upi" | "bank"
@@ -1072,6 +1190,7 @@ export const Constants = {
       food_preference: ["vegetarian", "non_vegetarian", "eggetarian"],
       gender: ["male", "female", "other"],
       marital_status: ["never_married", "divorced", "widowed", "separated"],
+      message_type: ["text", "image", "system"],
       payment_provider: ["razorpay", "stripe", "paypal", "dummy"],
       payment_status: ["pending", "success", "failed"],
       payout_method: ["upi", "bank"],
