@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { OwnerLayout } from "./owner/OwnerLayout";
 
 export default function OwnerRoute({ children }: { children: React.ReactNode }) {
   const { isOwner, loading } = useAuth();
@@ -16,5 +17,5 @@ export default function OwnerRoute({ children }: { children: React.ReactNode }) 
     return <Navigate to="/" replace />;
   }
 
-  return <>{children}</>;
+  return <OwnerLayout>{children}</OwnerLayout>;
 }
