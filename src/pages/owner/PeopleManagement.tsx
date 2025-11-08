@@ -4,10 +4,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Search, UserX, UserCheck } from "lucide-react";
+import { ArrowLeft, Search, UserX, UserCheck, ShieldCheck } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface User {
   id: string;
@@ -25,6 +42,9 @@ export default function PeopleManagement() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [newRole, setNewRole] = useState<string>("");
+  const [showRoleDialog, setShowRoleDialog] = useState(false);
 
   useEffect(() => {
     fetchUsers();
@@ -63,6 +83,33 @@ export default function PeopleManagement() {
     }
   };
 
+  const handleRoleChange = (user: User, role: string) => {
+    setSelectedUser(user);
+    setNewRole(role);
+    setShowRoleDialog(true);
+  };
+
+  const confirmRoleChange = async () => {
+    if (!selectedUser || !newRole) return;
+
+    const { error } = await supabase
+      .from('users')
+      .update({ role: newRole as 'admin' | 'agent' | 'user' })
+      .eq('id', selectedUser.id);
+
+    if (error) {
+      toast.error('Failed to update user role');
+      console.error(error);
+    } else {
+      toast.success(`User role updated to ${newRole}`);
+      fetchUsers();
+    }
+
+    setShowRoleDialog(false);
+    setSelectedUser(null);
+    setNewRole("");
+  };
+
   const filteredUsers = users.filter(user => 
     user.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -79,7 +126,7 @@ export default function PeopleManagement() {
     <div className="space-y-3">
       {users.map((user) => (
         <Card key={user.id} className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-3">
                 <h3 className="font-semibold">{user.email}</h3>
@@ -96,24 +143,41 @@ export default function PeopleManagement() {
             </div>
 
             {user.role !== 'owner' && (
-              <Button
-                variant={user.is_suspended ? "outline" : "destructive"}
-                size="sm"
-                onClick={() => handleSuspendToggle(user.id, user.is_suspended)}
-                className="gap-2"
-              >
-                {user.is_suspended ? (
-                  <>
-                    <UserCheck className="h-4 w-4" />
-                    Unsuspend
-                  </>
-                ) : (
-                  <>
-                    <UserX className="h-4 w-4" />
-                    Suspend
-                  </>
-                )}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Select
+                  value={user.role}
+                  onValueChange={(value) => handleRoleChange(user, value)}
+                >
+                  <SelectTrigger className="w-[140px]">
+                    <ShieldCheck className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user">User</SelectItem>
+                    <SelectItem value="agent">Agent</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Button
+                  variant={user.is_suspended ? "outline" : "destructive"}
+                  size="sm"
+                  onClick={() => handleSuspendToggle(user.id, user.is_suspended)}
+                  className="gap-2"
+                >
+                  {user.is_suspended ? (
+                    <>
+                      <UserCheck className="h-4 w-4" />
+                      Unsuspend
+                    </>
+                  ) : (
+                    <>
+                      <UserX className="h-4 w-4" />
+                      Suspend
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </div>
         </Card>
@@ -179,6 +243,25 @@ export default function PeopleManagement() {
           </TabsContent>
         </Tabs>
       )}
+
+      <AlertDialog open={showRoleDialog} onOpenChange={setShowRoleDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change User Role?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to change {selectedUser?.email}'s role from{" "}
+              <span className="font-semibold">{selectedUser?.role}</span> to{" "}
+              <span className="font-semibold">{newRole}</span>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmRoleChange}>
+              Confirm Change
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

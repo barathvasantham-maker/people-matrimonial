@@ -1,156 +1,308 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Save } from "lucide-react";
+import { ArrowLeft, Save, Plus, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type Permission = {
+interface Permission {
   id: string;
   role: string;
   action_key: string;
   allowed: boolean;
   scope_json: any;
-};
+}
 
-const ACTION_KEYS = [
-  { key: 'user.view', label: 'View Users', category: 'Users' },
-  { key: 'user.edit', label: 'Edit Users', category: 'Users' },
-  { key: 'user.delete', label: 'Delete Users', category: 'Users' },
-  { key: 'profile.view', label: 'View Profiles', category: 'Profiles' },
-  { key: 'profile.edit', label: 'Edit Profiles', category: 'Profiles' },
-  { key: 'profile.delete', label: 'Delete Profiles', category: 'Profiles' },
-  { key: 'profile.photo.approve', label: 'Approve Photos', category: 'Profiles' },
-  { key: 'agent.view', label: 'View Agents', category: 'Agents' },
-  { key: 'agent.kyc.approve', label: 'Approve Agent KYC', category: 'Agents' },
-  { key: 'payout.approve', label: 'Approve Payouts', category: 'Finance' },
-  { key: 'payment.refund', label: 'Refund Payments', category: 'Finance' },
-  { key: 'commission.set', label: 'Set Commissions', category: 'Finance' },
-];
+interface User {
+  id: string;
+  email: string;
+  role: string;
+}
+
+interface UserPermission {
+  id: string;
+  user_id: string;
+  action_key: string;
+  allowed: boolean;
+  scope_json: any;
+}
 
 export default function Permissions() {
+  const navigate = useNavigate();
   const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [userPermissions, setUserPermissions] = useState<UserPermission[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUser, setSelectedUser] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchPermissions();
+    fetchUsers();
   }, []);
 
+  useEffect(() => {
+    if (selectedUser) {
+      fetchUserPermissions(selectedUser);
+    }
+  }, [selectedUser]);
+
   const fetchPermissions = async () => {
+    setLoading(true);
     const { data, error } = await supabase
       .from('action_permissions')
       .select('*')
-      .eq('role', 'admin');
+      .order('role', { ascending: true });
 
     if (error) {
       toast.error('Failed to load permissions');
-      return;
+      console.error(error);
+    } else {
+      setPermissions(data || []);
     }
-
-    setPermissions(data || []);
     setLoading(false);
   };
 
-  const togglePermission = async (actionKey: string, currentValue: boolean) => {
-    const newValue = !currentValue;
-    
-    // Optimistic update
-    setPermissions(prev => {
-      const existing = prev.find(p => p.action_key === actionKey);
-      if (existing) {
-        return prev.map(p => p.action_key === actionKey ? { ...p, allowed: newValue } : p);
-      } else {
-        return [...prev, { 
-          id: `temp-${actionKey}`, 
-          role: 'admin', 
-          action_key: actionKey, 
-          allowed: newValue,
-          scope_json: {}
-        }];
-      }
-    });
+  const fetchUsers = async () => {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, email, role')
+      .order('email', { ascending: true });
+
+    if (!error && data) {
+      setUsers(data);
+    }
+  };
+
+  const fetchUserPermissions = async (userId: string) => {
+    const { data, error } = await supabase
+      .from('role_overrides')
+      .select('*')
+      .eq('user_id', userId);
+
+    if (error) {
+      toast.error('Failed to load user permissions');
+      console.error(error);
+    } else {
+      setUserPermissions(data || []);
+    }
   };
 
   const handleSave = async () => {
     setSaving(true);
+    const updates = permissions.map(p => ({
+      id: p.id,
+      allowed: p.allowed,
+    }));
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      toast.error('Not authenticated');
-      setSaving(false);
-      return;
-    }
+    for (const update of updates) {
+      const { error } = await supabase
+        .from('action_permissions')
+        .update({ allowed: update.allowed })
+        .eq('id', update.id);
 
-    try {
-      for (const permission of permissions) {
-        await supabase.functions.invoke('owner-actions', {
-          body: {
-            action: 'update_permission',
-            role: 'admin',
-            action_key: permission.action_key,
-            allowed: permission.allowed,
-            scope_json: permission.scope_json || {}
-          }
-        });
+      if (error) {
+        toast.error('Failed to save some permissions');
+        console.error(error);
+        setSaving(false);
+        return;
       }
-
-      toast.success('Permissions saved');
-      fetchPermissions();
-    } catch (error) {
-      toast.error('Failed to save permissions');
     }
-    
+
+    toast.success('Permissions saved successfully');
     setSaving(false);
   };
 
-  const getPermissionValue = (actionKey: string) => {
-    const perm = permissions.find(p => p.action_key === actionKey);
-    return perm?.allowed || false;
+  const handleAddUserPermission = async (actionKey: string) => {
+    if (!selectedUser) return;
+
+    const { error } = await supabase
+      .from('role_overrides')
+      .insert({
+        user_id: selectedUser,
+        action_key: actionKey,
+        allowed: true,
+        scope_json: {},
+      });
+
+    if (error) {
+      toast.error('Failed to add permission');
+      console.error(error);
+    } else {
+      toast.success('Permission added');
+      fetchUserPermissions(selectedUser);
+    }
   };
 
-  const categories = [...new Set(ACTION_KEYS.map(a => a.category))];
+  const handleToggleUserPermission = async (permissionId: string, currentValue: boolean) => {
+    const { error } = await supabase
+      .from('role_overrides')
+      .update({ allowed: !currentValue })
+      .eq('id', permissionId);
+
+    if (error) {
+      toast.error('Failed to update permission');
+      console.error(error);
+    } else {
+      toast.success('Permission updated');
+      if (selectedUser) fetchUserPermissions(selectedUser);
+    }
+  };
+
+  const handleDeleteUserPermission = async (permissionId: string) => {
+    const { error } = await supabase
+      .from('role_overrides')
+      .delete()
+      .eq('id', permissionId);
+
+    if (error) {
+      toast.error('Failed to delete permission');
+      console.error(error);
+    } else {
+      toast.success('Permission removed');
+      if (selectedUser) fetchUserPermissions(selectedUser);
+    }
+  };
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">Permissions Matrix</h1>
-          <p className="text-muted-foreground">Configure what admins can do</p>
-        </div>
-        <Button onClick={handleSave} disabled={saving}>
-          <Save className="h-4 w-4 mr-2" />
-          Save Changes
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" onClick={() => navigate('/owner')}>
+          <ArrowLeft className="h-5 w-5" />
         </Button>
+        <div>
+          <h1 className="text-4xl font-bold mb-2">Permissions Matrix</h1>
+          <p className="text-muted-foreground">Configure role-based and user-specific permissions</p>
+        </div>
       </div>
 
       {loading ? (
-        <Card className="p-6">
-          <p className="text-center">Loading permissions...</p>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {categories.map(category => (
-            <Card key={category} className="p-6">
-              <h3 className="font-semibold text-lg mb-4">{category}</h3>
-              <div className="space-y-3">
-                {ACTION_KEYS.filter(a => a.category === category).map(action => (
-                  <div key={action.key} className="flex items-center justify-between py-2 border-b last:border-0">
-                    <div>
-                      <p className="font-medium">{action.label}</p>
-                      <p className="text-sm text-muted-foreground">{action.key}</p>
-                    </div>
-                    <Switch
-                      checked={getPermissionValue(action.key)}
-                      onCheckedChange={() => togglePermission(action.key, getPermissionValue(action.key))}
-                    />
-                  </div>
-                ))}
-              </div>
-            </Card>
-          ))}
+        <div className="flex justify-center p-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
         </div>
+      ) : (
+        <Tabs defaultValue="roles" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="roles">Role Permissions</TabsTrigger>
+            <TabsTrigger value="users">User-Specific Permissions</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="roles" className="space-y-6">
+            {['admin', 'agent', 'user'].map((role) => {
+              const rolePermissions = permissions.filter(p => p.role === role);
+              
+              return (
+                <Card key={role} className="p-6">
+                  <h3 className="font-semibold mb-4 capitalize text-lg">{role} Permissions</h3>
+                  <div className="space-y-3">
+                    {rolePermissions.map((permission) => (
+                      <div key={permission.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <Checkbox
+                            id={permission.id}
+                            checked={permission.allowed}
+                            onCheckedChange={(checked) => {
+                              setPermissions(permissions.map(p =>
+                                p.id === permission.id ? { ...p, allowed: checked as boolean } : p
+                              ));
+                            }}
+                          />
+                          <Label htmlFor={permission.id} className="cursor-pointer">
+                            <span className="font-medium">{permission.action_key.replace(/_/g, ' ')}</span>
+                          </Label>
+                        </div>
+                      </div>
+                    ))}
+                    {rolePermissions.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No permissions defined for this role
+                      </p>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+
+            <div className="flex justify-end">
+              <Button onClick={handleSave} disabled={saving} className="gap-2">
+                <Save className="h-4 w-4" />
+                {saving ? 'Saving...' : 'Save All Changes'}
+              </Button>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="users" className="space-y-6">
+            <Card className="p-6">
+              <Label className="mb-2 block">Select User</Label>
+              <Select value={selectedUser} onValueChange={setSelectedUser}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a user..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {users.map((user) => (
+                    <SelectItem key={user.id} value={user.id}>
+                      {user.email} ({user.role})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Card>
+
+            {selectedUser && (
+              <>
+                <Card className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold">Custom Permissions</h3>
+                    <Button
+                      size="sm"
+                      onClick={() => handleAddUserPermission('custom_action')}
+                      className="gap-2"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Permission
+                    </Button>
+                  </div>
+                  <div className="space-y-3">
+                    {userPermissions.map((permission) => (
+                      <div key={permission.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <Checkbox
+                            checked={permission.allowed}
+                            onCheckedChange={() => handleToggleUserPermission(permission.id, permission.allowed)}
+                          />
+                          <span className="font-medium">{permission.action_key.replace(/_/g, ' ')}</span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteUserPermission(permission.id)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                    {userPermissions.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No custom permissions for this user
+                      </p>
+                    )}
+                  </div>
+                </Card>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );
