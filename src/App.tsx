@@ -21,6 +21,13 @@ import RequestPayout from "./pages/agent/RequestPayout";
 import PayoutRequests from "./pages/admin/PayoutRequests";
 import NotFound from "./pages/NotFound";
 
+import OwnerOverview from "./pages/owner/OwnerOverview";
+import PhotoModeration from "./pages/owner/PhotoModeration";
+import ProfileEdits from "./pages/owner/ProfileEdits";
+import AdminEmployees from "./pages/owner/AdminEmployees";
+import Permissions from "./pages/owner/Permissions";
+import OwnerRoute from "./components/OwnerRoute";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -41,9 +48,19 @@ const App = () => (
               <Route path="/profile/settings" element={<ProfileSettings />} />
               <Route path="/profile/create" element={<CreateProfile />} />
               <Route path="/agent/*" element={<AgentDashboard />} />
+              <Route path="/agent/payout" element={<RequestPayout />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
+              <Route path="/admin/payouts" element={<PayoutRequests />} />
               <Route path="/search" element={<Search />} />
               <Route path="/profile/:id" element={<ProfileView />} />
+              
+              {/* Owner Console Routes */}
+              <Route path="/owner" element={<OwnerRoute><OwnerOverview /></OwnerRoute>} />
+              <Route path="/owner/moderation/photos" element={<OwnerRoute><PhotoModeration /></OwnerRoute>} />
+              <Route path="/owner/moderation/edits" element={<OwnerRoute><ProfileEdits /></OwnerRoute>} />
+              <Route path="/owner/admins" element={<OwnerRoute><AdminEmployees /></OwnerRoute>} />
+              <Route path="/owner/permissions" element={<OwnerRoute><Permissions /></OwnerRoute>} />
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </LanguageProvider>

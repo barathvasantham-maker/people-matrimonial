@@ -3,11 +3,11 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogOut, User, Heart, Search, Settings, MessageCircle } from 'lucide-react';
+import { LogOut, User, Heart, Search, Settings, MessageCircle, Shield } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
-  const { user, loading, signOut, userRole } = useAuth();
+  const { user, loading, signOut, userRole, isOwner } = useAuth();
   const navigate = useNavigate();
   const [profileId, setProfileId] = useState<string | null>(null);
 
@@ -18,7 +18,9 @@ const Dashboard = () => {
     
     // Redirect based on role
     if (!loading && user && userRole) {
-      if (userRole === 'agent') {
+      if (userRole === 'owner') {
+        navigate('/owner');
+      } else if (userRole === 'agent') {
         navigate('/agent');
       } else if (userRole === 'admin') {
         navigate('/admin');
@@ -82,6 +84,21 @@ const Dashboard = () => {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {isOwner && (
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/20" onClick={() => navigate('/owner')}>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-purple-500" />
+                  Owner Console
+                </CardTitle>
+                <CardDescription>Platform-wide controls and approvals</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500">Access Console</Button>
+              </CardContent>
+            </Card>
+          )}
+
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => profileId ? navigate(`/profile/${profileId}`) : navigate('/profile/create')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.get-or-create-chat]
 verify_jwt = false
+
+[functions.owner-actions]
+verify_jwt = true

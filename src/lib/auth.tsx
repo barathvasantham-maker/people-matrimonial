@@ -8,6 +8,8 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   userRole: string | null;
+  isOwner: boolean;
+  isSuspended: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -20,6 +22,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
+  const [isSuspended, setIsSuspended] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -54,12 +58,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchUserRole = async (userId: string) => {
     const { data, error } = await supabase
       .from('users')
-      .select('role')
+      .select('role, is_suspended')
       .eq('id', userId)
       .single();
 
     if (!error && data) {
       setUserRole(data.role);
+      setIsOwner(data.role === 'owner');
+      setIsSuspended(data.is_suspended || false);
     }
   };
 
@@ -92,7 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, userRole, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, userRole, isOwner, isSuspended, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );

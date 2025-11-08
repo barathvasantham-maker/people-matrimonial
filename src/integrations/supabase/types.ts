@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_permissions: {
+        Row: {
+          action_key: string
+          allowed: boolean
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          scope_json: Json | null
+        }
+        Insert: {
+          action_key: string
+          allowed?: boolean
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          scope_json?: Json | null
+        }
+        Update: {
+          action_key?: string
+          allowed?: boolean
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          scope_json?: Json | null
+        }
+        Relationships: []
+      }
+      admin_employees: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_enabled: boolean | null
+          kyc_status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          is_enabled?: boolean | null
+          kyc_status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          is_enabled?: boolean | null
+          kyc_status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_employees_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agents_overrides: {
         Row: {
           agent_user_id: string
@@ -298,6 +360,57 @@ export type Database = {
           },
         ]
       }
+      deletion_requests: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string | null
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason?: string | null
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string | null
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deletion_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletion_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           created_at: string
@@ -423,6 +536,71 @@ export type Database = {
           },
         ]
       }
+      photo_moderation_queue: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          profile_id: string
+          reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_by: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          profile_id: string
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_by: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          profile_id?: string
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_moderation_queue_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photo_moderation_queue_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photo_moderation_queue_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photo_moderation_queue_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       preferences: {
         Row: {
           castes: string[] | null
@@ -486,6 +664,71 @@ export type Database = {
             foreignKeyName: "preferences_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_change_requests: {
+        Row: {
+          change_json: Json
+          created_at: string
+          id: string
+          profile_id: string
+          reason: string | null
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          change_json: Json
+          created_at?: string
+          id?: string
+          profile_id: string
+          reason?: string | null
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          change_json?: Json
+          created_at?: string
+          id?: string
+          profile_id?: string
+          reason?: string | null
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_change_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_change_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_change_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_change_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
@@ -735,6 +978,38 @@ export type Database = {
           },
         ]
       }
+      role_overrides: {
+        Row: {
+          action_key: string
+          allowed: boolean
+          id: string
+          scope_json: Json | null
+          user_id: string
+        }
+        Insert: {
+          action_key: string
+          allowed?: boolean
+          id?: string
+          scope_json?: Json | null
+          user_id: string
+        }
+        Update: {
+          action_key?: string
+          allowed?: boolean
+          id?: string
+          scope_json?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_overrides_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shortlists: {
         Row: {
           created_at: string
@@ -786,6 +1061,7 @@ export type Database = {
           id: string
           is_email_verified: boolean | null
           is_phone_verified: boolean | null
+          is_suspended: boolean | null
           kyc_approved: boolean | null
           language: string | null
           phone: string | null
@@ -800,6 +1076,7 @@ export type Database = {
           id: string
           is_email_verified?: boolean | null
           is_phone_verified?: boolean | null
+          is_suspended?: boolean | null
           kyc_approved?: boolean | null
           language?: string | null
           phone?: string | null
@@ -814,6 +1091,7 @@ export type Database = {
           id?: string
           is_email_verified?: boolean | null
           is_phone_verified?: boolean | null
+          is_suspended?: boolean | null
           kyc_approved?: boolean | null
           language?: string | null
           phone?: string | null
@@ -1033,6 +1311,7 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_agent: { Args: { _user_id: string }; Returns: boolean }
+      is_owner: { Args: { _user_id: string }; Returns: boolean }
       users_have_mutual_unlock: {
         Args: { _user_a: string; _user_b: string }
         Returns: boolean
