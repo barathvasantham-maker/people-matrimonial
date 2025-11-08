@@ -16,6 +16,7 @@ import ProfileView from "./pages/ProfileView";
 import ProfileSettings from "./pages/ProfileSettings";
 import CreateProfile from "./pages/CreateProfile";
 import ContactUnlocks from "./pages/dashboard/ContactUnlocks";
+import Chat from "./pages/Chat";
 import RequestPayout from "./pages/agent/RequestPayout";
 import PayoutRequests from "./pages/admin/PayoutRequests";
 import NotFound from "./pages/NotFound";
@@ -36,6 +37,7 @@ const App = () => (
               <Route path="/auth/signup" element={<SignUp />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/unlocks" element={<ContactUnlocks />} />
+              <Route path="/chat" element={<Chat />} />
               <Route path="/profile/settings" element={<ProfileSettings />} />
               <Route path="/profile/create" element={<CreateProfile />} />
               <Route path="/agent/*" element={<AgentDashboard />} />

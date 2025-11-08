@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogOut, User, Heart, Search, Settings } from 'lucide-react';
+import { LogOut, User, Heart, Search, Settings, MessageCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
@@ -105,6 +105,19 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent>
               <Button variant="secondary" className="w-full">Start Searching</Button>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/chat')}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-secondary" />
+                Messages
+              </CardTitle>
+              <CardDescription>Chat with your matches privately</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="secondary" className="w-full">Open Chat</Button>
             </CardContent>
           </Card>
 

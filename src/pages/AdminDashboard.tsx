@@ -10,6 +10,7 @@ import { TopAgentsTable } from '@/components/admin/TopAgentsTable';
 import Configs from './admin/Configs';
 import Agents from './admin/Agents';
 import PayoutRequests from './admin/PayoutRequests';
+import Moderation from './admin/Moderation';
 
 interface KPIData {
   newProfiles7d: number;
@@ -297,6 +298,9 @@ const AdminDashboard = () => {
               <Link to="/admin/payouts">
                 <Button variant="ghost" size="sm">Payouts</Button>
               </Link>
+              <Link to="/admin/moderation">
+                <Button variant="ghost" size="sm">Moderation</Button>
+              </Link>
             </nav>
             <div className="flex items-center gap-3 border-l pl-4">
               <Link to="/">
@@ -322,6 +326,7 @@ const AdminDashboard = () => {
           <Route path="configs" element={<Configs />} />
           <Route path="agents" element={<Agents />} />
           <Route path="payouts" element={<PayoutRequests />} />
+          <Route path="moderation" element={<Moderation />} />
         </Routes>
       </div>
     </div>
