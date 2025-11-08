@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search as SearchIcon, Filter, Heart, ShieldCheck, MapPin, Briefcase } from 'lucide-react';
+import { Search as SearchIcon, Filter, Heart, ShieldCheck, MapPin, Briefcase, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -25,6 +25,7 @@ interface Profile {
 }
 const Search = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,10 +64,16 @@ const Search = () => {
       {/* Header */}
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Heart className="h-6 w-6 text-secondary" />
-            <span className="text-xl font-bold text-primary">People Matrimony</span>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            <Link to="/" className="flex items-center gap-2">
+              <Heart className="h-6 w-6 text-secondary" />
+              <span className="text-xl font-bold text-primary">People Matrimony</span>
+            </Link>
+          </div>
           <nav className="flex items-center gap-4">
             <LanguageSwitcher />
             {user ? <Link to="/dashboard">

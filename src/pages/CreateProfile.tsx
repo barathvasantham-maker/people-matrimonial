@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload, X, ArrowLeft } from "lucide-react";
 
 export default function CreateProfile() {
   const navigate = useNavigate();
@@ -270,6 +270,14 @@ export default function CreateProfile() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary via-secondary/20 to-background py-12 px-4">
       <div className="max-w-4xl mx-auto">
+        {!editingProfileId && (
+          <div className="mb-4">
+            <Button variant="ghost" onClick={() => navigate('/dashboard')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </div>
+        )}
         <Card className="shadow-2xl border-0 backdrop-blur-sm bg-background/95">
           <CardHeader className="text-center pb-8">
             <CardTitle className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">

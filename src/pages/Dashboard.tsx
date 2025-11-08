@@ -62,6 +62,9 @@ const Dashboard = () => {
             People Matrimony
           </Link>
           <div className="flex items-center gap-3">
+            <Link to="/">
+              <Button variant="ghost" size="sm">Home</Button>
+            </Link>
             <span className="text-sm text-muted-foreground">{user.email}</span>
             <Button variant="outline" size="sm" onClick={() => signOut()}>
               <LogOut className="h-4 w-4 mr-2" />

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, Link, Routes, Route } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, Home } from 'lucide-react';
 import AgentHome from './agent/AgentHome';
 import ManageProfiles from './agent/ManageProfiles';
 import Leads from './agent/Leads';
@@ -40,6 +40,12 @@ const AgentDashboard = () => {
             People Matrimony Agent
           </Link>
           <div className="flex items-center gap-3">
+            <Link to="/">
+              <Button variant="ghost" size="sm">
+                <Home className="h-4 w-4 mr-2" />
+                Home
+              </Button>
+            </Link>
             <span className="text-sm text-muted-foreground">{user.email}</span>
             <Button variant="outline" size="sm" onClick={() => signOut()}>
               <LogOut className="h-4 w-4 mr-2" />
