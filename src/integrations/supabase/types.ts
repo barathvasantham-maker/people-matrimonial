@@ -259,6 +259,24 @@ export type Database = {
         }
         Relationships: []
       }
+      christian_subdivisions: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       configs: {
         Row: {
           created_at: string
@@ -410,6 +428,84 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hindu_castes: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      indian_states: {
+        Row: {
+          created_at: string | null
+          id: string
+          state_code: string
+          state_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          state_code: string
+          state_name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          state_code?: string
+          state_name?: string
+        }
+        Relationships: []
+      }
+      muslim_subdivisions: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      nakshatras: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          tamil_name: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+          tamil_name?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          tamil_name?: string | null
+        }
+        Relationships: []
       }
       payments: {
         Row: {
@@ -783,6 +879,7 @@ export type Database = {
           assets: string | null
           caste: string | null
           children_status: Database["public"]["Enums"]["children_status"] | null
+          christian_subdivision: string | null
           city: string | null
           contact_email: string | null
           contact_phone: string | null
@@ -794,6 +891,7 @@ export type Database = {
           education: string | null
           family_details: Json | null
           family_members: number | null
+          father_status: string | null
           food_preference: Database["public"]["Enums"]["food_preference"] | null
           gender: Database["public"]["Enums"]["gender"]
           height_cm: number | null
@@ -804,17 +902,28 @@ export type Database = {
           living_with_family: boolean | null
           managed_by_agent_id: string | null
           marital_status: Database["public"]["Enums"]["marital_status"]
+          mother_status: string | null
           mother_tongue: string | null
+          muslim_subdivision: string | null
+          nakshatra: string | null
           native_city: string | null
           native_state: string | null
           owner_user_id: string
           photos: string[] | null
+          physical_condition: string | null
           privacy: Database["public"]["Enums"]["privacy_level"]
           profession: string | null
+          profile_created_by: string | null
+          profile_display_id: string | null
+          rassi: string | null
           religion: string | null
+          siblings_details: Json | null
+          siblings_female: number | null
+          siblings_male: number | null
           smoking_habit: Database["public"]["Enums"]["smoking_habit"] | null
           state: string | null
           status: Database["public"]["Enums"]["profile_status"]
+          subcaste: string | null
           updated_at: string
           video_url: string | null
         }
@@ -825,6 +934,7 @@ export type Database = {
           children_status?:
             | Database["public"]["Enums"]["children_status"]
             | null
+          christian_subdivision?: string | null
           city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
@@ -836,6 +946,7 @@ export type Database = {
           education?: string | null
           family_details?: Json | null
           family_members?: number | null
+          father_status?: string | null
           food_preference?:
             | Database["public"]["Enums"]["food_preference"]
             | null
@@ -848,17 +959,28 @@ export type Database = {
           living_with_family?: boolean | null
           managed_by_agent_id?: string | null
           marital_status: Database["public"]["Enums"]["marital_status"]
+          mother_status?: string | null
           mother_tongue?: string | null
+          muslim_subdivision?: string | null
+          nakshatra?: string | null
           native_city?: string | null
           native_state?: string | null
           owner_user_id: string
           photos?: string[] | null
+          physical_condition?: string | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
           profession?: string | null
+          profile_created_by?: string | null
+          profile_display_id?: string | null
+          rassi?: string | null
           religion?: string | null
+          siblings_details?: Json | null
+          siblings_female?: number | null
+          siblings_male?: number | null
           smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
+          subcaste?: string | null
           updated_at?: string
           video_url?: string | null
         }
@@ -869,6 +991,7 @@ export type Database = {
           children_status?:
             | Database["public"]["Enums"]["children_status"]
             | null
+          christian_subdivision?: string | null
           city?: string | null
           contact_email?: string | null
           contact_phone?: string | null
@@ -880,6 +1003,7 @@ export type Database = {
           education?: string | null
           family_details?: Json | null
           family_members?: number | null
+          father_status?: string | null
           food_preference?:
             | Database["public"]["Enums"]["food_preference"]
             | null
@@ -892,17 +1016,28 @@ export type Database = {
           living_with_family?: boolean | null
           managed_by_agent_id?: string | null
           marital_status?: Database["public"]["Enums"]["marital_status"]
+          mother_status?: string | null
           mother_tongue?: string | null
+          muslim_subdivision?: string | null
+          nakshatra?: string | null
           native_city?: string | null
           native_state?: string | null
           owner_user_id?: string
           photos?: string[] | null
+          physical_condition?: string | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
           profession?: string | null
+          profile_created_by?: string | null
+          profile_display_id?: string | null
+          rassi?: string | null
           religion?: string | null
+          siblings_details?: Json | null
+          siblings_female?: number | null
+          siblings_male?: number | null
           smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
+          subcaste?: string | null
           updated_at?: string
           video_url?: string | null
         }
@@ -922,6 +1057,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rassis: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          tamil_name: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+          tamil_name?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          tamil_name?: string | null
+        }
+        Relationships: []
       }
       reports: {
         Row: {
@@ -1049,6 +1205,35 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subcastes: {
+        Row: {
+          caste_id: string | null
+          created_at: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          caste_id?: string | null
+          created_at?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          caste_id?: string | null
+          created_at?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subcastes_caste_id_fkey"
+            columns: ["caste_id"]
+            isOneToOne: false
+            referencedRelation: "hindu_castes"
             referencedColumns: ["id"]
           },
         ]
@@ -1293,6 +1478,7 @@ export type Database = {
         Args: { _profile_id: string; _viewer_id: string }
         Returns: boolean
       }
+      generate_profile_id: { Args: { p_native_state: string }; Returns: string }
       handle_successful_unlock: {
         Args: {
           p_amount_minor_units: number
