@@ -4,11 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { toast } from 'sonner';
-import { ArrowLeft, Heart, Shield, Phone, Mail, Edit } from 'lucide-react';
+import { ArrowLeft, Heart, Shield, Phone, Mail, Edit, Send, HeartOff } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const ProfileView = () => {
@@ -20,6 +23,9 @@ const ProfileView = () => {
   const [loading, setLoading] = useState(true);
   const [hasUnlocked, setHasUnlocked] = useState(false);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
+  const [isShortlisted, setIsShortlisted] = useState(false);
+  const [hasInterest, setHasInterest] = useState<any>(null);
+  const [interestMessage, setInterestMessage] = useState('');
 
   useEffect(() => {
     if (id) {
@@ -27,6 +33,8 @@ const ProfileView = () => {
       if (user) {
         checkUnlockStatus();
         checkIfOwnProfile();
+        checkShortlistStatus();
+        checkInterestStatus();
       }
     }
   }, [id, user]);
@@ -69,6 +77,88 @@ const ProfileView = () => {
       .maybeSingle();
 
     setHasUnlocked(!!data);
+  };
+
+  const checkShortlistStatus = async () => {
+    if (!user || !id) return;
+    
+    const { data } = await supabase
+      .from('shortlists')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('profile_id', id)
+      .maybeSingle();
+
+    setIsShortlisted(!!data);
+  };
+
+  const checkInterestStatus = async () => {
+    if (!user || !id) return;
+    
+    const { data } = await supabase
+      .from('interests')
+      .select('*')
+      .eq('sender_user_id', user.id)
+      .eq('receiver_profile_id', id)
+      .maybeSingle();
+
+    setHasInterest(data);
+  };
+
+  const handleShortlist = async () => {
+    if (!user) {
+      toast.error('Please sign in to shortlist');
+      navigate('/auth/signin');
+      return;
+    }
+
+    if (isShortlisted) {
+      const { error } = await supabase
+        .from('shortlists')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('profile_id', id);
+
+      if (!error) {
+        toast.success('Removed from shortlist');
+        setIsShortlisted(false);
+      }
+    } else {
+      const { error } = await supabase
+        .from('shortlists')
+        .insert({ user_id: user.id, profile_id: id });
+
+      if (!error) {
+        toast.success('Added to shortlist');
+        setIsShortlisted(true);
+      }
+    }
+  };
+
+  const handleSendInterest = async () => {
+    if (!user) {
+      toast.error('Please sign in to send interest');
+      navigate('/auth/signin');
+      return;
+    }
+
+    const { error } = await supabase
+      .from('interests')
+      .insert({
+        sender_user_id: user.id,
+        receiver_profile_id: id,
+        message: interestMessage || null,
+      });
+
+    if (!error) {
+      toast.success('Interest sent successfully');
+      setInterestMessage('');
+      checkInterestStatus();
+    } else if (error.code === '23505') {
+      toast.info('You have already sent interest to this profile');
+    } else {
+      toast.error('Failed to send interest');
+    }
   };
 
   const calculateAge = (dob: string) => {
@@ -232,9 +322,46 @@ const ProfileView = () => {
                       </Button>
                     )}
                     {!isOwnProfile && (
-                      <Button variant="outline" size="icon">
-                        <Heart className="h-5 w-5" />
-                      </Button>
+                      <>
+                        <Button 
+                          variant={isShortlisted ? "default" : "outline"} 
+                          size="icon"
+                          onClick={handleShortlist}
+                        >
+                          {isShortlisted ? <HeartOff className="h-5 w-5" /> : <Heart className="h-5 w-5" />}
+                        </Button>
+                        
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button 
+                              variant={hasInterest ? "secondary" : "default"}
+                              disabled={!!hasInterest}
+                            >
+                              <Send className="h-4 w-4 mr-2" />
+                              {hasInterest ? 'Interest Sent' : 'Send Interest'}
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Send Interest</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4 pt-4">
+                              <div className="space-y-2">
+                                <Label>Add a message (optional)</Label>
+                                <Textarea
+                                  placeholder="I'm interested in knowing you better..."
+                                  value={interestMessage}
+                                  onChange={(e) => setInterestMessage(e.target.value)}
+                                  rows={4}
+                                />
+                              </div>
+                              <Button onClick={handleSendInterest} className="w-full">
+                                Send Interest
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </>
                     )}
                   </div>
                 </div>

@@ -468,6 +468,51 @@ export type Database = {
         }
         Relationships: []
       }
+      interests: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          receiver_profile_id: string
+          responded_at: string | null
+          sender_user_id: string
+          status: Database["public"]["Enums"]["interest_status"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          receiver_profile_id: string
+          responded_at?: string | null
+          sender_user_id: string
+          status?: Database["public"]["Enums"]["interest_status"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          receiver_profile_id?: string
+          responded_at?: string | null
+          sender_user_id?: string
+          status?: Database["public"]["Enums"]["interest_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interests_receiver_profile_id_fkey"
+            columns: ["receiver_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interests_receiver_profile_id_fkey"
+            columns: ["receiver_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       muslim_subdivisions: {
         Row: {
           created_at: string | null
@@ -1509,6 +1554,7 @@ export type Database = {
       drinking_habit: "none" | "social" | "regular"
       food_preference: "vegetarian" | "non_vegetarian" | "eggetarian"
       gender: "male" | "female" | "other"
+      interest_status: "pending" | "accepted" | "declined"
       marital_status: "never_married" | "divorced" | "widowed" | "separated"
       message_type: "text" | "image" | "system"
       payment_provider: "razorpay" | "stripe" | "paypal" | "dummy"
@@ -1654,6 +1700,7 @@ export const Constants = {
       drinking_habit: ["none", "social", "regular"],
       food_preference: ["vegetarian", "non_vegetarian", "eggetarian"],
       gender: ["male", "female", "other"],
+      interest_status: ["pending", "accepted", "declined"],
       marital_status: ["never_married", "divorced", "widowed", "separated"],
       message_type: ["text", "image", "system"],
       payment_provider: ["razorpay", "stripe", "paypal", "dummy"],

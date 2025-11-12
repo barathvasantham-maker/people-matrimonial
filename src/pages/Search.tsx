@@ -3,11 +3,14 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Search as SearchIcon, Filter, Heart, ShieldCheck, MapPin, Briefcase, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { AdvancedFilters } from '@/components/search/AdvancedFilters';
+import { toast } from 'sonner';
 interface Profile {
   id: string;
   gender: string;
@@ -29,19 +32,84 @@ const Search = () => {
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<any>({});
   const { user } = useAuth();
   const { t } = useLanguage();
   useEffect(() => {
     fetchProfiles();
-  }, [searchParams]);
+  }, [searchParams, appliedFilters]);
   const fetchProfiles = async () => {
     setLoading(true);
-    const {
-      data,
-      error
-    } = await supabase.from('profiles_safe').select('*').eq('status', 'active').limit(20);
+    
+    let queryBuilder = supabase
+      .from('profiles_safe')
+      .select('*')
+      .eq('status', 'active');
+
+    // Apply filters
+    if (appliedFilters.gender) {
+      queryBuilder = queryBuilder.eq('gender', appliedFilters.gender);
+    }
+    
+    if (appliedFilters.minAge || appliedFilters.maxAge) {
+      const today = new Date();
+      if (appliedFilters.maxAge) {
+        const minDob = new Date(today.getFullYear() - appliedFilters.maxAge, today.getMonth(), today.getDate());
+        queryBuilder = queryBuilder.gte('date_of_birth', minDob.toISOString().split('T')[0]);
+      }
+      if (appliedFilters.minAge) {
+        const maxDob = new Date(today.getFullYear() - appliedFilters.minAge, today.getMonth(), today.getDate());
+        queryBuilder = queryBuilder.lte('date_of_birth', maxDob.toISOString().split('T')[0]);
+      }
+    }
+    
+    if (appliedFilters.minHeight) {
+      queryBuilder = queryBuilder.gte('height_cm', appliedFilters.minHeight);
+    }
+    if (appliedFilters.maxHeight) {
+      queryBuilder = queryBuilder.lte('height_cm', appliedFilters.maxHeight);
+    }
+    
+    if (appliedFilters.maritalStatus?.length > 0) {
+      queryBuilder = queryBuilder.in('marital_status', appliedFilters.maritalStatus);
+    }
+    
+    if (appliedFilters.religion) {
+      queryBuilder = queryBuilder.eq('religion', appliedFilters.religion);
+    }
+    if (appliedFilters.caste) {
+      queryBuilder = queryBuilder.eq('caste', appliedFilters.caste);
+    }
+    if (appliedFilters.state) {
+      queryBuilder = queryBuilder.eq('state', appliedFilters.state);
+    }
+    if (appliedFilters.city) {
+      queryBuilder = queryBuilder.ilike('city', `%${appliedFilters.city}%`);
+    }
+    if (appliedFilters.education) {
+      queryBuilder = queryBuilder.ilike('education', `%${appliedFilters.education}%`);
+    }
+    if (appliedFilters.profession) {
+      queryBuilder = queryBuilder.ilike('profession', `%${appliedFilters.profession}%`);
+    }
+    if (appliedFilters.incomeRange) {
+      queryBuilder = queryBuilder.eq('income_range', appliedFilters.incomeRange);
+    }
+    
+    // Text search
+    if (query) {
+      queryBuilder = queryBuilder.or(`city.ilike.%${query}%,profession.ilike.%${query}%,religion.ilike.%${query}%`);
+    }
+    
+    queryBuilder = queryBuilder.limit(50);
+
+    const { data, error } = await queryBuilder;
+    
     if (!error && data) {
       setProfiles(data);
+    } else if (error) {
+      toast.error('Failed to fetch profiles');
     }
     setLoading(false);
   };
@@ -104,9 +172,20 @@ const Search = () => {
               <SearchIcon className="h-5 w-5 mr-2" />
               {t.buttons.search}
             </Button>
-            <Button type="button" variant="outline" size="lg" className="border-2">
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="lg" 
+              className="border-2"
+              onClick={() => setShowFilters(true)}
+            >
               <Filter className="h-5 w-5 mr-2" />
               Filters
+              {Object.keys(appliedFilters).length > 0 && (
+                <span className="ml-2 bg-secondary text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                  {Object.keys(appliedFilters).length}
+                </span>
+              )}
             </Button>
           </div>
         </form>
@@ -143,12 +222,30 @@ const Search = () => {
                         Verified
                       </div>
 
-                      {/* Shortlist Button */}
+                       {/* Shortlist Button */}
                       <button 
                         className="absolute top-3 right-3 p-2.5 bg-white/90 hover:bg-white rounded-full hover:scale-110 transition-all shadow-lg" 
-                        onClick={e => {
+                        onClick={async (e) => {
                           e.preventDefault();
-                          // Handle shortlist
+                          e.stopPropagation();
+                          
+                          if (!user) {
+                            toast.error('Please sign in to shortlist');
+                            navigate('/auth/signin');
+                            return;
+                          }
+                          
+                          const { error } = await supabase
+                            .from('shortlists')
+                            .insert({ user_id: user.id, profile_id: profile.id });
+                          
+                          if (!error) {
+                            toast.success('Added to shortlist');
+                          } else if (error.code === '23505') {
+                            toast.info('Already in shortlist');
+                          } else {
+                            toast.error('Failed to add to shortlist');
+                          }
                         }}
                       >
                         <Heart className="h-5 w-5 text-secondary" />
@@ -208,6 +305,19 @@ const Search = () => {
             </div>
           </>}
       </div>
+
+      {/* Filters Sheet */}
+      <Sheet open={showFilters} onOpenChange={setShowFilters}>
+        <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto">
+          <AdvancedFilters
+            onApply={(filters) => {
+              setAppliedFilters(filters);
+              fetchProfiles();
+            }}
+            onClose={() => setShowFilters(false)}
+          />
+        </SheetContent>
+      </Sheet>
     </div>;
 };
 export default Search;

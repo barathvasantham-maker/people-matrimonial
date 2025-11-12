@@ -200,7 +200,7 @@ export default function CreateProfile() {
         setPhotos(data.photos || []);
         
         if (data.siblings_details && Array.isArray(data.siblings_details)) {
-          setSiblingDetails(data.siblings_details as SiblingDetail[]);
+          setSiblingDetails(data.siblings_details as unknown as SiblingDetail[]);
         }
       }
     } catch (error: any) {
