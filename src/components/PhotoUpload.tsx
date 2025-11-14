@@ -4,10 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
-import { Upload, Image as ImageIcon } from 'lucide-react';
+import { Upload, Image as ImageIcon, X, Star } from 'lucide-react';
 
 interface PhotoUploadProps {
   profileId: string;
@@ -16,15 +17,36 @@ interface PhotoUploadProps {
   onPhotosUpdated: (photos: string[], privacy: 'public' | 'blurred' | 'private') => void;
 }
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
+
 const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: PhotoUploadProps) => {
   const { user } = useAuth();
   const [uploading, setUploading] = useState(false);
   const [selectedPrivacy, setSelectedPrivacy] = useState(privacy);
   const [addWatermark, setAddWatermark] = useState(false);
+  const [mainPhotoIndex, setMainPhotoIndex] = useState(0);
+
+  const validateFile = (file: File): string | null => {
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return 'Only JPEG and PNG images are allowed';
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      return 'File size must be less than 5MB';
+    }
+    return null;
+  };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
+
+    // Validate file
+    const validationError = validateFile(file);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     setUploading(true);
 
@@ -44,40 +66,73 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
         .from('profile-photos-original')
         .getPublicUrl(fileName);
 
-      // Call processing edge function
-      const { data, error } = await supabase.functions.invoke('process-profile-photo', {
-        body: {
-          photoUrl: publicUrl,
-          userId: user.id,
-          profileId,
-          privacy: selectedPrivacy,
-          addWatermark,
-        },
-      });
+      // Submit to moderation queue
+      const { error: queueError } = await supabase
+        .from('photo_moderation_queue')
+        .insert({
+          profile_id: profileId,
+          image_url: publicUrl,
+          submitted_by: user.id,
+          status: 'pending'
+        });
 
-      if (error) throw error;
+      if (queueError) throw queueError;
 
-      // Add processed photo URL to profile
-      const newPhotoUrl = data.publicUrl || publicUrl;
-      const updatedPhotos = [...currentPhotos, newPhotoUrl];
+      toast.success('Photo submitted for approval');
       
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({ 
-          photos: updatedPhotos,
-          privacy: selectedPrivacy,
-        })
-        .eq('id', profileId);
-
-      if (updateError) throw updateError;
-
-      toast.success('Photo uploaded successfully');
-      onPhotosUpdated(updatedPhotos, selectedPrivacy);
+      // Clear the file input
+      event.target.value = '';
     } catch (error: any) {
       console.error('Upload error:', error);
       toast.error(error.message || 'Failed to upload photo');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleRemovePhoto = async (index: number) => {
+    const updatedPhotos = currentPhotos.filter((_, i) => i !== index);
+    
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ photos: updatedPhotos })
+        .eq('id', profileId);
+
+      if (error) throw error;
+
+      toast.success('Photo removed');
+      onPhotosUpdated(updatedPhotos, selectedPrivacy);
+      
+      // Update main photo index if needed
+      if (mainPhotoIndex >= updatedPhotos.length) {
+        setMainPhotoIndex(Math.max(0, updatedPhotos.length - 1));
+      }
+    } catch (error: any) {
+      toast.error('Failed to remove photo');
+    }
+  };
+
+  const handleSetMainPhoto = async (index: number) => {
+    // Reorder photos array with selected photo first
+    const reorderedPhotos = [
+      currentPhotos[index],
+      ...currentPhotos.filter((_, i) => i !== index)
+    ];
+    
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ photos: reorderedPhotos })
+        .eq('id', profileId);
+
+      if (error) throw error;
+
+      toast.success('Main photo updated');
+      setMainPhotoIndex(0);
+      onPhotosUpdated(reorderedPhotos, selectedPrivacy);
+    } catch (error: any) {
+      toast.error('Failed to update main photo');
     }
   };
 
@@ -112,23 +167,28 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
               {currentPhotos.map((photo, index) => (
                 <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-muted group">
                   <img src={photo} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  {index === 0 && (
+                    <Badge className="absolute top-2 left-2 bg-primary">
+                      <Star className="h-3 w-3 mr-1" />
+                      Main
+                    </Badge>
+                  )}
+                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    {index !== 0 && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleSetMainPhoto(index)}
+                      >
+                        <Star className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button
-                      variant="destructive"
                       size="sm"
-                      onClick={async () => {
-                        const updatedPhotos = currentPhotos.filter((_, i) => i !== index);
-                        const { error } = await supabase
-                          .from('profiles')
-                          .update({ photos: updatedPhotos })
-                          .eq('id', profileId);
-                        if (!error) {
-                          toast.success('Photo removed');
-                          onPhotosUpdated(updatedPhotos, selectedPrivacy);
-                        }
-                      }}
+                      variant="destructive"
+                      onClick={() => handleRemovePhoto(index)}
                     >
-                      Remove
+                      <X className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -143,19 +203,26 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
           )}
 
           {/* Upload Button */}
-          <div className="border-2 border-dashed rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
+          <div className="border-2 border-dashed rounded-lg p-6 text-center">
             <input
               type="file"
-              accept="image/*"
+              id="photo-upload"
+              className="hidden"
+              accept=".jpg,.jpeg,.png"
               onChange={handleFileUpload}
               disabled={uploading}
-              className="hidden"
-              id="photo-upload"
             />
-            <label htmlFor="photo-upload" className={uploading ? "cursor-not-allowed" : "cursor-pointer"}>
-              <div className="flex flex-col items-center gap-3">
-                {uploading ? (
-                  <>
+            <label
+              htmlFor="photo-upload"
+              className="cursor-pointer flex flex-col items-center gap-2"
+            >
+              {uploading ? (
+                <div className="flex items-center gap-2">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+                  <span>Uploading...</span>
+                </div>
+              ) : (
+                <>
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                     <p className="text-sm text-muted-foreground">Processing photo...</p>
                   </>
