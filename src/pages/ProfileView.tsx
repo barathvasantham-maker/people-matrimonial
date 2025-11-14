@@ -13,6 +13,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { toast } from 'sonner';
 import { ArrowLeft, Heart, Shield, Phone, Mail, Edit, Send, HeartOff } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import Logo from '@/components/Logo';
 
 const ProfileView = () => {
   const { id } = useParams();
@@ -245,9 +246,7 @@ const ProfileView = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Link to="/" className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              People Matrimony
-            </Link>
+            <Logo to="/" />
           </div>
           <nav className="flex items-center gap-3">
             <LanguageSwitcher />

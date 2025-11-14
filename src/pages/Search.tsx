@@ -8,6 +8,7 @@ import { Search as SearchIcon, Filter, Heart, ShieldCheck, MapPin, Briefcase, Ar
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@/lib/LanguageContext';
+import Logo from '@/components/Logo';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { AdvancedFilters } from '@/components/search/AdvancedFilters';
 import { toast } from 'sonner';
@@ -137,10 +138,7 @@ const Search = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Link to="/" className="flex items-center gap-2">
-              <Heart className="h-6 w-6 text-secondary" />
-              <span className="text-xl font-bold text-primary">People Matrimony</span>
-            </Link>
+            <Logo to="/" />
           </div>
           <nav className="flex items-center gap-4">
             <LanguageSwitcher />

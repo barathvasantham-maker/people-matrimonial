@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import coupleImage from "@/assets/couple-duotone.svg";
 import privacyShield from "@/assets/privacy-shield.svg";
+import Logo from '@/components/Logo';
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
@@ -52,10 +53,7 @@ const Index = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-md border-b">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Heart className="h-6 w-6 text-secondary" />
-            <span className="text-xl font-bold text-primary">People Matrimony</span>
-          </Link>
+          <Logo to="/" />
           
           <nav className="hidden md:flex items-center gap-6">
             <Link to="/search" className="text-sm font-medium hover:text-secondary transition-colors">
@@ -286,10 +284,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8">
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Heart className="h-6 w-6 text-secondary" />
-                <span className="text-lg font-bold">People Matrimony</span>
-              </div>
+              <Logo showText={false} size="sm" to="/" />
               <p className="text-sm text-muted-foreground">
                 Finding perfect matches with privacy, trust, and transparency.
               </p>
