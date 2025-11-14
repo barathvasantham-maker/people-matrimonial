@@ -223,19 +223,18 @@ const PhotoUpload = ({ profileId, currentPhotos, privacy, onPhotosUpdated }: Pho
                 </div>
               ) : (
                 <>
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                    <p className="text-sm text-muted-foreground">Processing photo...</p>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="h-12 w-12 text-muted-foreground" />
-                    <div>
-                      <p className="font-medium">Click to upload photo</p>
-                      <p className="text-sm text-muted-foreground">PNG, JPG, WEBP up to 10MB</p>
-                    </div>
-                  </>
-                )}
-              </div>
+                  <Upload className="h-8 w-8 text-muted-foreground" />
+                  <div className="text-sm text-muted-foreground">
+                    <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    JPEG or PNG (max 5MB)
+                  </div>
+                  <Badge variant="outline" className="mt-2">
+                    Photos require admin approval
+                  </Badge>
+                </>
+              )}
             </label>
           </div>
         </div>
