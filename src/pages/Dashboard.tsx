@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogOut, User, Heart, Search, Settings, MessageCircle, Shield } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import Logo from '@/components/Logo';
 
 const Dashboard = () => {
   const { user, loading, signOut, userRole, isOwner } = useAuth();
@@ -60,9 +61,7 @@ const Dashboard = () => {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            People Matrimony
-          </Link>
+          <Logo to="/" />
           <div className="flex items-center gap-3">
             <Link to="/">
               <Button variant="ghost" size="sm">Home</Button>
