@@ -10,45 +10,35 @@ import Logo from '@/components/Logo';
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
-  
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
   };
-
-  const features = [
-    {
-      icon: Lock,
-      title: "Privacy & Security",
-      description: "Your photos are protected with advanced privacy controls. Share only when you're ready."
-    },
-    {
-      icon: UserCheck,
-      title: "Verified Agents",
-      description: "Work with KYC-verified matchmaking agents who understand your preferences."
-    },
-    {
-      icon: CreditCard,
-      title: "Pay Per Contact",
-      description: "Pay only ₹99 when you unlock a profile's contact details. No subscription needed."
-    },
-    {
-      icon: Shield,
-      title: "100% Safe",
-      description: "Complete data protection with secure payment processing and fraud prevention."
-    },
-    {
-      icon: Star,
-      title: "Horoscope Matching",
-      description: "Traditional compatibility checks integrated for those who value it."
-    },
-    {
-      icon: Globe,
-      title: "Multi-Language",
-      description: "Available in multiple Indian languages for your comfort and convenience."
-    }
-  ];
-
+  const features = [{
+    icon: Lock,
+    title: "Privacy & Security",
+    description: "Your photos are protected with advanced privacy controls. Share only when you're ready."
+  }, {
+    icon: UserCheck,
+    title: "Verified Agents",
+    description: "Work with KYC-verified matchmaking agents who understand your preferences."
+  }, {
+    icon: CreditCard,
+    title: "Pay Per Contact",
+    description: "Pay only ₹99 when you unlock a profile's contact details. No subscription needed."
+  }, {
+    icon: Shield,
+    title: "100% Safe",
+    description: "Complete data protection with secure payment processing and fraud prevention."
+  }, {
+    icon: Star,
+    title: "Horoscope Matching",
+    description: "Traditional compatibility checks integrated for those who value it."
+  }, {
+    icon: Globe,
+    title: "Multi-Language",
+    description: "Available in multiple Indian languages for your comfort and convenience."
+  }];
   return <div className="min-h-screen">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-md border-b">
@@ -102,13 +92,7 @@ const Index = () => {
 
               {/* Search Bar */}
               <form onSubmit={handleSearch} className="flex gap-2 max-w-lg">
-                <Input
-                  type="text"
-                  placeholder="Search by city, profession, community..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-12 bg-card shadow-md"
-                />
+                <Input type="text" placeholder="Search by city, profession, community..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-12 bg-card shadow-md" />
                 <Button type="submit" size="lg" className="gradient-cta hover:opacity-90 transition-opacity">
                   <Search className="h-5 w-5" />
                 </Button>
@@ -157,11 +141,7 @@ const Index = () => {
             <div className="hidden md:block animate-fade-in">
               <div className="relative">
                 <div className="absolute inset-0 bg-secondary/20 blur-3xl rounded-full"></div>
-                <img 
-                  src={coupleImage} 
-                  alt="Find your perfect match" 
-                  className="relative z-10 w-full h-auto drop-shadow-2xl"
-                />
+                
               </div>
             </div>
           </div>
@@ -181,11 +161,7 @@ const Index = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="group bg-card rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-border/50 hover:border-secondary/50"
-              >
+            {features.map((feature, index) => <div key={index} className="group bg-card rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-border/50 hover:border-secondary/50">
                 <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-secondary/20 to-secondary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <feature.icon className="h-7 w-7 text-secondary" />
                 </div>
@@ -195,8 +171,7 @@ const Index = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   {feature.description}
                 </p>
-              </div>
-            ))}
+              </div>)}
           </div>
         </div>
       </section>
