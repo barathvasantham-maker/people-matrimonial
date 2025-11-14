@@ -88,6 +88,9 @@ const Index = () => {
         <div className="container mx-auto px-4 relative">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-fade-in">
+              <div className="flex justify-center md:justify-start mb-6">
+                <Logo to="/" size="lg" showText={false} className="scale-150 md:scale-[2]" />
+              </div>
               <div className="space-y-4">
                 <h1 className="text-4xl md:text-6xl font-bold text-primary leading-tight">
                   Find Your Perfect Match
