@@ -48,24 +48,54 @@ const Search = () => {
       .select('*')
       .eq('status', 'active');
 
-    // Build match object for simple equality filters
+    // Build match object for simple equality filters (non-array)
     const matchFilters: Record<string, any> = {};
     if (appliedFilters.gender) matchFilters.gender = appliedFilters.gender;
-    if (appliedFilters.religion_id) matchFilters.religion_id = appliedFilters.religion_id;
-    if (appliedFilters.caste_id) matchFilters.caste_id = appliedFilters.caste_id;
-    if (appliedFilters.sub_caste_id) matchFilters.sub_caste_id = appliedFilters.sub_caste_id;
-    if (appliedFilters.country_id) matchFilters.country_id = appliedFilters.country_id;
-    if (appliedFilters.state_id) matchFilters.state_id = appliedFilters.state_id;
-    if (appliedFilters.district_id) matchFilters.district_id = appliedFilters.district_id;
-    if (appliedFilters.local_body_id) matchFilters.local_body_id = appliedFilters.local_body_id;
-    if (appliedFilters.rasi_id) matchFilters.rasi_id = appliedFilters.rasi_id;
-    if (appliedFilters.nakshatra_id) matchFilters.nakshatra_id = appliedFilters.nakshatra_id;
-    if (appliedFilters.education_id) matchFilters.education_id = appliedFilters.education_id;
-    if (appliedFilters.occupation_id) matchFilters.occupation_id = appliedFilters.occupation_id;
     if (appliedFilters.annual_income_range) matchFilters.annual_income_range = appliedFilters.annual_income_range;
 
     if (Object.keys(matchFilters).length > 0) {
       q = q.match(matchFilters);
+    }
+
+    // Handle array filters with 'in' operator (using type assertion to avoid deep instantiation)
+    if (appliedFilters.maritalStatus?.length > 0) {
+      q = (q as any).in('marital_status', appliedFilters.maritalStatus);
+    }
+    if (appliedFilters.children_status?.length > 0) {
+      q = (q as any).in('children_status', appliedFilters.children_status);
+    }
+    if (appliedFilters.religion_id?.length > 0) {
+      q = (q as any).in('religion_id', appliedFilters.religion_id);
+    }
+    if (appliedFilters.caste_id?.length > 0) {
+      q = (q as any).in('caste_id', appliedFilters.caste_id);
+    }
+    if (appliedFilters.sub_caste_id?.length > 0) {
+      q = (q as any).in('sub_caste_id', appliedFilters.sub_caste_id);
+    }
+    if (appliedFilters.country_id?.length > 0) {
+      q = (q as any).in('country_id', appliedFilters.country_id);
+    }
+    if (appliedFilters.state_id?.length > 0) {
+      q = (q as any).in('state_id', appliedFilters.state_id);
+    }
+    if (appliedFilters.district_id?.length > 0) {
+      q = (q as any).in('district_id', appliedFilters.district_id);
+    }
+    if (appliedFilters.local_body_id?.length > 0) {
+      q = (q as any).in('local_body_id', appliedFilters.local_body_id);
+    }
+    if (appliedFilters.rasi_id?.length > 0) {
+      q = (q as any).in('rasi_id', appliedFilters.rasi_id);
+    }
+    if (appliedFilters.nakshatra_id?.length > 0) {
+      q = (q as any).in('nakshatra_id', appliedFilters.nakshatra_id);
+    }
+    if (appliedFilters.education_id?.length > 0) {
+      q = (q as any).in('education_id', appliedFilters.education_id);
+    }
+    if (appliedFilters.occupation_id?.length > 0) {
+      q = (q as any).in('occupation_id', appliedFilters.occupation_id);
     }
 
     // Age range filters
@@ -87,11 +117,6 @@ const Search = () => {
     }
     if (appliedFilters.maxHeight) {
       q = q.lte('height_cm', appliedFilters.maxHeight);
-    }
-    
-    // Marital status filter
-    if (appliedFilters.maritalStatus?.length > 0) {
-      q = q.in('marital_status', appliedFilters.maritalStatus);
     }
     
     // Text search

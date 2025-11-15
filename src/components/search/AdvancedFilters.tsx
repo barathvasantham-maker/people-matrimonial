@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
 import { X, Filter } from 'lucide-react';
 import { LocationDropdowns } from '@/components/profile/LocationDropdowns';
 import { ReligionCasteDropdowns } from '@/components/profile/ReligionCasteDropdowns';
@@ -19,17 +20,18 @@ interface FilterState {
   minHeight?: number;
   maxHeight?: number;
   maritalStatus?: string[];
-  religion_id?: string;
-  caste_id?: string;
-  sub_caste_id?: string;
-  country_id?: string;
-  state_id?: string;
-  district_id?: string;
-  local_body_id?: string;
-  rasi_id?: string;
-  nakshatra_id?: string;
-  education_id?: string;
-  occupation_id?: string;
+  children_status?: string[];
+  religion_id?: string[];
+  caste_id?: string[];
+  sub_caste_id?: string[];
+  country_id?: string[];
+  state_id?: string[];
+  district_id?: string[];
+  local_body_id?: string[];
+  rasi_id?: string[];
+  nakshatra_id?: string[];
+  education_id?: string[];
+  occupation_id?: string[];
   annual_income_range?: string;
 }
 
@@ -64,36 +66,84 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Basic Filters */}
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="space-y-4">
           <div className="space-y-2">
             <Label>Gender</Label>
             <Select value={filters.gender} onValueChange={(v) => setFilters({ ...filters, gender: v })}>
               <SelectTrigger>
                 <SelectValue placeholder="Select gender" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-50">
                 <SelectItem value="male">Male</SelectItem>
                 <SelectItem value="female">Female</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label>Marital Status</Label>
-            <Select 
-              value={filters.maritalStatus?.[0]} 
-              onValueChange={(v) => setFilters({ ...filters, maritalStatus: [v] })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="never_married">Never Married</SelectItem>
-                <SelectItem value="divorced">Divorced</SelectItem>
-                <SelectItem value="widowed">Widowed</SelectItem>
-                <SelectItem value="separated">Separated</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="space-y-3">
+            <Label className="text-base font-semibold">Marital Status (Multiple)</Label>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { value: 'never_married', label: 'Never Married' },
+                { value: 'divorced', label: 'Divorced' },
+                { value: 'widowed', label: 'Widowed' },
+                { value: 'separated', label: 'Separated' },
+              ].map((status) => (
+                <div key={status.value} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`marital-${status.value}`}
+                    checked={filters.maritalStatus?.includes(status.value)}
+                    onCheckedChange={(checked) => {
+                      const current = filters.maritalStatus || [];
+                      setFilters({
+                        ...filters,
+                        maritalStatus: checked
+                          ? [...current, status.value]
+                          : current.filter((v) => v !== status.value),
+                      });
+                    }}
+                  />
+                  <label
+                    htmlFor={`marital-${status.value}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {status.label}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-base font-semibold">Children Status (Multiple)</Label>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { value: 'none', label: 'No Children' },
+                { value: 'have_children', label: 'Have Children' },
+              ].map((status) => (
+                <div key={status.value} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`children-${status.value}`}
+                    checked={filters.children_status?.includes(status.value)}
+                    onCheckedChange={(checked) => {
+                      const current = filters.children_status || [];
+                      setFilters({
+                        ...filters,
+                        children_status: checked
+                          ? [...current, status.value]
+                          : current.filter((v) => v !== status.value),
+                      });
+                    }}
+                  />
+                  <label
+                    htmlFor={`children-${status.value}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {status.label}
+                  </label>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -160,13 +210,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         {/* Religious Details */}
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Religious Details</Label>
+          <p className="text-sm text-muted-foreground">Select one option from each dropdown to filter. Filters work independently.</p>
           <ReligionCasteDropdowns
-            religionId={filters.religion_id || ''}
-            casteId={filters.caste_id || ''}
-            subCasteId={filters.sub_caste_id || ''}
-            onReligionChange={(v) => setFilters({ ...filters, religion_id: v, caste_id: '', sub_caste_id: '' })}
-            onCasteChange={(v) => setFilters({ ...filters, caste_id: v, sub_caste_id: '' })}
-            onSubCasteChange={(v) => setFilters({ ...filters, sub_caste_id: v })}
+            religionId={filters.religion_id?.[0] || ''}
+            casteId={filters.caste_id?.[0] || ''}
+            subCasteId={filters.sub_caste_id?.[0] || ''}
+            onReligionChange={(v) => setFilters({ ...filters, religion_id: v ? [v] : [], caste_id: [], sub_caste_id: [] })}
+            onCasteChange={(v) => setFilters({ ...filters, caste_id: v ? [v] : [], sub_caste_id: [] })}
+            onSubCasteChange={(v) => setFilters({ ...filters, sub_caste_id: v ? [v] : [] })}
           />
         </div>
 
@@ -176,10 +227,10 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Astrology</Label>
           <AstrologyDropdowns
-            rasiId={filters.rasi_id || ''}
-            nakshatraId={filters.nakshatra_id || ''}
-            onRasiChange={(v) => setFilters({ ...filters, rasi_id: v })}
-            onNakshatraChange={(v) => setFilters({ ...filters, nakshatra_id: v })}
+            rasiId={filters.rasi_id?.[0] || ''}
+            nakshatraId={filters.nakshatra_id?.[0] || ''}
+            onRasiChange={(v) => setFilters({ ...filters, rasi_id: v ? [v] : [] })}
+            onNakshatraChange={(v) => setFilters({ ...filters, nakshatra_id: v ? [v] : [] })}
             showNote={false}
           />
         </div>
@@ -190,14 +241,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Location</Label>
           <LocationDropdowns
-            countryId={filters.country_id || ''}
-            stateId={filters.state_id || ''}
-            districtId={filters.district_id || ''}
-            localBodyId={filters.local_body_id || ''}
-            onCountryChange={(v) => setFilters({ ...filters, country_id: v || '', state_id: '', district_id: '', local_body_id: '' })}
-            onStateChange={(v) => setFilters({ ...filters, state_id: v || '', district_id: '', local_body_id: '' })}
-            onDistrictChange={(v) => setFilters({ ...filters, district_id: v || '', local_body_id: '' })}
-            onLocalBodyChange={(v) => setFilters({ ...filters, local_body_id: v || '' })}
+            countryId={filters.country_id?.[0] || ''}
+            stateId={filters.state_id?.[0] || ''}
+            districtId={filters.district_id?.[0] || ''}
+            localBodyId={filters.local_body_id?.[0] || ''}
+            onCountryChange={(v) => setFilters({ ...filters, country_id: v ? [v] : [], state_id: [], district_id: [], local_body_id: [] })}
+            onStateChange={(v) => setFilters({ ...filters, state_id: v ? [v] : [], district_id: [], local_body_id: [] })}
+            onDistrictChange={(v) => setFilters({ ...filters, district_id: v ? [v] : [], local_body_id: [] })}
+            onLocalBodyChange={(v) => setFilters({ ...filters, local_body_id: v ? [v] : [] })}
             onNRIChange={() => {}}
           />
         </div>
@@ -209,17 +260,17 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
           <Label className="text-lg font-semibold">Professional Details</Label>
           
           <EducationDropdown
-            educationId={filters.education_id || ''}
+            educationId={filters.education_id?.[0] || ''}
             additionalDetails=""
-            onEducationChange={(v) => setFilters({ ...filters, education_id: v || '' })}
+            onEducationChange={(v) => setFilters({ ...filters, education_id: v ? [v] : [] })}
             onAdditionalDetailsChange={() => {}}
           />
 
           <OccupationDropdown
-            occupationId={filters.occupation_id || ''}
+            occupationId={filters.occupation_id?.[0] || ''}
             occupationDetails=""
             annualIncomeRange={filters.annual_income_range || ''}
-            onOccupationChange={(v) => setFilters({ ...filters, occupation_id: v || '' })}
+            onOccupationChange={(v) => setFilters({ ...filters, occupation_id: v ? [v] : [] })}
             onOccupationDetailsChange={() => {}}
             onAnnualIncomeRangeChange={(v) => setFilters({ ...filters, annual_income_range: v })}
           />
