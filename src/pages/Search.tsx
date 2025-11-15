@@ -43,69 +43,65 @@ const Search = () => {
   const fetchProfiles = async () => {
     setLoading(true);
     
-    let queryBuilder = supabase
+    let q = supabase
       .from('profiles_safe')
       .select('*')
       .eq('status', 'active');
 
-    // Apply filters
-    if (appliedFilters.gender) {
-      queryBuilder = queryBuilder.eq('gender', appliedFilters.gender);
+    // Build match object for simple equality filters
+    const matchFilters: Record<string, any> = {};
+    if (appliedFilters.gender) matchFilters.gender = appliedFilters.gender;
+    if (appliedFilters.religion_id) matchFilters.religion_id = appliedFilters.religion_id;
+    if (appliedFilters.caste_id) matchFilters.caste_id = appliedFilters.caste_id;
+    if (appliedFilters.sub_caste_id) matchFilters.sub_caste_id = appliedFilters.sub_caste_id;
+    if (appliedFilters.country_id) matchFilters.country_id = appliedFilters.country_id;
+    if (appliedFilters.state_id) matchFilters.state_id = appliedFilters.state_id;
+    if (appliedFilters.district_id) matchFilters.district_id = appliedFilters.district_id;
+    if (appliedFilters.local_body_id) matchFilters.local_body_id = appliedFilters.local_body_id;
+    if (appliedFilters.rasi_id) matchFilters.rasi_id = appliedFilters.rasi_id;
+    if (appliedFilters.nakshatra_id) matchFilters.nakshatra_id = appliedFilters.nakshatra_id;
+    if (appliedFilters.education_id) matchFilters.education_id = appliedFilters.education_id;
+    if (appliedFilters.occupation_id) matchFilters.occupation_id = appliedFilters.occupation_id;
+    if (appliedFilters.annual_income_range) matchFilters.annual_income_range = appliedFilters.annual_income_range;
+
+    if (Object.keys(matchFilters).length > 0) {
+      q = q.match(matchFilters);
     }
-    
+
+    // Age range filters
     if (appliedFilters.minAge || appliedFilters.maxAge) {
       const today = new Date();
       if (appliedFilters.maxAge) {
         const minDob = new Date(today.getFullYear() - appliedFilters.maxAge, today.getMonth(), today.getDate());
-        queryBuilder = queryBuilder.gte('date_of_birth', minDob.toISOString().split('T')[0]);
+        q = q.gte('date_of_birth', minDob.toISOString().split('T')[0]);
       }
       if (appliedFilters.minAge) {
         const maxDob = new Date(today.getFullYear() - appliedFilters.minAge, today.getMonth(), today.getDate());
-        queryBuilder = queryBuilder.lte('date_of_birth', maxDob.toISOString().split('T')[0]);
+        q = q.lte('date_of_birth', maxDob.toISOString().split('T')[0]);
       }
     }
     
+    // Height range filters
     if (appliedFilters.minHeight) {
-      queryBuilder = queryBuilder.gte('height_cm', appliedFilters.minHeight);
+      q = q.gte('height_cm', appliedFilters.minHeight);
     }
     if (appliedFilters.maxHeight) {
-      queryBuilder = queryBuilder.lte('height_cm', appliedFilters.maxHeight);
+      q = q.lte('height_cm', appliedFilters.maxHeight);
     }
     
+    // Marital status filter
     if (appliedFilters.maritalStatus?.length > 0) {
-      queryBuilder = queryBuilder.in('marital_status', appliedFilters.maritalStatus);
-    }
-    
-    if (appliedFilters.religion) {
-      queryBuilder = queryBuilder.eq('religion', appliedFilters.religion);
-    }
-    if (appliedFilters.caste) {
-      queryBuilder = queryBuilder.eq('caste', appliedFilters.caste);
-    }
-    if (appliedFilters.state) {
-      queryBuilder = queryBuilder.eq('state', appliedFilters.state);
-    }
-    if (appliedFilters.city) {
-      queryBuilder = queryBuilder.ilike('city', `%${appliedFilters.city}%`);
-    }
-    if (appliedFilters.education) {
-      queryBuilder = queryBuilder.ilike('education', `%${appliedFilters.education}%`);
-    }
-    if (appliedFilters.profession) {
-      queryBuilder = queryBuilder.ilike('profession', `%${appliedFilters.profession}%`);
-    }
-    if (appliedFilters.incomeRange) {
-      queryBuilder = queryBuilder.eq('income_range', appliedFilters.incomeRange);
+      q = q.in('marital_status', appliedFilters.maritalStatus);
     }
     
     // Text search
     if (query) {
-      queryBuilder = queryBuilder.or(`city.ilike.%${query}%,profession.ilike.%${query}%,religion.ilike.%${query}%`);
+      q = q.or(`city.ilike.%${query}%,profession.ilike.%${query}%,religion.ilike.%${query}%`);
     }
     
-    queryBuilder = queryBuilder.limit(50);
+    q = q.limit(50);
 
-    const { data, error } = await queryBuilder;
+    const { data, error } = await q;
     
     if (!error && data) {
       setProfiles(data);
