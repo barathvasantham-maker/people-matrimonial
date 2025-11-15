@@ -186,7 +186,7 @@ export const LocationDropdowns = ({
           <SelectTrigger id="country">
             <SelectValue placeholder="Select country" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="z-50">
             {countries.map((country) => (
               <SelectItem key={country.id} value={country.id}>
                 {country.name}
@@ -211,7 +211,7 @@ export const LocationDropdowns = ({
             <SelectTrigger id="state">
               <SelectValue placeholder="Select state" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50">
               {states.map((state) => (
                 <SelectItem key={state.id} value={state.id}>
                   {state.name}
@@ -241,7 +241,7 @@ export const LocationDropdowns = ({
             <SelectTrigger id="district">
               <SelectValue placeholder="Select district" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50">
               {districts.map((district) => (
                 <SelectItem key={district.id} value={district.id}>
                   {district.name}
@@ -263,7 +263,7 @@ export const LocationDropdowns = ({
             <SelectTrigger id="localBody">
               <SelectValue placeholder="Select local body" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50">
               {localBodies.map((lb) => (
                 <SelectItem key={lb.id} value={lb.id}>
                   <div className="flex items-center gap-2">

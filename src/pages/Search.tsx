@@ -328,6 +328,7 @@ const Search = () => {
       {/* Filters Sheet */}
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
         <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto">
+          <h2 className="sr-only" id="filters-title">Advanced Filters</h2>
           <AdvancedFilters
             onApply={(filters) => {
               setAppliedFilters(filters);
