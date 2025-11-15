@@ -44,7 +44,7 @@ const Search = () => {
     setLoading(true);
     
     let q = supabase
-      .from('profiles_safe')
+      .from('profiles')
       .select('*')
       .eq('status', 'active');
 
