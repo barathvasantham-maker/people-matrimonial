@@ -131,7 +131,7 @@ export const ReligionCasteDropdowns = ({
           <SelectTrigger id="religion">
             <SelectValue placeholder="Select religion" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="z-50">
             {religions.map((religion) => (
               <SelectItem key={religion.id} value={religion.id}>
                 {religion.name}
@@ -155,7 +155,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="caste">
               <SelectValue placeholder="Select caste" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50">
               {castes.map((caste) => (
                 <SelectItem key={caste.id} value={caste.id}>
                   {caste.name}
@@ -177,7 +177,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="subCaste">
               <SelectValue placeholder="Select sub-caste" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50">
               {subCastes.map((subCaste) => (
                 <SelectItem key={subCaste.id} value={subCaste.id}>
                   {subCaste.name}
