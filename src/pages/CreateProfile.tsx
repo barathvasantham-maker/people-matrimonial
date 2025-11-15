@@ -8,8 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Loader2, Upload, X, ArrowLeft, Plus } from "lucide-react";
+import { LocationDropdowns } from "@/components/profile/LocationDropdowns";
+import { ReligionCasteDropdowns } from "@/components/profile/ReligionCasteDropdowns";
+import { AstrologyDropdowns } from "@/components/profile/AstrologyDropdowns";
+import { EducationDropdown } from "@/components/profile/EducationDropdown";
+import { OccupationDropdown } from "@/components/profile/OccupationDropdown";
 
 interface LookupOption {
   id: string;
@@ -53,6 +59,23 @@ export default function CreateProfile() {
     children_status: "none",
     child_living_status: "",
     physical_condition: "Normal",
+    // New master data fields
+    country_id: null as string | null,
+    state_id: null as string | null,
+    district_id: null as string | null,
+    local_body_id: null as string | null,
+    is_nri: false,
+    religion_id: null as string | null,
+    caste_id: null as string | null,
+    sub_caste_id: null as string | null,
+    rasi_id: null as string | null,
+    nakshatra_id: null as string | null,
+    education_id: null as string | null,
+    additional_education_details: "",
+    occupation_id: null as string | null,
+    occupation_details: "",
+    annual_income_range: "",
+    // Legacy fields
     education: "",
     profession: "",
     income_range: "",
@@ -168,6 +191,23 @@ export default function CreateProfile() {
           children_status: data.children_status || "none",
           child_living_status: "",
           physical_condition: data.physical_condition || "Normal",
+          // New master data fields
+          country_id: data.country_id || null,
+          state_id: data.state_id || null,
+          district_id: data.district_id || null,
+          local_body_id: data.local_body_id || null,
+          is_nri: data.is_nri || false,
+          religion_id: data.religion_id || null,
+          caste_id: data.caste_id || null,
+          sub_caste_id: data.sub_caste_id || null,
+          rasi_id: data.rasi_id || null,
+          nakshatra_id: data.nakshatra_id || null,
+          education_id: data.education_id || null,
+          additional_education_details: data.additional_education_details || "",
+          occupation_id: data.occupation_id || null,
+          occupation_details: data.occupation_details || "",
+          annual_income_range: data.annual_income_range || "",
+          // Legacy fields
           education: data.education || "",
           profession: data.profession || "",
           income_range: data.income_range || "",
@@ -349,6 +389,23 @@ export default function CreateProfile() {
         marital_status: formData.marital_status as any,
         children_status: formData.children_status as any,
         physical_condition: formData.physical_condition,
+        // New master data fields
+        country_id: formData.country_id,
+        state_id: formData.state_id,
+        district_id: formData.district_id,
+        local_body_id: formData.local_body_id,
+        is_nri: formData.is_nri,
+        religion_id: formData.religion_id,
+        caste_id: formData.caste_id,
+        sub_caste_id: formData.sub_caste_id,
+        rasi_id: formData.rasi_id,
+        nakshatra_id: formData.nakshatra_id,
+        education_id: formData.education_id,
+        additional_education_details: formData.additional_education_details,
+        occupation_id: formData.occupation_id,
+        occupation_details: formData.occupation_details,
+        annual_income_range: formData.annual_income_range,
+        // Legacy fields
         education: formData.education,
         profession: formData.profession,
         income_range: formData.income_range,
@@ -746,149 +803,27 @@ export default function CreateProfile() {
               {/* Religious & Astrological Details */}
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-primary">Religious & Astrological Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="religion">Religion *</Label>
-                    <Select 
-                      value={formData.religion}
-                      onValueChange={(value) => handleInputChange("religion", value)}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select religion" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Hindu">Hindu</SelectItem>
-                        <SelectItem value="Muslim">Muslim</SelectItem>
-                        <SelectItem value="Christian">Christian</SelectItem>
-                        <SelectItem value="Sikh">Sikh</SelectItem>
-                        <SelectItem value="Jain">Jain</SelectItem>
-                        <SelectItem value="Buddhist">Buddhist</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                
+                <ReligionCasteDropdowns
+                  religionId={formData.religion_id}
+                  casteId={formData.caste_id}
+                  subCasteId={formData.sub_caste_id}
+                  onReligionChange={(id) => setFormData(prev => ({...prev, religion_id: id, caste_id: null, sub_caste_id: null}))}
+                  onCasteChange={(id) => setFormData(prev => ({...prev, caste_id: id, sub_caste_id: null}))}
+                  onSubCasteChange={(id) => setFormData(prev => ({...prev, sub_caste_id: id}))}
+                />
 
-                  {/* Conditional: Muslim Subdivision */}
-                  {shouldShowMuslimSubdivision() && (
-                    <div>
-                      <Label htmlFor="muslim_subdivision">Muslim Sub-division</Label>
-                      <Select 
-                        value={formData.muslim_subdivision}
-                        onValueChange={(value) => handleInputChange("muslim_subdivision", value)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {muslimSubdivisions.map(sub => (
-                            <SelectItem key={sub.id} value={sub.name}>{sub.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+                <div className="mt-4">
+                  <AstrologyDropdowns
+                    rasiId={formData.rasi_id}
+                    nakshatraId={formData.nakshatra_id}
+                    onRasiChange={(id) => setFormData(prev => ({...prev, rasi_id: id}))}
+                    onNakshatraChange={(id) => setFormData(prev => ({...prev, nakshatra_id: id}))}
+                    showNote={true}
+                  />
+                </div>
 
-                  {/* Conditional: Christian Subdivision */}
-                  {shouldShowChristianSubdivision() && (
-                    <div>
-                      <Label htmlFor="christian_subdivision">Christian Sub-division</Label>
-                      <Select 
-                        value={formData.christian_subdivision}
-                        onValueChange={(value) => handleInputChange("christian_subdivision", value)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {christianSubdivisions.map(sub => (
-                            <SelectItem key={sub.id} value={sub.name}>{sub.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-
-                  {/* Conditional: Caste (Hindu/Jain/etc) */}
-                  {shouldShowCaste() && (
-                    <>
-                      <div>
-                        <Label htmlFor="caste">Caste</Label>
-                        <Select 
-                          value={formData.caste}
-                          onValueChange={(value) => handleInputChange("caste", value)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select caste" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {hinduCastes.map(caste => (
-                              <SelectItem key={caste.id} value={caste.name}>{caste.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {formData.caste && subcastes.length > 0 && (
-                        <div>
-                          <Label htmlFor="subcaste">Subcaste</Label>
-                          <Select 
-                            value={formData.subcaste}
-                            onValueChange={(value) => handleInputChange("subcaste", value)}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select subcaste" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {subcastes.map(subcaste => (
-                                <SelectItem key={subcaste.id} value={subcaste.name}>{subcaste.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {/* Conditional: Star & Rassi (Hindu/Jain/Sikh/Buddhist) */}
-                  {shouldShowAstrology() && (
-                    <>
-                      <div>
-                        <Label htmlFor="nakshatra">Star / Nakshatra</Label>
-                        <Select 
-                          value={formData.nakshatra}
-                          onValueChange={(value) => handleInputChange("nakshatra", value)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select star" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {nakshatras.map(star => (
-                              <SelectItem key={star.id} value={star.name}>{star.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="rassi">Rassi / Zodiac</Label>
-                        <Select 
-                          value={formData.rassi}
-                          onValueChange={(value) => handleInputChange("rassi", value)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select rassi" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {rassis.map(rassi => (
-                              <SelectItem key={rassi.id} value={rassi.name}>{rassi.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </>
-                  )}
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <Label htmlFor="mother_tongue">Mother Tongue</Label>
                     <Select 
@@ -917,80 +852,29 @@ export default function CreateProfile() {
                 </div>
               </div>
 
-              {/* Professional Information */}
+              {/* Professional & Educational Details */}
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-primary">Professional & Educational Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="education">Highest Education</Label>
-                    <Select 
-                      value={formData.education}
-                      onValueChange={(value) => handleInputChange("education", value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="High School">High School</SelectItem>
-                        <SelectItem value="Diploma">Diploma</SelectItem>
-                        <SelectItem value="Bachelor's Degree">Bachelor's Degree</SelectItem>
-                        <SelectItem value="Master's Degree">Master's Degree</SelectItem>
-                        <SelectItem value="PhD">PhD</SelectItem>
-                        <SelectItem value="CA">CA</SelectItem>
-                        <SelectItem value="MBA">MBA</SelectItem>
-                        <SelectItem value="MBBS">MBBS</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                
+                <EducationDropdown
+                  educationId={formData.education_id}
+                  additionalDetails={formData.additional_education_details}
+                  onEducationChange={(id) => setFormData(prev => ({...prev, education_id: id}))}
+                  onAdditionalDetailsChange={(details) => setFormData(prev => ({...prev, additional_education_details: details}))}
+                />
 
-                  <div>
-                    <Label htmlFor="profession">Occupation</Label>
-                    <Select 
-                      value={formData.profession}
-                      onValueChange={(value) => handleInputChange("profession", value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Software Engineer">Software Engineer</SelectItem>
-                        <SelectItem value="Doctor">Doctor</SelectItem>
-                        <SelectItem value="Teacher">Teacher</SelectItem>
-                        <SelectItem value="Business Owner">Business Owner</SelectItem>
-                        <SelectItem value="Civil Servant">Civil Servant</SelectItem>
-                        <SelectItem value="Accountant">Accountant</SelectItem>
-                        <SelectItem value="Student">Student</SelectItem>
-                        <SelectItem value="Unemployed">Unemployed</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <OccupationDropdown
+                  occupationId={formData.occupation_id}
+                  occupationDetails={formData.occupation_details}
+                  annualIncomeRange={formData.annual_income_range}
+                  onOccupationChange={(id) => setFormData(prev => ({...prev, occupation_id: id}))}
+                  onOccupationDetailsChange={(details) => setFormData(prev => ({...prev, occupation_details: details}))}
+                  onAnnualIncomeRangeChange={(range) => setFormData(prev => ({...prev, annual_income_range: range}))}
+                />
 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <Label htmlFor="income_range">Annual Income</Label>
-                    <Select 
-                      value={formData.income_range}
-                      onValueChange={(value) => handleInputChange("income_range", value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select range" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="No Income">No Income</SelectItem>
-                        <SelectItem value="Below 2 Lakh">Below 2 Lakh</SelectItem>
-                        <SelectItem value="2-5 Lakh">2-5 Lakh</SelectItem>
-                        <SelectItem value="5-10 Lakh">5-10 Lakh</SelectItem>
-                        <SelectItem value="10-20 Lakh">10-20 Lakh</SelectItem>
-                        <SelectItem value="20-50 Lakh">20-50 Lakh</SelectItem>
-                        <SelectItem value="Over 50 Lakh">Over 50 Lakh</SelectItem>
-                        <SelectItem value="Prefer not to say">Prefer not to say</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="assets">Assets</Label>
+                    <Label htmlFor="assets">Assets (Optional)</Label>
                     <Input
                       id="assets"
                       value={formData.assets}
@@ -1004,68 +888,26 @@ export default function CreateProfile() {
               {/* Location Information */}
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-primary">Location & Native Place</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="country">Country of Residence *</Label>
-                    <Select 
-                      value={formData.country}
-                      onValueChange={(value) => handleInputChange("country", value)}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="IN">India</SelectItem>
-                        <SelectItem value="US">USA</SelectItem>
-                        <SelectItem value="UK">UK</SelectItem>
-                        <SelectItem value="CA">Canada</SelectItem>
-                        <SelectItem value="AU">Australia</SelectItem>
-                        <SelectItem value="SG">Singapore</SelectItem>
-                        <SelectItem value="AE">UAE</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                
+                {formData.is_nri && (
+                  <Badge variant="secondary" className="mb-2">
+                    NRI Profile
+                  </Badge>
+                )}
 
-                  <div>
-                    <Label htmlFor="state">Current State</Label>
-                    <Input
-                      id="state"
-                      value={formData.state}
-                      onChange={(e) => handleInputChange("state", e.target.value)}
-                      placeholder="Current state"
-                    />
-                  </div>
+                <LocationDropdowns
+                  countryId={formData.country_id}
+                  stateId={formData.state_id}
+                  districtId={formData.district_id}
+                  localBodyId={formData.local_body_id}
+                  onCountryChange={(id) => setFormData(prev => ({...prev, country_id: id, state_id: null, district_id: null, local_body_id: null}))}
+                  onStateChange={(id) => setFormData(prev => ({...prev, state_id: id, district_id: null, local_body_id: null}))}
+                  onDistrictChange={(id) => setFormData(prev => ({...prev, district_id: id, local_body_id: null}))}
+                  onLocalBodyChange={(id) => setFormData(prev => ({...prev, local_body_id: id}))}
+                  onNRIChange={(isNRI) => setFormData(prev => ({...prev, is_nri: isNRI}))}
+                />
 
-                  <div>
-                    <Label htmlFor="city">Current City</Label>
-                    <Input
-                      id="city"
-                      value={formData.city}
-                      onChange={(e) => handleInputChange("city", e.target.value)}
-                      placeholder="Current city"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="native_state">Native State *</Label>
-                    <Select 
-                      value={formData.native_state}
-                      onValueChange={(value) => handleInputChange("native_state", value)}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select native state" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {indianStates.map(state => (
-                          <SelectItem key={state.id} value={state.name}>{state.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <Label htmlFor="native_city">Native City</Label>
                     <Input
