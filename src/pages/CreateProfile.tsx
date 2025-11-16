@@ -68,6 +68,8 @@ export default function CreateProfile() {
     religion_id: null as string | null,
     caste_id: null as string | null,
     sub_caste_id: null as string | null,
+    christian_subdivision_id: null as string | null,
+    muslim_subdivision_id: null as string | null,
     rasi_id: null as string | null,
     nakshatra_id: null as string | null,
     education_id: null as string | null,
@@ -200,6 +202,8 @@ export default function CreateProfile() {
           religion_id: data.religion_id || null,
           caste_id: data.caste_id || null,
           sub_caste_id: data.sub_caste_id || null,
+          christian_subdivision_id: null,
+          muslim_subdivision_id: null,
           rasi_id: data.rasi_id || null,
           nakshatra_id: data.nakshatra_id || null,
           education_id: data.education_id || null,
@@ -808,9 +812,13 @@ export default function CreateProfile() {
                   religionId={formData.religion_id}
                   casteId={formData.caste_id}
                   subCasteId={formData.sub_caste_id}
-                  onReligionChange={(id) => setFormData(prev => ({...prev, religion_id: id, caste_id: null, sub_caste_id: null}))}
+                  christianSubdivision={formData.christian_subdivision_id}
+                  muslimSubdivision={formData.muslim_subdivision_id}
+                  onReligionChange={(id) => setFormData(prev => ({...prev, religion_id: id, caste_id: null, sub_caste_id: null, christian_subdivision_id: null, muslim_subdivision_id: null}))}
                   onCasteChange={(id) => setFormData(prev => ({...prev, caste_id: id, sub_caste_id: null}))}
                   onSubCasteChange={(id) => setFormData(prev => ({...prev, sub_caste_id: id}))}
+                  onChristianSubdivisionChange={(id) => setFormData(prev => ({...prev, christian_subdivision_id: id}))}
+                  onMuslimSubdivisionChange={(id) => setFormData(prev => ({...prev, muslim_subdivision_id: id}))}
                 />
 
                 <div className="mt-4">
