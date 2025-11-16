@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
 import { X, Filter } from 'lucide-react';
 import { LocationDropdowns } from '@/components/profile/LocationDropdowns';
 import { ReligionCasteDropdowns } from '@/components/profile/ReligionCasteDropdowns';
@@ -42,6 +43,40 @@ interface AdvancedFiltersProps {
 
 export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const [filters, setFilters] = useState<FilterState>({});
+  const [filterSummary, setFilterSummary] = useState('');
+
+  useEffect(() => {
+    // Generate filter summary whenever filters change
+    const summary: string[] = [];
+    
+    if (filters.gender) summary.push(`Gender: ${filters.gender}`);
+    if (filters.minAge || filters.maxAge) {
+      summary.push(`Age: ${filters.minAge || 'any'} - ${filters.maxAge || 'any'}`);
+    }
+    if (filters.minHeight || filters.maxHeight) {
+      summary.push(`Height: ${filters.minHeight || 'any'}cm - ${filters.maxHeight || 'any'}cm`);
+    }
+    if (filters.maritalStatus?.length) {
+      summary.push(`Marital Status: ${filters.maritalStatus.join(', ')}`);
+    }
+    if (filters.children_status?.length) {
+      summary.push(`Children Status: ${filters.children_status.join(', ')}`);
+    }
+    if (filters.religion_id?.length) summary.push(`Religion Selected`);
+    if (filters.caste_id?.length) summary.push(`Caste Selected`);
+    if (filters.sub_caste_id?.length) summary.push(`Sub-Caste Selected`);
+    if (filters.country_id?.length) summary.push(`Country Selected`);
+    if (filters.state_id?.length) summary.push(`State Selected`);
+    if (filters.district_id?.length) summary.push(`District Selected`);
+    if (filters.local_body_id?.length) summary.push(`Local Body Selected`);
+    if (filters.rasi_id?.length) summary.push(`Rasi Selected`);
+    if (filters.nakshatra_id?.length) summary.push(`Nakshatra Selected`);
+    if (filters.education_id?.length) summary.push(`Education Selected`);
+    if (filters.occupation_id?.length) summary.push(`Occupation Selected`);
+    if (filters.annual_income_range) summary.push(`Income: ${filters.annual_income_range}`);
+
+    setFilterSummary(summary.length > 0 ? summary.join('\n') : 'No filters selected');
+  }, [filters]);
 
   const handleApply = () => {
     onApply(filters);
@@ -65,6 +100,20 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         </Button>
       </CardHeader>
       <CardContent className="space-y-6">
+        {/* Filter Summary Box */}
+        <div className="space-y-2">
+          <Label htmlFor="filterSummary" className="text-base font-semibold">Selected Filters Summary</Label>
+          <Textarea 
+            id="filterSummary"
+            value={filterSummary}
+            readOnly
+            placeholder="Select filters to see summary here..."
+            className="min-h-[120px] font-mono text-sm resize-none"
+          />
+        </div>
+
+        <Separator />
+
         {/* Basic Filters */}
         <div className="space-y-4">
           <div className="space-y-2">
