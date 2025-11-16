@@ -23,6 +23,8 @@ interface FilterState {
   religion_id?: string[];
   caste_id?: string[];
   sub_caste_id?: string[];
+  christian_subdivision_id?: string[];
+  muslim_subdivision_id?: string[];
   country_id?: string[];
   state_id?: string[];
   district_id?: string[];
@@ -47,6 +49,8 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const [religions, setReligions] = useState<Array<{ id: string; name: string }>>([]);
   const [castes, setCastes] = useState<Array<{ id: string; name: string; religion_id: string }>>([]);
   const [subCastes, setSubCastes] = useState<Array<{ id: string; name: string; parent_caste_id: string }>>([]);
+  const [christianSubdivisions, setChristianSubdivisions] = useState<Array<{ id: string; name: string }>>([]);
+  const [muslimSubdivisions, setMuslimSubdivisions] = useState<Array<{ id: string; name: string }>>([]);
   const [countries, setCountries] = useState<Array<{ id: string; name: string }>>([]);
   const [states, setStates] = useState<Array<{ id: string; name: string; country_id: string }>>([]);
   const [districts, setDistricts] = useState<Array<{ id: string; name: string; state_id: string }>>([]);
@@ -60,10 +64,12 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   }, []);
 
   const loadAllData = async () => {
-    const [religionsRes, castesRes, subCastesRes, countriesRes, statesRes, districtsRes, localBodiesRes, educationsRes, occupationsRes] = await Promise.all([
+    const [religionsRes, castesRes, subCastesRes, christianSubsRes, muslimSubsRes, countriesRes, statesRes, districtsRes, localBodiesRes, educationsRes, occupationsRes] = await Promise.all([
       supabase.from('religions_new').select('id, name').eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, religion_id').is('parent_caste_id', null).eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, parent_caste_id').not('parent_caste_id', 'is', null).eq('is_active', true).order('name'),
+      supabase.from('christian_subdivisions').select('id, name').order('name'),
+      supabase.from('muslim_subdivisions').select('id, name').order('name'),
       supabase.from('countries_new').select('id, name').eq('is_active', true).order('name'),
       supabase.from('states').select('id, name, country_id').eq('is_active', true).order('name'),
       supabase.from('districts').select('id, name, state_id').eq('is_active', true).order('name'),
@@ -75,6 +81,8 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (religionsRes.data) setReligions(religionsRes.data);
     if (castesRes.data) setCastes(castesRes.data);
     if (subCastesRes.data) setSubCastes(subCastesRes.data);
+    if (christianSubsRes.data) setChristianSubdivisions(christianSubsRes.data);
+    if (muslimSubsRes.data) setMuslimSubdivisions(muslimSubsRes.data);
     if (countriesRes.data) setCountries(countriesRes.data);
     if (statesRes.data) setStates(statesRes.data);
     if (districtsRes.data) setDistricts(districtsRes.data);
@@ -103,6 +111,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (filters.religion_id?.length) {
       const names = religions.filter(r => filters.religion_id?.includes(r.id)).map(r => r.name);
       summary.push(`Religion: ${names.join(', ')}`);
+    }
+    if (filters.christian_subdivision_id?.length) {
+      const names = christianSubdivisions.filter(cs => filters.christian_subdivision_id?.includes(cs.id)).map(cs => cs.name);
+      summary.push(`Christian Subdivision: ${names.join(', ')}`);
+    }
+    if (filters.muslim_subdivision_id?.length) {
+      const names = muslimSubdivisions.filter(ms => filters.muslim_subdivision_id?.includes(ms.id)).map(ms => ms.name);
+      summary.push(`Muslim Subdivision: ${names.join(', ')}`);
     }
     if (filters.caste_id?.length) {
       const names = castes.filter(c => filters.caste_id?.includes(c.id)).map(c => c.name);
@@ -356,67 +372,150 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             </ScrollArea>
           </div>
 
-          <div className="space-y-3">
-            <Label className="text-base font-semibold">Caste</Label>
-            <ScrollArea className="h-[200px] border rounded-md p-3">
-              <div className="space-y-2">
-                {castes.map((caste) => (
-                  <div key={caste.id} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`caste-${caste.id}`}
-                      checked={filters.caste_id?.includes(caste.id)}
-                      onCheckedChange={(checked) => {
-                        const current = filters.caste_id || [];
-                        setFilters({
-                          ...filters,
-                          caste_id: checked
-                            ? [...current, caste.id]
-                            : current.filter((v) => v !== caste.id),
-                        });
-                      }}
-                    />
-                    <label
-                      htmlFor={`caste-${caste.id}`}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-                    >
-                      {caste.name}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </div>
+          {/* Christian Subdivision - shown if any Christian religion is selected */}
+          {filters.religion_id?.some(id => {
+            const religion = religions.find(r => r.id === id);
+            return religion?.name.toLowerCase().includes('christian');
+          }) && (
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Christian Subdivision</Label>
+              <ScrollArea className="h-[200px] border rounded-md p-3">
+                <div className="space-y-2">
+                  {christianSubdivisions.map((subdivision) => (
+                    <div key={subdivision.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`christian-sub-${subdivision.id}`}
+                        checked={filters.christian_subdivision_id?.includes(subdivision.id)}
+                        onCheckedChange={(checked) => {
+                          const current = filters.christian_subdivision_id || [];
+                          setFilters({
+                            ...filters,
+                            christian_subdivision_id: checked
+                              ? [...current, subdivision.id]
+                              : current.filter((v) => v !== subdivision.id),
+                          });
+                        }}
+                      />
+                      <label
+                        htmlFor={`christian-sub-${subdivision.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {subdivision.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
 
-          <div className="space-y-3">
-            <Label className="text-base font-semibold">Sub-Caste</Label>
-            <ScrollArea className="h-[200px] border rounded-md p-3">
-              <div className="space-y-2">
-                {subCastes.map((subCaste) => (
-                  <div key={subCaste.id} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`subcaste-${subCaste.id}`}
-                      checked={filters.sub_caste_id?.includes(subCaste.id)}
-                      onCheckedChange={(checked) => {
-                        const current = filters.sub_caste_id || [];
-                        setFilters({
-                          ...filters,
-                          sub_caste_id: checked
-                            ? [...current, subCaste.id]
-                            : current.filter((v) => v !== subCaste.id),
-                        });
-                      }}
-                    />
-                    <label
-                      htmlFor={`subcaste-${subCaste.id}`}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-                    >
-                      {subCaste.name}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </div>
+          {/* Muslim Subdivision - shown if any Muslim religion is selected */}
+          {filters.religion_id?.some(id => {
+            const religion = religions.find(r => r.id === id);
+            return religion?.name.toLowerCase().includes('muslim');
+          }) && (
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Muslim Subdivision</Label>
+              <ScrollArea className="h-[200px] border rounded-md p-3">
+                <div className="space-y-2">
+                  {muslimSubdivisions.map((subdivision) => (
+                    <div key={subdivision.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`muslim-sub-${subdivision.id}`}
+                        checked={filters.muslim_subdivision_id?.includes(subdivision.id)}
+                        onCheckedChange={(checked) => {
+                          const current = filters.muslim_subdivision_id || [];
+                          setFilters({
+                            ...filters,
+                            muslim_subdivision_id: checked
+                              ? [...current, subdivision.id]
+                              : current.filter((v) => v !== subdivision.id),
+                          });
+                        }}
+                      />
+                      <label
+                        htmlFor={`muslim-sub-${subdivision.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {subdivision.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
+
+          {/* Caste - shown if any Hindu religion is selected */}
+          {filters.religion_id?.some(id => {
+            const religion = religions.find(r => r.id === id);
+            return religion?.name.toLowerCase().includes('hindu');
+          }) && (
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Caste</Label>
+              <ScrollArea className="h-[200px] border rounded-md p-3">
+                <div className="space-y-2">
+                  {castes.map((caste) => (
+                    <div key={caste.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`caste-${caste.id}`}
+                        checked={filters.caste_id?.includes(caste.id)}
+                        onCheckedChange={(checked) => {
+                          const current = filters.caste_id || [];
+                          setFilters({
+                            ...filters,
+                            caste_id: checked
+                              ? [...current, caste.id]
+                              : current.filter((v) => v !== caste.id),
+                          });
+                        }}
+                      />
+                      <label
+                        htmlFor={`caste-${caste.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {caste.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
+
+          {/* Sub-Caste - shown if any caste is selected */}
+          {filters.caste_id?.length > 0 && (
+            <div className="space-y-3">
+              <Label className="text-base font-semibold">Sub-Caste</Label>
+              <ScrollArea className="h-[200px] border rounded-md p-3">
+                <div className="space-y-2">
+                  {subCastes.map((subCaste) => (
+                    <div key={subCaste.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`subcaste-${subCaste.id}`}
+                        checked={filters.sub_caste_id?.includes(subCaste.id)}
+                        onCheckedChange={(checked) => {
+                          const current = filters.sub_caste_id || [];
+                          setFilters({
+                            ...filters,
+                            sub_caste_id: checked
+                              ? [...current, subCaste.id]
+                              : current.filter((v) => v !== subCaste.id),
+                          });
+                        }}
+                      />
+                      <label
+                        htmlFor={`subcaste-${subCaste.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {subCaste.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
         </div>
 
         <Separator />
