@@ -17,10 +17,15 @@ const Logo = ({
     md: 'h-10',
     lg: 'h-16'
   };
-  const content = <div className={`flex items-center gap-2 ${className}`}>
-      <img src={logo} alt="People Matrimony" className={sizeClasses[size]} />
-      {showText && <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent hidden sm:inline">
-          People Matrimony
+  const content = <div className={`flex items-center gap-3 ${className}`}>
+      <img 
+        src={logo} 
+        alt="People Matrimonial" 
+        className={`${sizeClasses[size]} rounded-lg object-contain`}
+        style={{ mixBlendMode: 'multiply' }}
+      />
+      {showText && <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+          People Matrimonial
         </span>}
     </div>;
   return to ? <Link to={to} className="hover:opacity-90 transition-opacity">
