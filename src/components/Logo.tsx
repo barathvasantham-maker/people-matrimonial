@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/couple-logo.jpeg';
 interface LogoProps {
   to?: string;
   className?: string;
@@ -18,7 +18,7 @@ const Logo = ({
     lg: 'h-16'
   };
   const content = <div className={`flex items-center gap-2 ${className}`}>
-      
+      <img src={logo} alt="People Matrimony" className={sizeClasses[size]} />
       {showText && <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent hidden sm:inline">
           People Matrimony
         </span>}
