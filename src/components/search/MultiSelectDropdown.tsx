@@ -60,8 +60,8 @@ export const MultiSelectDropdown = ({
             <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0 bg-background" align="start">
-          <ScrollArea className="h-72">
+        <PopoverContent className="z-50 w-full p-0 bg-background border shadow-lg" align="start">
+          <ScrollArea className="h-72 pointer-events-auto">
             <div className="p-2">
               {options.map((option) => (
                 <div
