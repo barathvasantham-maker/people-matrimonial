@@ -157,7 +157,12 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
           <MultiSelectDropdown label="Religion" options={religions} selectedIds={filters.religion_id||[]} onChange={(ids)=>setFilters({...filters,religion_id:ids})} placeholder="Select religion(s)"/>
           {hasChristianReligion && <MultiSelectDropdown label="Christian Subdivision" options={christianSubdivisions} selectedIds={filters.christian_subdivision_id||[]} onChange={(ids)=>setFilters({...filters,christian_subdivision_id:ids})} placeholder="Select Christian subdivision(s)"/>}
           {hasMuslimReligion && <MultiSelectDropdown label="Muslim Subdivision" options={muslimSubdivisions} selectedIds={filters.muslim_subdivision_id||[]} onChange={(ids)=>setFilters({...filters,muslim_subdivision_id:ids})} placeholder="Select Muslim subdivision(s)"/>}
-          {hasHinduReligion && <><MultiSelectDropdown label="Caste" options={filteredCastes} selectedIds={filters.caste_id||[]} onChange={(ids)=>setFilters({...filters,caste_id:ids})} placeholder="Select caste(s)"/>{filters.caste_id?.length>0 && <MultiSelectDropdown label="Sub-Caste" options={filteredSubCastes} selectedIds={filters.sub_caste_id||[]} onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} placeholder="Select sub-caste(s)"/>}</>}
+{(filters.religion_id?.length ?? 0) > 0 && (
+  <MultiSelectDropdown label="Caste" options={filteredCastes} selectedIds={filters.caste_id||[]} onChange={(ids)=>setFilters({...filters,caste_id:ids})} placeholder="Select caste(s)"/>
+)}
+{(filters.caste_id?.length ?? 0) > 0 && (
+  <MultiSelectDropdown label="Sub-Caste" options={filteredSubCastes} selectedIds={filters.sub_caste_id||[]} onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} placeholder="Select sub-caste(s)"/>
+)}
         </div>
         <Separator/>
         <div className="space-y-4">
