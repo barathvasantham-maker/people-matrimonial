@@ -83,10 +83,10 @@ const Index = () => {
               </div>
               <div className="space-y-4">
                 <h1 className="text-4xl md:text-6xl font-bold text-primary leading-tight">
-                  Find Your Perfect Match
+                  People Connected. Lives United
                 </h1>
                 <p className="text-lg md:text-xl text-foreground/80">
-                  Pay only when you unlock, guided by verified agents. Privacy-first matrimony for modern India.
+                  The Journey to Your Forever Starts Now
                 </p>
               </div>
 
