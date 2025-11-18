@@ -92,7 +92,26 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (statesRes.data) setStates(deduplicateById(statesRes.data));
     if (districtsRes.data) setDistricts(deduplicateById(districtsRes.data));
     if (localBodiesRes.data) setLocalBodies(deduplicateById(localBodiesRes.data));
-    if (languagesRes.data) setLanguages(deduplicateById(languagesRes.data));
+    if (languagesRes.data && languagesRes.data.length > 0) {
+      setLanguages(deduplicateById(languagesRes.data));
+    } else {
+      // Fallback: derive mother tongues from existing profiles when languages table is empty
+      const fallback = await supabase
+        .from('profiles')
+        .select('mother_tongue')
+        .not('mother_tongue', 'is', null)
+        .order('mother_tongue');
+      if (fallback.data) {
+        const unique = Array.from(
+          new Set(
+            fallback.data
+              .map((r: { mother_tongue: string | null }) => r.mother_tongue?.trim())
+              .filter(Boolean) as string[]
+          )
+        ).map((name) => ({ id: name, name }));
+        setLanguages(unique);
+      }
+    }
     if (educationsRes.data) setEducations(deduplicateById(educationsRes.data));
     if (occupationsRes.data) setOccupations(deduplicateById(occupationsRes.data));
   };
