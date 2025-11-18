@@ -721,6 +721,36 @@ export type Database = {
           },
         ]
       }
+      locations_master: {
+        Row: {
+          created_at: string | null
+          district_name: string | null
+          district_short_code: string | null
+          id: string
+          state_code: string
+          state_name: string
+          state_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          district_name?: string | null
+          district_short_code?: string | null
+          id?: string
+          state_code: string
+          state_name: string
+          state_type: string
+        }
+        Update: {
+          created_at?: string | null
+          district_name?: string | null
+          district_short_code?: string | null
+          id?: string
+          state_code?: string
+          state_name?: string
+          state_type?: string
+        }
+        Relationships: []
+      }
       muslim_subdivisions: {
         Row: {
           created_at: string | null
@@ -1244,6 +1274,7 @@ export type Database = {
           sub_caste_id: string | null
           subcaste: string | null
           updated_at: string
+          user_display_id: string | null
           video_url: string | null
         }
         Insert: {
@@ -1316,6 +1347,7 @@ export type Database = {
           sub_caste_id?: string | null
           subcaste?: string | null
           updated_at?: string
+          user_display_id?: string | null
           video_url?: string | null
         }
         Update: {
@@ -1388,6 +1420,7 @@ export type Database = {
           sub_caste_id?: string | null
           subcaste?: string | null
           updated_at?: string
+          user_display_id?: string | null
           video_url?: string | null
         }
         Relationships: [
@@ -2009,6 +2042,10 @@ export type Database = {
         Returns: boolean
       }
       generate_profile_id: { Args: { p_native_state: string }; Returns: string }
+      generate_user_display_id: {
+        Args: { p_district_code: string; p_state_code: string }
+        Returns: string
+      }
       handle_successful_unlock: {
         Args: {
           p_amount_minor_units: number
