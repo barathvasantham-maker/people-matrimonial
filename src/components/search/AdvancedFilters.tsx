@@ -28,6 +28,9 @@ interface FilterState {
   state_id?: string[];
   district_id?: string[];
   local_body_id?: string[];
+  native_country_id?: string[];
+  native_state_id?: string[];
+  mother_tongue_id?: string[];
   rasi_id?: string[];
   nakshatra_id?: string[];
   education_id?: string[];
@@ -54,6 +57,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const [states, setStates] = useState<Array<{ id: string; name: string; country_id: string }>>([]);
   const [districts, setDistricts] = useState<Array<{ id: string; name: string; state_id: string }>>([]);
   const [localBodies, setLocalBodies] = useState<Array<{ id: string; name: string; district_id: string }>>([]);
+  const [languages, setLanguages] = useState<Array<{ id: string; name: string }>>([]);
   const [educations, setEducations] = useState<Array<{ id: string; name: string; group_name: string }>>([]);
   const [occupations, setOccupations] = useState<Array<{ id: string; name: string; category: string }>>([]);
 
@@ -63,7 +67,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   }, []);
 
   const loadAllData = async () => {
-    const [religionsRes, castesRes, subCastesRes, christianSubsRes, muslimSubsRes, countriesRes, statesRes, districtsRes, localBodiesRes, educationsRes, occupationsRes] = await Promise.all([
+    const [religionsRes, castesRes, subCastesRes, christianSubsRes, muslimSubsRes, countriesRes, statesRes, districtsRes, localBodiesRes, languagesRes, educationsRes, occupationsRes] = await Promise.all([
       supabase.from('religions_new').select('id, name').eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, religion_id').is('parent_caste_id', null).eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, parent_caste_id').not('parent_caste_id', 'is', null).eq('is_active', true).order('name'),
@@ -73,21 +77,34 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       supabase.from('states').select('id, name, country_id').eq('is_active', true).order('name'),
       supabase.from('districts').select('id, name, state_id').eq('is_active', true).order('name'),
       supabase.from('local_bodies').select('id, name, district_id').eq('is_active', true).order('name'),
+      supabase.from('languages').select('id, name').order('name'),
       supabase.from('education_levels').select('id, name, group_name').eq('is_active', true).order('sort_order'),
       supabase.from('occupations').select('id, name, category').eq('is_active', true).order('name'),
     ]);
 
-    if (religionsRes.data) setReligions(religionsRes.data);
-    if (castesRes.data) setCastes(castesRes.data);
-    if (subCastesRes.data) setSubCastes(subCastesRes.data);
-    if (christianSubsRes.data) setChristianSubdivisions(christianSubsRes.data);
-    if (muslimSubsRes.data) setMuslimSubdivisions(muslimSubsRes.data);
-    if (countriesRes.data) setCountries(countriesRes.data);
-    if (statesRes.data) setStates(statesRes.data);
-    if (districtsRes.data) setDistricts(districtsRes.data);
-    if (localBodiesRes.data) setLocalBodies(localBodiesRes.data);
-    if (educationsRes.data) setEducations(educationsRes.data);
-    if (occupationsRes.data) setOccupations(occupationsRes.data);
+    // Deduplicate data
+    if (religionsRes.data) setReligions(deduplicateById(religionsRes.data));
+    if (castesRes.data) setCastes(deduplicateById(castesRes.data));
+    if (subCastesRes.data) setSubCastes(deduplicateById(subCastesRes.data));
+    if (christianSubsRes.data) setChristianSubdivisions(deduplicateById(christianSubsRes.data));
+    if (muslimSubsRes.data) setMuslimSubdivisions(deduplicateById(muslimSubsRes.data));
+    if (countriesRes.data) setCountries(deduplicateById(countriesRes.data));
+    if (statesRes.data) setStates(deduplicateById(statesRes.data));
+    if (districtsRes.data) setDistricts(deduplicateById(districtsRes.data));
+    if (localBodiesRes.data) setLocalBodies(deduplicateById(localBodiesRes.data));
+    if (languagesRes.data) setLanguages(deduplicateById(languagesRes.data));
+    if (educationsRes.data) setEducations(deduplicateById(educationsRes.data));
+    if (occupationsRes.data) setOccupations(deduplicateById(occupationsRes.data));
+  };
+
+  const deduplicateById = <T extends { id: string; name: string }>(items: T[]): T[] => {
+    const seen = new Map<string, T>();
+    items.forEach(item => {
+      if (!seen.has(item.id)) {
+        seen.set(item.id, item);
+      }
+    });
+    return Array.from(seen.values());
   };
 
   // Update filter summary
@@ -135,7 +152,9 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             </Select>
           </div>
           <MultiSelectDropdown label="Marital Status" options={[{id:'never_married',name:'Never Married'},{id:'divorced',name:'Divorced'},{id:'widowed',name:'Widowed'},{id:'separated',name:'Separated'}]} selectedIds={filters.maritalStatus||[]} onChange={(ids)=>setFilters({...filters,maritalStatus:ids})} placeholder="Select marital status"/>
-          <MultiSelectDropdown label="Children Status" options={[{id:'none',name:'No Children'},{id:'have_children',name:'Have Children'}]} selectedIds={filters.children_status||[]} onChange={(ids)=>setFilters({...filters,children_status:ids})} placeholder="Select children status"/>
+          {filters.maritalStatus?.length > 0 && !filters.maritalStatus.includes('never_married') && (
+            <MultiSelectDropdown label="Children Status" options={[{id:'none',name:'No Children'},{id:'have_children',name:'Have Children'}]} selectedIds={filters.children_status||[]} onChange={(ids)=>setFilters({...filters,children_status:ids})} placeholder="Select children status"/>
+          )}
         </div>
         <Separator/>
         <div className="space-y-4">
@@ -196,7 +215,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         </div>
         <Separator/>
         <div className="space-y-4">
-          <Label className="text-lg font-semibold">Location</Label>
+          <Label className="text-lg font-semibold">Current Location</Label>
           <MultiSelectDropdown 
             label="Country" 
             options={countries} 
@@ -228,7 +247,26 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         </div>
         <Separator/>
         <div className="space-y-4">
-          <Label className="text-lg font-semibold">Professional Details</Label>
+          <Label className="text-lg font-semibold">Native Location</Label>
+          <MultiSelectDropdown 
+            label="Native Country" 
+            options={countries} 
+            selectedIds={filters.native_country_id||[]} 
+            onChange={(ids)=>setFilters({...filters,native_country_id:ids, native_state_id: []})} 
+            placeholder="Select native country(ies)"
+          />
+          <MultiSelectDropdown 
+            label="Native State" 
+            options={states.filter(s => !filters.native_country_id?.length || filters.native_country_id.includes(s.country_id))} 
+            selectedIds={filters.native_state_id||[]} 
+            onChange={(ids)=>setFilters({...filters,native_state_id:ids})} 
+            placeholder={filters.native_country_id?.length ? "Select native state(s)" : "Select native country first"}
+          />
+        </div>
+        <Separator/>
+        <div className="space-y-4">
+          <Label className="text-lg font-semibold">Language & Professional Details</Label>
+          <MultiSelectDropdown label="Mother Tongue" options={languages} selectedIds={filters.mother_tongue_id||[]} onChange={(ids)=>setFilters({...filters,mother_tongue_id:ids})} placeholder="Select mother tongue(s)"/>
           <MultiSelectDropdown label="Education" options={educations} selectedIds={filters.education_id||[]} onChange={(ids)=>setFilters({...filters,education_id:ids})} placeholder="Select education level(s)"/>
           <MultiSelectDropdown label="Occupation" options={occupations} selectedIds={filters.occupation_id||[]} onChange={(ids)=>setFilters({...filters,occupation_id:ids})} placeholder="Select occupation(s)"/>
         </div>
