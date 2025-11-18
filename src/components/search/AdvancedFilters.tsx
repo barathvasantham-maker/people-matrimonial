@@ -154,23 +154,77 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         <Separator/>
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Religious Details</Label>
-          <MultiSelectDropdown label="Religion" options={religions} selectedIds={filters.religion_id||[]} onChange={(ids)=>setFilters({...filters,religion_id:ids})} placeholder="Select religion(s)"/>
-          {hasChristianReligion && <MultiSelectDropdown label="Christian Subdivision" options={christianSubdivisions} selectedIds={filters.christian_subdivision_id||[]} onChange={(ids)=>setFilters({...filters,christian_subdivision_id:ids})} placeholder="Select Christian subdivision(s)"/>}
-          {hasMuslimReligion && <MultiSelectDropdown label="Muslim Subdivision" options={muslimSubdivisions} selectedIds={filters.muslim_subdivision_id||[]} onChange={(ids)=>setFilters({...filters,muslim_subdivision_id:ids})} placeholder="Select Muslim subdivision(s)"/>}
-{(filters.religion_id?.length ?? 0) > 0 && (
-  <MultiSelectDropdown label="Caste" options={filteredCastes} selectedIds={filters.caste_id||[]} onChange={(ids)=>setFilters({...filters,caste_id:ids})} placeholder="Select caste(s)"/>
-)}
-{(filters.caste_id?.length ?? 0) > 0 && (
-  <MultiSelectDropdown label="Sub-Caste" options={filteredSubCastes} selectedIds={filters.sub_caste_id||[]} onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} placeholder="Select sub-caste(s)"/>
-)}
+          <MultiSelectDropdown 
+            label="Religion" 
+            options={religions} 
+            selectedIds={filters.religion_id||[]} 
+            onChange={(ids)=>setFilters({...filters,religion_id:ids, caste_id: [], sub_caste_id: [], christian_subdivision_id: [], muslim_subdivision_id: []})} 
+            placeholder="Select religion(s)"
+          />
+          {hasChristianReligion && (
+            <MultiSelectDropdown 
+              label="Christian Subdivision" 
+              options={christianSubdivisions} 
+              selectedIds={filters.christian_subdivision_id||[]} 
+              onChange={(ids)=>setFilters({...filters,christian_subdivision_id:ids})} 
+              placeholder="Select Christian subdivision(s)"
+            />
+          )}
+          {hasMuslimReligion && (
+            <MultiSelectDropdown 
+              label="Muslim Subdivision" 
+              options={muslimSubdivisions} 
+              selectedIds={filters.muslim_subdivision_id||[]} 
+              onChange={(ids)=>setFilters({...filters,muslim_subdivision_id:ids})} 
+              placeholder="Select Muslim subdivision(s)"
+            />
+          )}
+          <MultiSelectDropdown 
+            label="Caste" 
+            options={filteredCastes} 
+            selectedIds={filters.caste_id||[]} 
+            onChange={(ids)=>setFilters({...filters,caste_id:ids, sub_caste_id: []})} 
+            placeholder={filters.religion_id?.length ? "Select caste(s)" : "Select religion first"}
+          />
+          <MultiSelectDropdown 
+            label="Sub-Caste" 
+            options={filteredSubCastes} 
+            selectedIds={filters.sub_caste_id||[]} 
+            onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} 
+            placeholder={filters.caste_id?.length ? "Select sub-caste(s)" : "Select caste first"}
+          />
         </div>
         <Separator/>
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Location</Label>
-          <MultiSelectDropdown label="Country" options={countries} selectedIds={filters.country_id||[]} onChange={(ids)=>setFilters({...filters,country_id:ids})} placeholder="Select country(ies)"/>
-          {filters.country_id?.length>0 && <MultiSelectDropdown label="State" options={filteredStates} selectedIds={filters.state_id||[]} onChange={(ids)=>setFilters({...filters,state_id:ids})} placeholder="Select state(s)"/>}
-          {filters.state_id?.length>0 && <MultiSelectDropdown label="District" options={filteredDistricts} selectedIds={filters.district_id||[]} onChange={(ids)=>setFilters({...filters,district_id:ids})} placeholder="Select district(s)"/>}
-          {filters.district_id?.length>0 && <MultiSelectDropdown label="Local Body" options={filteredLocalBodies} selectedIds={filters.local_body_id||[]} onChange={(ids)=>setFilters({...filters,local_body_id:ids})} placeholder="Select local body(ies)"/>}
+          <MultiSelectDropdown 
+            label="Country" 
+            options={countries} 
+            selectedIds={filters.country_id||[]} 
+            onChange={(ids)=>setFilters({...filters,country_id:ids, state_id: [], district_id: [], local_body_id: []})} 
+            placeholder="Select country(ies)"
+          />
+          <MultiSelectDropdown 
+            label="State" 
+            options={filteredStates} 
+            selectedIds={filters.state_id||[]} 
+            onChange={(ids)=>setFilters({...filters,state_id:ids, district_id: [], local_body_id: []})} 
+            placeholder={filters.country_id?.length ? "Select state(s)" : "Select country first"}
+          />
+          <MultiSelectDropdown 
+            label="District" 
+            options={filteredDistricts} 
+            selectedIds={filters.district_id||[]} 
+            onChange={(ids)=>setFilters({...filters,district_id:ids, local_body_id: []})} 
+            placeholder={filters.state_id?.length ? "Select district(s)" : "Select state first"}
+          />
+          <MultiSelectDropdown 
+            label="Local Body" 
+            options={filteredLocalBodies} 
+            selectedIds={filters.local_body_id||[]} 
+            onChange={(ids)=>setFilters({...filters,local_body_id:ids})} 
+            placeholder={filters.district_id?.length ? "Select local body(ies)" : "Select district first"}
+          />
         </div>
         <Separator/>
         <div className="space-y-4">
