@@ -144,8 +144,15 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const filteredCastes = castes.filter(c => !filters.religion_id?.length || filters.religion_id.includes(c.religion_id));
   const filteredSubCastes = subCastes.filter(sc => !filters.caste_id?.length || filters.caste_id.includes(sc.parent_caste_id));
   const filteredStates = states.filter(s => !filters.country_id?.length || filters.country_id.includes(s.country_id));
-  const filteredDistricts = districts.filter(d => !filters.state_id?.length || filters.state_id.includes(d.state_id));
-  const filteredLocalBodies = localBodies.filter(lb => !filters.district_id?.length || filters.district_id.includes(lb.district_id));
+  const filteredDistricts = districts.filter(d => {
+    if (!filters.state_id?.length) return false;
+    return filters.state_id.includes(d.state_id);
+  });
+  const filteredLocalBodies = localBodies.filter(lb => {
+    if (!filters.district_id?.length) return false;
+    return filters.district_id.includes(lb.district_id);
+  });
+  const nativeFilteredStates = states.filter(s => !filters.native_country_id?.length || filters.native_country_id.includes(s.country_id));
 
   const hasChristianReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('christian'));
   const hasMuslimReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('muslim'));
@@ -257,14 +264,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             options={filteredDistricts} 
             selectedIds={filters.district_id||[]} 
             onChange={(ids)=>setFilters({...filters,district_id:ids, local_body_id: []})} 
-            placeholder={filters.state_id?.length ? "Select district(s)" : "Select state first"}
+            placeholder={filters.state_id?.length ? (filteredDistricts.length === 0 ? "No districts available" : "Select district(s)") : "Select state first"}
           />
           <MultiSelectDropdown 
             label="Local Body" 
             options={filteredLocalBodies} 
             selectedIds={filters.local_body_id||[]} 
             onChange={(ids)=>setFilters({...filters,local_body_id:ids})} 
-            placeholder={filters.district_id?.length ? "Select local body(ies)" : "Select district first"}
+            placeholder={filters.district_id?.length ? (filteredLocalBodies.length === 0 ? "No local bodies available" : "Select local body(ies)") : "Select district first"}
           />
         </div>
         <Separator/>
@@ -279,10 +286,10 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
           />
           <MultiSelectDropdown 
             label="Native State" 
-            options={states.filter(s => !filters.native_country_id?.length || filters.native_country_id.includes(s.country_id))} 
+            options={nativeFilteredStates} 
             selectedIds={filters.native_state_id||[]} 
             onChange={(ids)=>setFilters({...filters,native_state_id:ids})} 
-            placeholder={filters.native_country_id?.length ? "Select native state(s)" : "Select native country first"}
+            placeholder={filters.native_country_id?.length ? (nativeFilteredStates.length === 0 ? "No states available" : "Select native state(s)") : "Select native country first"}
           />
         </div>
         <Separator/>
