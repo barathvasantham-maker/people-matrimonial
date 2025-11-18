@@ -33,6 +33,7 @@ import PeopleManagement from "./pages/owner/PeopleManagement";
 import SafetySettings from "./pages/owner/SafetySettings";
 import AuditLogs from "./pages/owner/AuditLogs";
 import OwnerRoute from "./components/OwnerRoute";
+import ImportLocations from "./pages/admin/ImportLocations";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,7 @@ const App = () => (
               <Route path="/agent/payout" element={<RequestPayout />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="/admin/payouts" element={<PayoutRequests />} />
+              <Route path="/admin/import-locations" element={<ImportLocations />} />
               <Route path="/search" element={<Search />} />
               <Route path="/profile/:id" element={<ProfileView />} />
               
