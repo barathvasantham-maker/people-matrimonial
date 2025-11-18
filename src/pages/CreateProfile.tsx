@@ -156,10 +156,16 @@ export default function CreateProfile() {
       const { data, error } = await supabase
         .from("locations_master")
         .select("state_name")
+        .not("state_name", "is", null)
         .order("state_name");
 
-      if (!error && data) {
-        const uniqueStates = Array.from(new Set(data.map(item => item.state_name)));
+      if (error) {
+        console.error('Failed to load native states:', error);
+        return;
+      }
+
+      if (data) {
+        const uniqueStates = Array.from(new Set(data.map(item => item.state_name).filter(Boolean)));
         setNativeStates(uniqueStates);
       }
     } catch (error: any) {
