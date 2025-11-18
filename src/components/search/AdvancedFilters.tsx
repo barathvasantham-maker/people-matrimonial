@@ -36,6 +36,9 @@ interface FilterState {
   education_id?: string[];
   occupation_id?: string[];
   annual_income_range?: string;
+  food_preference?: string[];
+  drinking_habit?: string[];
+  smoking_habit?: string[];
 }
 
 interface AdvancedFiltersProps {
@@ -288,6 +291,43 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
           <MultiSelectDropdown label="Mother Tongue" options={languages} selectedIds={filters.mother_tongue_id||[]} onChange={(ids)=>setFilters({...filters,mother_tongue_id:ids})} placeholder="Select mother tongue(s)"/>
           <MultiSelectDropdown label="Education" options={educations} selectedIds={filters.education_id||[]} onChange={(ids)=>setFilters({...filters,education_id:ids})} placeholder="Select education level(s)"/>
           <MultiSelectDropdown label="Occupation" options={occupations} selectedIds={filters.occupation_id||[]} onChange={(ids)=>setFilters({...filters,occupation_id:ids})} placeholder="Select occupation(s)"/>
+        </div>
+        <Separator/>
+        <div className="space-y-4">
+          <Label className="text-lg font-semibold">Lifestyle Preferences</Label>
+          <MultiSelectDropdown 
+            label="Food Preference" 
+            options={[
+              {id:'vegetarian',name:'Vegetarian'},
+              {id:'non_vegetarian',name:'Non-Vegetarian'},
+              {id:'eggetarian',name:'Eggetarian'}
+            ]} 
+            selectedIds={filters.food_preference||[]} 
+            onChange={(ids)=>setFilters({...filters,food_preference:ids})} 
+            placeholder="Select food preference(s)"
+          />
+          <MultiSelectDropdown 
+            label="Drinking Habit" 
+            options={[
+              {id:'none',name:'No'},
+              {id:'social',name:'Social Drinker'},
+              {id:'regular',name:'Regular'}
+            ]} 
+            selectedIds={filters.drinking_habit||[]} 
+            onChange={(ids)=>setFilters({...filters,drinking_habit:ids})} 
+            placeholder="Select drinking habit(s)"
+          />
+          <MultiSelectDropdown 
+            label="Smoking Habit" 
+            options={[
+              {id:'none',name:'No'},
+              {id:'social',name:'Social Smoker'},
+              {id:'regular',name:'Regular'}
+            ]} 
+            selectedIds={filters.smoking_habit||[]} 
+            onChange={(ids)=>setFilters({...filters,smoking_habit:ids})} 
+            placeholder="Select smoking habit(s)"
+          />
         </div>
         <Separator/>
         <div className="space-y-3">
