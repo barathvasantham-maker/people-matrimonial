@@ -77,46 +77,50 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       supabase.from('christian_subdivisions').select('id, name').order('name'),
       supabase.from('muslim_subdivisions').select('id, name').order('name'),
       supabase.from('countries_new').select('id, name').eq('is_active', true).order('name'),
-      supabase.from('states').select('id, name, country_id').eq('is_active', true).order('name'),
-      supabase.from('districts').select('id, name, state_id').eq('is_active', true).order('name'),
+      supabase.from('locations_master').select('state_code, state_name, state_type').order('state_name'),
+      supabase.from('locations_master').select('state_code, district_short_code, district_name').not('district_short_code', 'is', null).order('district_name'),
       supabase.from('local_bodies').select('id, name, district_id').eq('is_active', true).order('name'),
       supabase.from('languages').select('id, name').order('name'),
       supabase.from('education_levels').select('id, name, group_name').eq('is_active', true).order('sort_order'),
-      supabase.from('occupations').select('id, name, category').eq('is_active', true).order('name'),
+      supabase.from('occupations').select('id, name, category').eq('is_active', true).order('name')
     ]);
 
-    // Deduplicate data
-    if (religionsRes.data) setReligions(deduplicateById(religionsRes.data));
-    if (castesRes.data) setCastes(deduplicateById(castesRes.data));
-    if (subCastesRes.data) setSubCastes(deduplicateById(subCastesRes.data));
-    if (christianSubsRes.data) setChristianSubdivisions(deduplicateById(christianSubsRes.data));
-    if (muslimSubsRes.data) setMuslimSubdivisions(deduplicateById(muslimSubsRes.data));
-    if (countriesRes.data) setCountries(deduplicateById(countriesRes.data));
-    if (statesRes.data) setStates(deduplicateById(statesRes.data));
-    if (districtsRes.data) setDistricts(deduplicateById(districtsRes.data));
-    if (localBodiesRes.data) setLocalBodies(deduplicateById(localBodiesRes.data));
-    if (languagesRes.data && languagesRes.data.length > 0) {
-      setLanguages(deduplicateById(languagesRes.data));
-    } else {
-      // Fallback: derive mother tongues from existing profiles when languages table is empty
-      const fallback = await supabase
-        .from('profiles')
-        .select('mother_tongue')
-        .not('mother_tongue', 'is', null)
-        .order('mother_tongue');
-      if (fallback.data) {
-        const unique = Array.from(
-          new Set(
-            fallback.data
-              .map((r: { mother_tongue: string | null }) => r.mother_tongue?.trim())
-              .filter(Boolean) as string[]
-          )
-        ).map((name) => ({ id: name, name }));
-        setLanguages(unique);
-      }
+    if (religionsRes.data) setReligions(religionsRes.data);
+    if (castesRes.data) setCastes(castesRes.data);
+    if (subCastesRes.data) setSubCastes(subCastesRes.data);
+    if (christianSubsRes.data) setChristianSubdivisions(christianSubsRes.data);
+    if (muslimSubsRes.data) setMuslimSubdivisions(muslimSubsRes.data);
+    if (countriesRes.data) setCountries(countriesRes.data);
+    
+    // Process unique states from locations_master
+    if (statesRes.data) {
+      const uniqueStates = statesRes.data.reduce((acc: Array<{ id: string; name: string; country_id: string }>, curr) => {
+        if (!acc.find(s => s.id === curr.state_code)) {
+          acc.push({
+            id: curr.state_code,
+            name: `${curr.state_code} - ${curr.state_name}${curr.state_type === 'UT' ? ' (UT)' : ''}`,
+            country_id: '' // We'll match to India by default, can be improved
+          });
+        }
+        return acc;
+      }, []);
+      setStates(uniqueStates);
     }
-    if (educationsRes.data) setEducations(deduplicateById(educationsRes.data));
-    if (occupationsRes.data) setOccupations(deduplicateById(occupationsRes.data));
+    
+    // Process districts from locations_master
+    if (districtsRes.data) {
+      const mappedDistricts = districtsRes.data.map(d => ({
+        id: d.district_short_code,
+        name: `${d.district_short_code} - ${d.district_name}`,
+        state_id: d.state_code
+      }));
+      setDistricts(mappedDistricts);
+    }
+    
+    if (localBodiesRes.data) setLocalBodies(localBodiesRes.data);
+    if (languagesRes.data) setLanguages(languagesRes.data);
+    if (educationsRes.data) setEducations(educationsRes.data);
+    if (occupationsRes.data) setOccupations(occupationsRes.data);
   };
 
   const deduplicateById = <T extends { id: string; name: string }>(items: T[]): T[] => {
