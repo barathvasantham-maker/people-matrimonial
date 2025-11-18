@@ -48,6 +48,7 @@ export default function CreateProfile() {
   const [nakshatras, setNakshatras] = useState<LookupOption[]>([]);
   const [rassis, setRassis] = useState<LookupOption[]>([]);
   const [siblingDetails, setSiblingDetails] = useState<SiblingDetail[]>([]);
+  const [nativeStates, setNativeStates] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     profile_display_id: "",
@@ -111,6 +112,7 @@ export default function CreateProfile() {
   // Load lookup data on mount
   useEffect(() => {
     loadLookupData();
+    loadNativeStates();
     const profileId = location.state?.profileId;
     if (profileId && user) {
       setEditingProfileId(profileId);
@@ -146,6 +148,22 @@ export default function CreateProfile() {
       if (zodiacs.data) setRassis(zodiacs.data);
     } catch (error: any) {
       console.error('Failed to load lookup data:', error);
+    }
+  };
+
+  const loadNativeStates = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("locations_master")
+        .select("state_name")
+        .order("state_name");
+
+      if (!error && data) {
+        const uniqueStates = Array.from(new Set(data.map(item => item.state_name)));
+        setNativeStates(uniqueStates);
+      }
+    } catch (error: any) {
+      console.error('Failed to load native states:', error);
     }
   };
 
@@ -916,6 +934,24 @@ export default function CreateProfile() {
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <Label htmlFor="native_state">Native State</Label>
+                    <Select 
+                      value={formData.native_state}
+                      onValueChange={(value) => handleInputChange("native_state", value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select native state" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background z-50">
+                        {nativeStates.map((state) => (
+                          <SelectItem key={state} value={state}>
+                            {state}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div>
                     <Label htmlFor="native_city">Native City</Label>
                     <Input
