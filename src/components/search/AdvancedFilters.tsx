@@ -98,8 +98,8 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         if (!acc.find(s => s.id === curr.state_code)) {
           acc.push({
             id: curr.state_code,
-            name: `${curr.state_code} - ${curr.state_name}${curr.state_type === 'UT' ? ' (UT)' : ''}`,
-            country_id: '' // We'll match to India by default, can be improved
+            name: `${curr.state_name}${curr.state_type === 'UT' ? ' (UT)' : ''}`,
+            country_id: 'india' // Mark all as India for filtering
           });
         }
         return acc;
@@ -111,7 +111,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (districtsRes.data) {
       const mappedDistricts = districtsRes.data.map(d => ({
         id: d.district_short_code,
-        name: `${d.district_short_code} - ${d.district_name}`,
+        name: d.district_name,
         state_id: d.state_code
       }));
       setDistricts(mappedDistricts);
@@ -147,16 +147,16 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
 
   const filteredCastes = castes.filter(c => !filters.religion_id?.length || filters.religion_id.includes(c.religion_id));
   const filteredSubCastes = subCastes.filter(sc => !filters.caste_id?.length || filters.caste_id.includes(sc.parent_caste_id));
-  const filteredStates = states.filter(s => !filters.country_id?.length || filters.country_id.includes(s.country_id));
+  const filteredStates = states; // Show all states regardless of country
   const filteredDistricts = districts.filter(d => {
-    if (!filters.state_id?.length) return false;
+    if (!filters.state_id?.length) return true; // Show all districts if no state selected
     return filters.state_id.includes(d.state_id);
   });
   const filteredLocalBodies = localBodies.filter(lb => {
     if (!filters.district_id?.length) return false;
     return filters.district_id.includes(lb.district_id);
   });
-  const nativeFilteredStates = states.filter(s => !filters.native_country_id?.length || filters.native_country_id.includes(s.country_id));
+  const nativeFilteredStates = states; // Show all states regardless of country
 
   const hasChristianReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('christian'));
   const hasMuslimReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('muslim'));
@@ -261,14 +261,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             options={filteredStates} 
             selectedIds={filters.state_id||[]} 
             onChange={(ids)=>setFilters({...filters,state_id:ids, district_id: [], local_body_id: []})} 
-            placeholder={filters.country_id?.length ? "Select state(s)" : "Select country first"}
+            placeholder="Select state(s)"
           />
           <MultiSelectDropdown 
             label="District" 
             options={filteredDistricts} 
             selectedIds={filters.district_id||[]} 
             onChange={(ids)=>setFilters({...filters,district_id:ids, local_body_id: []})} 
-            placeholder={filters.state_id?.length ? (filteredDistricts.length === 0 ? "No districts available" : "Select district(s)") : "Select state first"}
+            placeholder="Select district(s)"
           />
           <MultiSelectDropdown 
             label="Local Body" 
@@ -293,7 +293,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             options={nativeFilteredStates} 
             selectedIds={filters.native_state_id||[]} 
             onChange={(ids)=>setFilters({...filters,native_state_id:ids})} 
-            placeholder={filters.native_country_id?.length ? (nativeFilteredStates.length === 0 ? "No states available" : "Select native state(s)") : "Select native country first"}
+            placeholder="Select native state(s)"
           />
         </div>
         <Separator/>
