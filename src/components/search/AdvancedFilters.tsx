@@ -145,11 +145,23 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     setFilterSummary(summary.join('\n') || 'No filters selected');
   }, [filters, religions]);
 
-  const filteredCastes = castes.filter(c => !filters.religion_id?.length || filters.religion_id.includes(c.religion_id));
-  const filteredSubCastes = subCastes.filter(sc => !filters.caste_id?.length || filters.caste_id.includes(sc.parent_caste_id));
+  const filteredCastes = castes.filter(c => {
+    if (!filters.religion_id?.length) return true;
+    return filters.religion_id.includes(c.religion_id);
+  });
+  const filteredSubCastes = subCastes.filter(sc => {
+    if (!filters.caste_id?.length) return true;
+    return filters.caste_id.includes(sc.parent_caste_id);
+  });
   const filteredStates = states; // Show all states regardless of country
   const filteredDistricts = districts.filter(d => {
-    if (!filters.state_id?.length) return true; // Show all districts if no state selected
+    // Only show districts if India is selected as country
+    const indiaSelected = filters.country_id?.some(id => {
+      const country = countries.find(c => c.id === id);
+      return country?.name.toLowerCase().includes('india');
+    });
+    if (!indiaSelected) return false;
+    if (!filters.state_id?.length) return true;
     return filters.state_id.includes(d.state_id);
   });
   const filteredLocalBodies = localBodies.filter(lb => {
@@ -231,20 +243,24 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
               placeholder="Select Muslim subdivision(s)"
             />
           )}
-          <MultiSelectDropdown 
-            label="Caste" 
-            options={filteredCastes} 
-            selectedIds={filters.caste_id||[]} 
-            onChange={(ids)=>setFilters({...filters,caste_id:ids, sub_caste_id: []})} 
-            placeholder={filters.religion_id?.length ? "Select caste(s)" : "Select religion first"}
-          />
-          <MultiSelectDropdown 
-            label="Sub-Caste" 
-            options={filteredSubCastes} 
-            selectedIds={filters.sub_caste_id||[]} 
-            onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} 
-            placeholder={filters.caste_id?.length ? "Select sub-caste(s)" : "Select caste first"}
-          />
+          {hasHinduReligion && (
+            <MultiSelectDropdown 
+              label="Caste" 
+              options={filteredCastes} 
+              selectedIds={filters.caste_id||[]} 
+              onChange={(ids)=>setFilters({...filters,caste_id:ids, sub_caste_id: []})} 
+              placeholder="Select caste(s)"
+            />
+          )}
+          {hasHinduReligion && (
+            <MultiSelectDropdown 
+              label="Sub-Caste" 
+              options={filteredSubCastes} 
+              selectedIds={filters.sub_caste_id||[]} 
+              onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} 
+              placeholder={filters.caste_id?.length ? "Select sub-caste(s)" : "Select caste first"}
+            />
+          )}
         </div>
         <Separator/>
         <div className="space-y-4">
@@ -268,7 +284,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             options={filteredDistricts} 
             selectedIds={filters.district_id||[]} 
             onChange={(ids)=>setFilters({...filters,district_id:ids, local_body_id: []})} 
-            placeholder="Select district(s)"
+            placeholder={filters.country_id?.some(id => countries.find(c => c.id === id)?.name.toLowerCase().includes('india')) ? "Select district(s)" : "Select India as country first"}
           />
           <MultiSelectDropdown 
             label="Local Body" 
