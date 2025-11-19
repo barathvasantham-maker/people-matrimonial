@@ -177,6 +177,17 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     return ['hindu', 'jain', 'sikh', 'buddhist'].some(name => religion?.name.toLowerCase().includes(name));
   });
 
+  // Debug logging
+  useEffect(() => {
+    console.log('Selected religion IDs:', filters.religion_id);
+    console.log('Available religions:', religions);
+    console.log('Has Christian:', hasChristianReligion);
+    console.log('Has Muslim:', hasMuslimReligion);
+    console.log('Has Hindu:', hasHinduReligion);
+    console.log('Christian subdivisions:', christianSubdivisions);
+    console.log('Muslim subdivisions:', muslimSubdivisions);
+  }, [filters.religion_id, hasChristianReligion, hasMuslimReligion, hasHinduReligion]);
+
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
