@@ -186,7 +186,7 @@ export const LocationDropdowns = ({
           <SelectTrigger id="country">
             <SelectValue placeholder="Select country" />
           </SelectTrigger>
-          <SelectContent className="z-50">
+          <SelectContent className="z-50 bg-background">
             {countries.map((country) => (
               <SelectItem key={country.id} value={country.id}>
                 {country.name}
@@ -211,7 +211,7 @@ export const LocationDropdowns = ({
             <SelectTrigger id="state">
               <SelectValue placeholder="Select state" />
             </SelectTrigger>
-            <SelectContent className="z-50">
+            <SelectContent className="z-50 bg-background">
               {states.map((state) => (
                 <SelectItem key={state.id} value={state.id}>
                   {state.name}
@@ -227,7 +227,7 @@ export const LocationDropdowns = ({
         </div>
       )}
 
-      {stateId && districts.length > 0 && (
+      {stateId && (
         <div>
           <Label htmlFor="district">District</Label>
           <Select
@@ -236,12 +236,12 @@ export const LocationDropdowns = ({
               onDistrictChange(value || null);
               onLocalBodyChange(null);
             }}
-            disabled={loading}
+            disabled={loading || districts.length === 0}
           >
             <SelectTrigger id="district">
-              <SelectValue placeholder="Select district" />
+              <SelectValue placeholder={loading ? "Loading districts..." : districts.length === 0 ? "No districts available" : "Select district"} />
             </SelectTrigger>
-            <SelectContent className="z-50">
+            <SelectContent className="z-50 bg-background">
               {districts.map((district) => (
                 <SelectItem key={district.id} value={district.id}>
                   {district.name}
@@ -252,18 +252,18 @@ export const LocationDropdowns = ({
         </div>
       )}
 
-      {districtId && localBodies.length > 0 && (
+      {districtId && (
         <div>
           <Label htmlFor="localBody">City / Town / Panchayat</Label>
           <Select
             value={localBodyId || ""}
             onValueChange={(value) => onLocalBodyChange(value || null)}
-            disabled={loading}
+            disabled={loading || localBodies.length === 0}
           >
             <SelectTrigger id="localBody">
-              <SelectValue placeholder="Select local body" />
+              <SelectValue placeholder={loading ? "Loading local bodies..." : localBodies.length === 0 ? "No local bodies available" : "Select local body"} />
             </SelectTrigger>
-            <SelectContent className="z-50">
+            <SelectContent className="z-50 bg-background">
               {localBodies.map((lb) => (
                 <SelectItem key={lb.id} value={lb.id}>
                   <div className="flex items-center gap-2">
