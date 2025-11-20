@@ -45,7 +45,9 @@ const EditProfile = () => {
     district_id: '',
     local_body_id: '',
     city: '',
+    is_nri: false,
     education_id: '',
+    additional_education_details: '',
     occupation_id: '',
     occupation_details: '',
     annual_income_range: '',
@@ -110,7 +112,9 @@ const EditProfile = () => {
       district_id: data.district_id || '',
       local_body_id: data.local_body_id || '',
       city: data.city || '',
+      is_nri: data.is_nri || false,
       education_id: data.education_id || '',
+      additional_education_details: data.additional_education_details || '',
       occupation_id: data.occupation_id || '',
       occupation_details: data.occupation_details || '',
       annual_income_range: data.annual_income_range || '',
@@ -154,7 +158,9 @@ const EditProfile = () => {
         district_id: formData.district_id || null,
         local_body_id: formData.local_body_id || null,
         city: formData.city || null,
+        is_nri: formData.is_nri,
         education_id: formData.education_id || null,
+        additional_education_details: formData.additional_education_details || null,
         occupation_id: formData.occupation_id || null,
         occupation_details: formData.occupation_details || null,
         annual_income_range: formData.annual_income_range || null,
@@ -350,6 +356,7 @@ const EditProfile = () => {
                   onStateChange={(id) => setFormData({ ...formData, state_id: id || '' })}
                   onDistrictChange={(id) => setFormData({ ...formData, district_id: id || '' })}
                   onLocalBodyChange={(id) => setFormData({ ...formData, local_body_id: id || '' })}
+                  onNRIChange={(isNRI) => setFormData({ ...formData, is_nri: isNRI })}
                 />
                 <div className="mt-4">
                   <Label htmlFor="city">City</Label>
@@ -370,40 +377,19 @@ const EditProfile = () => {
               <CardContent className="space-y-4">
                 <EducationDropdown
                   educationId={formData.education_id}
+                  additionalDetails={formData.additional_education_details}
                   onEducationChange={(id) => setFormData({ ...formData, education_id: id || '' })}
+                  onAdditionalDetailsChange={(details) => setFormData({ ...formData, additional_education_details: details })}
                 />
                 
                 <OccupationDropdown
                   occupationId={formData.occupation_id}
+                  occupationDetails={formData.occupation_details}
+                  annualIncomeRange={formData.annual_income_range}
                   onOccupationChange={(id) => setFormData({ ...formData, occupation_id: id || '' })}
+                  onOccupationDetailsChange={(details) => setFormData({ ...formData, occupation_details: details })}
+                  onAnnualIncomeRangeChange={(range) => setFormData({ ...formData, annual_income_range: range })}
                 />
-
-                <div>
-                  <Label htmlFor="occupation_details">Occupation Details</Label>
-                  <Input
-                    id="occupation_details"
-                    value={formData.occupation_details}
-                    onChange={(e) => setFormData({ ...formData, occupation_details: e.target.value })}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="annual_income">Annual Income Range</Label>
-                  <Select value={formData.annual_income_range} onValueChange={(value) => setFormData({ ...formData, annual_income_range: value })}>
-                    <SelectTrigger id="annual_income">
-                      <SelectValue placeholder="Select range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0-3">0 - 3 Lakhs</SelectItem>
-                      <SelectItem value="3-5">3 - 5 Lakhs</SelectItem>
-                      <SelectItem value="5-7">5 - 7 Lakhs</SelectItem>
-                      <SelectItem value="7-10">7 - 10 Lakhs</SelectItem>
-                      <SelectItem value="10-15">10 - 15 Lakhs</SelectItem>
-                      <SelectItem value="15-20">15 - 20 Lakhs</SelectItem>
-                      <SelectItem value="20+">20+ Lakhs</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </CardContent>
             </Card>
 
