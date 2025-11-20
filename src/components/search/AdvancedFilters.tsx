@@ -32,6 +32,8 @@ interface FilterState {
   local_body_id?: string[];
   native_country_id?: string[];
   native_state_id?: string[];
+  native_district_id?: string[];
+  native_local_body_id?: string[];
   mother_tongue_id?: string[];
   rasi_id?: string[];
   nakshatra_id?: string[];
@@ -205,6 +207,20 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     return filters.district_id.includes(lb.district_id);
   });
   const nativeFilteredStates = states; // Show all states regardless of country
+  const nativeFilteredDistricts = districts.filter(d => {
+    // Only show districts if India is selected as native country
+    const indiaSelected = filters.native_country_id?.some(id => {
+      const country = countries.find(c => c.id === id);
+      return country?.name.toLowerCase().includes('india');
+    });
+    if (!indiaSelected) return false;
+    if (!filters.native_state_id?.length) return true;
+    return filters.native_state_id.includes(d.state_id);
+  });
+  const nativeFilteredLocalBodies = localBodies.filter(lb => {
+    if (!filters.native_district_id?.length) return false;
+    return filters.native_district_id.includes(lb.district_id);
+  });
 
   const hasChristianReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('christian'));
   const hasMuslimReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('muslim'));
@@ -403,8 +419,22 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             label="Native State" 
             options={nativeFilteredStates} 
             selectedIds={filters.native_state_id||[]} 
-            onChange={(ids)=>setFilters({...filters,native_state_id:ids})} 
+            onChange={(ids)=>setFilters({...filters,native_state_id:ids, native_district_id: [], native_local_body_id: []})} 
             placeholder="Select native state(s)"
+          />
+          <MultiSelectDropdown 
+            label="Native District" 
+            options={nativeFilteredDistricts} 
+            selectedIds={filters.native_district_id||[]} 
+            onChange={(ids)=>setFilters({...filters,native_district_id:ids, native_local_body_id: []})} 
+            placeholder={filters.native_country_id?.some(id => countries.find(c => c.id === id)?.name.toLowerCase().includes('india')) ? "Select native district(s)" : "Select India as native country first"}
+          />
+          <MultiSelectDropdown 
+            label="Native Local Body" 
+            options={nativeFilteredLocalBodies} 
+            selectedIds={filters.native_local_body_id||[]} 
+            onChange={(ids)=>setFilters({...filters,native_local_body_id:ids})} 
+            placeholder={filters.native_district_id?.length ? (nativeFilteredLocalBodies.length === 0 ? "No local bodies available" : "Select native local body(ies)") : "Select native district first"}
           />
         </div>
         <Separator/>
