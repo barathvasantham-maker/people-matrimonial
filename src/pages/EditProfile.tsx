@@ -1,0 +1,440 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth';
+import { toast } from 'sonner';
+import { ArrowLeft } from 'lucide-react';
+import { ReligionCasteDropdowns } from '@/components/profile/ReligionCasteDropdowns';
+import { AstrologyDropdowns } from '@/components/profile/AstrologyDropdowns';
+import { LocationDropdowns } from '@/components/profile/LocationDropdowns';
+import { EducationDropdown } from '@/components/profile/EducationDropdown';
+import { OccupationDropdown } from '@/components/profile/OccupationDropdown';
+
+const EditProfile = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [profile, setProfile] = useState<any>(null);
+  
+  // Form data
+  const [formData, setFormData] = useState({
+    gender: '',
+    date_of_birth: '',
+    height_cm: '',
+    marital_status: '',
+    religion_id: '',
+    caste_id: '',
+    sub_caste_id: '',
+    christian_denomination_id: '',
+    muslim_subdivision_id: '',
+    jain_subcaste_id: '',
+    parsi_jewish_id: '',
+    rasi_id: '',
+    nakshatra_id: '',
+    dosham_id: '',
+    astrology_chart_url: '',
+    country_id: '',
+    state_id: '',
+    district_id: '',
+    local_body_id: '',
+    city: '',
+    education_id: '',
+    occupation_id: '',
+    occupation_details: '',
+    annual_income_range: '',
+    about: '',
+    mother_tongue: '',
+    languages: [] as string[],
+  });
+
+  // Lookup data
+  const [religions, setReligions] = useState<any[]>([]);
+  const [selectedReligion, setSelectedReligion] = useState<any>(null);
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/auth/signin');
+      return;
+    }
+    loadProfile();
+    loadReligions();
+  }, [user]);
+
+  const loadProfile = async () => {
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('owner_user_id', user.id)
+      .maybeSingle();
+
+    if (error) {
+      toast.error('Failed to load profile');
+      navigate('/dashboard');
+      return;
+    }
+
+    if (!data) {
+      toast.info('No profile found. Create one first.');
+      navigate('/profile/create');
+      return;
+    }
+
+    setProfile(data);
+    setFormData({
+      gender: data.gender || '',
+      date_of_birth: data.date_of_birth || '',
+      height_cm: data.height_cm?.toString() || '',
+      marital_status: data.marital_status || '',
+      religion_id: data.religion_id || '',
+      caste_id: data.caste_id || '',
+      sub_caste_id: data.sub_caste_id || '',
+      christian_denomination_id: data.christian_denomination_id || '',
+      muslim_subdivision_id: data.muslim_subdivision_id || '',
+      jain_subcaste_id: data.jain_subcaste_id || '',
+      parsi_jewish_id: data.parsi_jewish_id || '',
+      rasi_id: data.rasi_id || '',
+      nakshatra_id: data.nakshatra_id || '',
+      dosham_id: data.dosham_id || '',
+      astrology_chart_url: data.astrology_chart_url || '',
+      country_id: data.country_id || '',
+      state_id: data.state_id || '',
+      district_id: data.district_id || '',
+      local_body_id: data.local_body_id || '',
+      city: data.city || '',
+      education_id: data.education_id || '',
+      occupation_id: data.occupation_id || '',
+      occupation_details: data.occupation_details || '',
+      annual_income_range: data.annual_income_range || '',
+      about: data.about || '',
+      mother_tongue: data.mother_tongue || '',
+      languages: data.languages || [],
+    });
+    setLoading(false);
+  };
+
+  const loadReligions = async () => {
+    const { data } = await supabase
+      .from('religions_new')
+      .select('*')
+      .eq('is_active', true)
+      .order('name');
+    if (data) setReligions(data);
+  };
+
+  useEffect(() => {
+    if (formData.religion_id && religions.length > 0) {
+      const religion = religions.find(r => r.id === formData.religion_id);
+      setSelectedReligion(religion);
+    }
+  }, [formData.religion_id, religions]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+
+    try {
+      // Prepare update data based on selected religion
+      const updateData: any = {
+        gender: formData.gender,
+        date_of_birth: formData.date_of_birth,
+        height_cm: formData.height_cm ? parseInt(formData.height_cm) : null,
+        marital_status: formData.marital_status,
+        religion_id: formData.religion_id || null,
+        country_id: formData.country_id || null,
+        state_id: formData.state_id || null,
+        district_id: formData.district_id || null,
+        local_body_id: formData.local_body_id || null,
+        city: formData.city || null,
+        education_id: formData.education_id || null,
+        occupation_id: formData.occupation_id || null,
+        occupation_details: formData.occupation_details || null,
+        annual_income_range: formData.annual_income_range || null,
+        about: formData.about || null,
+        mother_tongue: formData.mother_tongue || null,
+        languages: formData.languages,
+      };
+
+      // Add religion-specific fields
+      const religionName = selectedReligion?.name?.toLowerCase() || '';
+      
+      if (religionName === 'hindu') {
+        updateData.caste_id = formData.caste_id || null;
+        updateData.sub_caste_id = formData.sub_caste_id || null;
+        updateData.rasi_id = formData.rasi_id || null;
+        updateData.nakshatra_id = formData.nakshatra_id || null;
+        updateData.dosham_id = formData.dosham_id || null;
+        updateData.astrology_chart_url = formData.astrology_chart_url || null;
+      } else if (religionName === 'muslim') {
+        updateData.muslim_subdivision_id = formData.muslim_subdivision_id || null;
+      } else if (religionName === 'christian') {
+        updateData.christian_denomination_id = formData.christian_denomination_id || null;
+      } else if (religionName === 'jain') {
+        updateData.jain_subcaste_id = formData.jain_subcaste_id || null;
+      } else if (religionName === 'parsi' || religionName === 'jewish') {
+        updateData.parsi_jewish_id = formData.parsi_jewish_id || null;
+      }
+
+      const { error } = await supabase
+        .from('profiles')
+        .update(updateData)
+        .eq('id', profile.id);
+
+      if (error) throw error;
+
+      toast.success('Profile updated successfully!');
+      navigate(`/profile/${profile.id}`);
+    } catch (error: any) {
+      console.error('Error updating profile:', error);
+      toast.error(error.message || 'Failed to update profile');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse text-lg">Loading profile...</div>
+      </div>
+    );
+  }
+
+  const isHindu = selectedReligion?.name?.toLowerCase() === 'hindu';
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b bg-card sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            <Link to="/" className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+              People Matrimony
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-3xl mx-auto">
+          <h1 className="text-3xl font-bold mb-6">Edit Profile</h1>
+          
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Basic Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Basic Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="gender">Gender *</Label>
+                  <Select value={formData.gender} onValueChange={(value) => setFormData({ ...formData, gender: value })} required>
+                    <SelectTrigger id="gender">
+                      <SelectValue placeholder="Select gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="dob">Date of Birth *</Label>
+                  <Input
+                    id="dob"
+                    type="date"
+                    value={formData.date_of_birth}
+                    onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="height">Height (cm)</Label>
+                  <Input
+                    id="height"
+                    type="number"
+                    value={formData.height_cm}
+                    onChange={(e) => setFormData({ ...formData, height_cm: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="marital_status">Marital Status *</Label>
+                  <Select value={formData.marital_status} onValueChange={(value) => setFormData({ ...formData, marital_status: value })} required>
+                    <SelectTrigger id="marital_status">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unmarried">Unmarried</SelectItem>
+                      <SelectItem value="divorced">Divorced</SelectItem>
+                      <SelectItem value="widowed">Widowed</SelectItem>
+                      <SelectItem value="awaiting_divorce">Awaiting Divorce</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Religion & Caste */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Religious Details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ReligionCasteDropdowns
+                  religionId={formData.religion_id}
+                  casteId={formData.caste_id}
+                  subCasteId={formData.sub_caste_id}
+                  christianDenominationId={formData.christian_denomination_id}
+                  muslimSubdivisionId={formData.muslim_subdivision_id}
+                  jainSubcasteId={formData.jain_subcaste_id}
+                  parsiJewishId={formData.parsi_jewish_id}
+                  onReligionChange={(id) => setFormData({ ...formData, religion_id: id || '' })}
+                  onCasteChange={(id) => setFormData({ ...formData, caste_id: id || '' })}
+                  onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || '' })}
+                  onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id || '' })}
+                  onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id || '' })}
+                  onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id || '' })}
+                  onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id || '' })}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Astrology (Hindu only) */}
+            {isHindu && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Astrology Details</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <AstrologyDropdowns
+                    rasiId={formData.rasi_id}
+                    nakshatraId={formData.nakshatra_id}
+                    doshamId={formData.dosham_id}
+                    astrologyChartUrl={formData.astrology_chart_url}
+                    isHindu={isHindu}
+                    onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || '' })}
+                    onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || '' })}
+                    onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || '' })}
+                    onAstrologyChartChange={(url) => setFormData({ ...formData, astrology_chart_url: url || '' })}
+                  />
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Location */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Location</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <LocationDropdowns
+                  countryId={formData.country_id}
+                  stateId={formData.state_id}
+                  districtId={formData.district_id}
+                  localBodyId={formData.local_body_id}
+                  onCountryChange={(id) => setFormData({ ...formData, country_id: id || '' })}
+                  onStateChange={(id) => setFormData({ ...formData, state_id: id || '' })}
+                  onDistrictChange={(id) => setFormData({ ...formData, district_id: id || '' })}
+                  onLocalBodyChange={(id) => setFormData({ ...formData, local_body_id: id || '' })}
+                />
+                <div className="mt-4">
+                  <Label htmlFor="city">City</Label>
+                  <Input
+                    id="city"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Education & Occupation */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Professional Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <EducationDropdown
+                  educationId={formData.education_id}
+                  onEducationChange={(id) => setFormData({ ...formData, education_id: id || '' })}
+                />
+                
+                <OccupationDropdown
+                  occupationId={formData.occupation_id}
+                  onOccupationChange={(id) => setFormData({ ...formData, occupation_id: id || '' })}
+                />
+
+                <div>
+                  <Label htmlFor="occupation_details">Occupation Details</Label>
+                  <Input
+                    id="occupation_details"
+                    value={formData.occupation_details}
+                    onChange={(e) => setFormData({ ...formData, occupation_details: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="annual_income">Annual Income Range</Label>
+                  <Select value={formData.annual_income_range} onValueChange={(value) => setFormData({ ...formData, annual_income_range: value })}>
+                    <SelectTrigger id="annual_income">
+                      <SelectValue placeholder="Select range" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0-3">0 - 3 Lakhs</SelectItem>
+                      <SelectItem value="3-5">3 - 5 Lakhs</SelectItem>
+                      <SelectItem value="5-7">5 - 7 Lakhs</SelectItem>
+                      <SelectItem value="7-10">7 - 10 Lakhs</SelectItem>
+                      <SelectItem value="10-15">10 - 15 Lakhs</SelectItem>
+                      <SelectItem value="15-20">15 - 20 Lakhs</SelectItem>
+                      <SelectItem value="20+">20+ Lakhs</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* About */}
+            <Card>
+              <CardHeader>
+                <CardTitle>About Yourself</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Textarea
+                  value={formData.about}
+                  onChange={(e) => setFormData({ ...formData, about: e.target.value })}
+                  placeholder="Tell us about yourself..."
+                  rows={5}
+                />
+              </CardContent>
+            </Card>
+
+            <div className="flex gap-4">
+              <Button type="submit" disabled={submitting} className="flex-1">
+                {submitting ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => navigate('/dashboard')}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EditProfile;

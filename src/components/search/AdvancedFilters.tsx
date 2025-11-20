@@ -22,8 +22,10 @@ interface FilterState {
   religion_id?: string[];
   caste_id?: string[];
   sub_caste_id?: string[];
-  christian_subdivision_id?: string[];
+  christian_denomination_id?: string[];
   muslim_subdivision_id?: string[];
+  jain_subcaste_id?: string[];
+  parsi_jewish_id?: string[];
   country_id?: string[];
   state_id?: string[];
   district_id?: string[];
@@ -33,6 +35,7 @@ interface FilterState {
   mother_tongue_id?: string[];
   rasi_id?: string[];
   nakshatra_id?: string[];
+  dosham_id?: string[];
   education_id?: string[];
   occupation_id?: string[];
   annual_income_range?: string;
@@ -54,8 +57,13 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const [religions, setReligions] = useState<Array<{ id: string; name: string }>>([]);
   const [castes, setCastes] = useState<Array<{ id: string; name: string; religion_id: string }>>([]);
   const [subCastes, setSubCastes] = useState<Array<{ id: string; name: string; parent_caste_id: string }>>([]);
-  const [christianSubdivisions, setChristianSubdivisions] = useState<Array<{ id: string; name: string }>>([]);
-  const [muslimSubdivisions, setMuslimSubdivisions] = useState<Array<{ id: string; name: string }>>([]);
+  const [christianDenominations, setChristianDenominations] = useState<Array<{ id: string; denomination_name: string }>>([]);
+  const [muslimSubdivisions, setMuslimSubdivisions] = useState<Array<{ id: string; subdivision_name: string }>>([]);
+  const [jainSubcastes, setJainSubcastes] = useState<Array<{ id: string; subcaste_name: string }>>([]);
+  const [parsiJewish, setParsiJewish] = useState<Array<{ id: string; community_name: string }>>([]);
+  const [rasis, setRasis] = useState<Array<{ id: string; name: string }>>([]);
+  const [nakshatras, setNakshatras] = useState<Array<{ id: string; name: string }>>([]);
+  const [doshams, setDoshams] = useState<Array<{ id: string; dosham_name: string }>>([]);
   const [countries, setCountries] = useState<Array<{ id: string; name: string }>>([]);
   const [states, setStates] = useState<Array<{ id: string; name: string; country_id: string }>>([]);
   const [districts, setDistricts] = useState<Array<{ id: string; name: string; state_id: string }>>([]);
@@ -70,12 +78,35 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   }, []);
 
   const loadAllData = async () => {
-    const [religionsRes, castesRes, subCastesRes, christianSubsRes, muslimSubsRes, countriesRes, statesRes, districtsRes, localBodiesRes, languagesRes, educationsRes, occupationsRes] = await Promise.all([
+    const [
+      religionsRes, 
+      castesRes, 
+      subCastesRes, 
+      christianDenomsRes, 
+      muslimSubsRes, 
+      jainSubcastesRes,
+      parsiJewishRes,
+      rasisRes,
+      nakshatrasRes,
+      doshamRes,
+      countriesRes, 
+      statesRes, 
+      districtsRes, 
+      localBodiesRes, 
+      languagesRes, 
+      educationsRes, 
+      occupationsRes
+    ] = await Promise.all([
       supabase.from('religions_new').select('id, name').eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, religion_id').is('parent_caste_id', null).eq('is_active', true).order('name'),
       supabase.from('castes').select('id, name, parent_caste_id').not('parent_caste_id', 'is', null).eq('is_active', true).order('name'),
-      supabase.from('christian_subdivisions').select('id, name').order('name'),
-      supabase.from('muslim_subdivisions').select('id, name').order('name'),
+      supabase.from('christian_denomination_master').select('id, denomination_name').eq('is_active', true).order('denomination_name'),
+      supabase.from('muslim_subdivision_master').select('id, subdivision_name').eq('is_active', true).order('subdivision_name'),
+      supabase.from('jain_subcaste_master').select('id, subcaste_name').eq('is_active', true).order('subcaste_name'),
+      supabase.from('parsi_jewish_master').select('id, community_name').eq('is_active', true).order('community_name'),
+      supabase.from('rasis_new').select('id, name').eq('is_active', true).order('order_index'),
+      supabase.from('nakshatras_new').select('id, name').eq('is_active', true).order('order_index'),
+      supabase.from('dosham_master').select('id, dosham_name').eq('is_active', true).order('dosham_name'),
       supabase.from('countries_new').select('id, name').eq('is_active', true).order('name'),
       supabase.from('locations_master').select('state_code, state_name, state_type').order('state_name'),
       supabase.from('locations_master').select('state_code, district_short_code, district_name').not('district_short_code', 'is', null).order('district_name'),
