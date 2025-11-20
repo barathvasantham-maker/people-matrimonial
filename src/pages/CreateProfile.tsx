@@ -971,6 +971,16 @@ export default function CreateProfile() {
                   onLocalBodyChange={(id) => setFormData(prev => ({...prev, local_body_id: id}))}
                   onNRIChange={(isNRI) => setFormData(prev => ({...prev, is_nri: isNRI}))}
                 />
+                
+                <div className="mt-4">
+                  <Label htmlFor="city">City / Town</Label>
+                  <Input
+                    id="city"
+                    value={formData.city}
+                    onChange={(e) => handleInputChange("city", e.target.value)}
+                    placeholder="Enter your city or town"
+                  />
+                </div>
 
                 <Separator className="my-6" />
 
@@ -987,6 +997,16 @@ export default function CreateProfile() {
                   onLocalBodyChange={(id) => setFormData(prev => ({...prev, native_local_body_id: id}))}
                   onNRIChange={() => {}} // Not needed for native place
                 />
+                
+                <div className="mt-4">
+                  <Label htmlFor="native_city">Native City</Label>
+                  <Input
+                    id="native_city"
+                    value={formData.native_city}
+                    onChange={(e) => handleInputChange("native_city", e.target.value)}
+                    placeholder="Enter your native city"
+                  />
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
