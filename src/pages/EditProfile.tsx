@@ -46,6 +46,10 @@ const EditProfile = () => {
     local_body_id: '',
     city: '',
     is_nri: false,
+    native_country_id: '',
+    native_state_id: '',
+    native_district_id: '',
+    native_local_body_id: '',
     education_id: '',
     additional_education_details: '',
     occupation_id: '',
@@ -113,6 +117,10 @@ const EditProfile = () => {
       local_body_id: data.local_body_id || '',
       city: data.city || '',
       is_nri: data.is_nri || false,
+      native_country_id: data.native_country_id || '',
+      native_state_id: data.native_state_id || '',
+      native_district_id: data.native_district_id || '',
+      native_local_body_id: data.native_local_body_id || '',
       education_id: data.education_id || '',
       additional_education_details: data.additional_education_details || '',
       occupation_id: data.occupation_id || '',
@@ -159,6 +167,10 @@ const EditProfile = () => {
         local_body_id: formData.local_body_id || null,
         city: formData.city || null,
         is_nri: formData.is_nri,
+        native_country_id: formData.native_country_id || null,
+        native_state_id: formData.native_state_id || null,
+        native_district_id: formData.native_district_id || null,
+        native_local_body_id: formData.native_local_body_id || null,
         education_id: formData.education_id || null,
         additional_education_details: formData.additional_education_details || null,
         occupation_id: formData.occupation_id || null,
@@ -344,7 +356,7 @@ const EditProfile = () => {
             {/* Location */}
             <Card>
               <CardHeader>
-                <CardTitle>Location</CardTitle>
+                <CardTitle>Current Location</CardTitle>
               </CardHeader>
               <CardContent>
                 <LocationDropdowns
@@ -366,6 +378,26 @@ const EditProfile = () => {
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   />
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Native Place */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Native Place</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <LocationDropdowns
+                  countryId={formData.native_country_id}
+                  stateId={formData.native_state_id}
+                  districtId={formData.native_district_id}
+                  localBodyId={formData.native_local_body_id}
+                  onCountryChange={(id) => setFormData({ ...formData, native_country_id: id || '' })}
+                  onStateChange={(id) => setFormData({ ...formData, native_state_id: id || '' })}
+                  onDistrictChange={(id) => setFormData({ ...formData, native_district_id: id || '' })}
+                  onLocalBodyChange={(id) => setFormData({ ...formData, native_local_body_id: id || '' })}
+                  onNRIChange={() => {}} // Not needed for native place
+                />
               </CardContent>
             </Card>
 

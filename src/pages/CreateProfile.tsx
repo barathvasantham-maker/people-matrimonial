@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { Loader2, Upload, X, ArrowLeft, Plus } from "lucide-react";
 import { LocationDropdowns } from "@/components/profile/LocationDropdowns";
@@ -67,6 +68,10 @@ export default function CreateProfile() {
     district_id: null as string | null,
     local_body_id: null as string | null,
     is_nri: false,
+    native_country_id: null as string | null,
+    native_state_id: null as string | null,
+    native_district_id: null as string | null,
+    native_local_body_id: null as string | null,
     religion_id: null as string | null,
     caste_id: null as string | null,
     sub_caste_id: null as string | null,
@@ -230,6 +235,10 @@ export default function CreateProfile() {
           district_id: data.district_id || null,
           local_body_id: data.local_body_id || null,
           is_nri: data.is_nri || false,
+          native_country_id: data.native_country_id || null,
+          native_state_id: data.native_state_id || null,
+          native_district_id: data.native_district_id || null,
+          native_local_body_id: data.native_local_body_id || null,
           religion_id: data.religion_id || null,
           caste_id: data.caste_id || null,
           sub_caste_id: data.sub_caste_id || null,
@@ -429,11 +438,15 @@ export default function CreateProfile() {
         children_status: formData.children_status as any,
         physical_condition: formData.physical_condition,
         // New master data fields
-        country_id: formData.country_id,
-        state_id: formData.state_id,
-        district_id: formData.district_id,
-        local_body_id: formData.local_body_id,
-        is_nri: formData.is_nri,
+      country_id: formData.country_id,
+      state_id: formData.state_id,
+      district_id: formData.district_id,
+      local_body_id: formData.local_body_id,
+      is_nri: formData.is_nri,
+      native_country_id: formData.native_country_id,
+      native_state_id: formData.native_state_id,
+      native_district_id: formData.native_district_id,
+      native_local_body_id: formData.native_local_body_id,
         religion_id: formData.religion_id,
         caste_id: formData.caste_id,
         sub_caste_id: formData.sub_caste_id,
@@ -939,7 +952,7 @@ export default function CreateProfile() {
 
               {/* Location Information */}
               <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-primary">Location & Native Place</h3>
+                <h3 className="text-xl font-semibold text-primary">Current Location</h3>
                 
                 {formData.is_nri && (
                   <Badge variant="secondary" className="mb-2">
@@ -957,6 +970,22 @@ export default function CreateProfile() {
                   onDistrictChange={(id) => setFormData(prev => ({...prev, district_id: id, local_body_id: null}))}
                   onLocalBodyChange={(id) => setFormData(prev => ({...prev, local_body_id: id}))}
                   onNRIChange={(isNRI) => setFormData(prev => ({...prev, is_nri: isNRI}))}
+                />
+
+                <Separator className="my-6" />
+
+                <h3 className="text-xl font-semibold text-primary">Native Place</h3>
+                
+                <LocationDropdowns
+                  countryId={formData.native_country_id}
+                  stateId={formData.native_state_id}
+                  districtId={formData.native_district_id}
+                  localBodyId={formData.native_local_body_id}
+                  onCountryChange={(id) => setFormData(prev => ({...prev, native_country_id: id, native_state_id: null, native_district_id: null, native_local_body_id: null}))}
+                  onStateChange={(id) => setFormData(prev => ({...prev, native_state_id: id, native_district_id: null, native_local_body_id: null}))}
+                  onDistrictChange={(id) => setFormData(prev => ({...prev, native_district_id: id, native_local_body_id: null}))}
+                  onLocalBodyChange={(id) => setFormData(prev => ({...prev, native_local_body_id: id}))}
+                  onNRIChange={() => {}} // Not needed for native place
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">

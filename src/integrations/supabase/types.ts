@@ -1360,7 +1360,11 @@ export type Database = {
           nakshatra: string | null
           nakshatra_id: string | null
           native_city: string | null
+          native_country_id: string | null
+          native_district_id: string | null
+          native_local_body_id: string | null
           native_state: string | null
+          native_state_id: string | null
           occupation_details: string | null
           occupation_id: string | null
           owner_user_id: string
@@ -1439,7 +1443,11 @@ export type Database = {
           nakshatra?: string | null
           nakshatra_id?: string | null
           native_city?: string | null
+          native_country_id?: string | null
+          native_district_id?: string | null
+          native_local_body_id?: string | null
           native_state?: string | null
+          native_state_id?: string | null
           occupation_details?: string | null
           occupation_id?: string | null
           owner_user_id: string
@@ -1518,7 +1526,11 @@ export type Database = {
           nakshatra?: string | null
           nakshatra_id?: string | null
           native_city?: string | null
+          native_country_id?: string | null
+          native_district_id?: string | null
+          native_local_body_id?: string | null
           native_state?: string | null
+          native_state_id?: string | null
           occupation_details?: string | null
           occupation_id?: string | null
           owner_user_id?: string
@@ -1622,6 +1634,34 @@ export type Database = {
             columns: ["nakshatra_id"]
             isOneToOne: false
             referencedRelation: "nakshatras_new"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_native_country_id_fkey"
+            columns: ["native_country_id"]
+            isOneToOne: false
+            referencedRelation: "countries_new"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_native_district_id_fkey"
+            columns: ["native_district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_native_local_body_id_fkey"
+            columns: ["native_local_body_id"]
+            isOneToOne: false
+            referencedRelation: "local_bodies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_native_state_id_fkey"
+            columns: ["native_state_id"]
+            isOneToOne: false
+            referencedRelation: "states"
             referencedColumns: ["id"]
           },
           {
