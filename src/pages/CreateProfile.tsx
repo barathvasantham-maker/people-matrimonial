@@ -41,6 +41,7 @@ export default function CreateProfile() {
 
   // Lookup data
   const [indianStates, setIndianStates] = useState<LookupOption[]>([]);
+  const [religions, setReligions] = useState<LookupOption[]>([]);
   const [muslimSubdivisions, setMuslimSubdivisions] = useState<LookupOption[]>([]);
   const [christianSubdivisions, setChristianSubdivisions] = useState<LookupOption[]>([]);
   const [hinduCastes, setHinduCastes] = useState<LookupOption[]>([]);
@@ -71,6 +72,10 @@ export default function CreateProfile() {
     sub_caste_id: null as string | null,
     christian_subdivision_id: null as string | null,
     muslim_subdivision_id: null as string | null,
+    jain_subcaste_id: null as string | null,
+    parsi_jewish_id: null as string | null,
+    dosham_id: null as string | null,
+    astrology_chart_url: null as string | null,
     rasi_id: null as string | null,
     nakshatra_id: null as string | null,
     education_id: null as string | null,
@@ -131,8 +136,9 @@ export default function CreateProfile() {
 
   const loadLookupData = async () => {
     try {
-      const [states, muslimSubs, christianSubs, castes, stars, zodiacs] = await Promise.all([
+      const [states, relig, muslimSubs, christianSubs, castes, stars, zodiacs] = await Promise.all([
         supabase.from('indian_states').select('id, state_name').order('state_name'),
+        supabase.from('religions_new').select('id, name').eq('is_active', true).order('name'),
         supabase.from('muslim_subdivisions').select('id, name').order('name'),
         supabase.from('christian_subdivisions').select('id, name').order('name'),
         supabase.from('hindu_castes').select('id, name').order('name'),
@@ -141,6 +147,7 @@ export default function CreateProfile() {
       ]);
 
       if (states.data) setIndianStates(states.data.map(s => ({ id: s.id, name: s.state_name })));
+      if (relig.data) setReligions(relig.data);
       if (muslimSubs.data) setMuslimSubdivisions(muslimSubs.data);
       if (christianSubs.data) setChristianSubdivisions(christianSubs.data);
       if (castes.data) setHinduCastes(castes.data);
@@ -226,8 +233,12 @@ export default function CreateProfile() {
           religion_id: data.religion_id || null,
           caste_id: data.caste_id || null,
           sub_caste_id: data.sub_caste_id || null,
-          christian_subdivision_id: null,
-          muslim_subdivision_id: null,
+          christian_subdivision_id: data.christian_denomination_id || null,
+          muslim_subdivision_id: data.muslim_subdivision_id || null,
+          jain_subcaste_id: data.jain_subcaste_id || null,
+          parsi_jewish_id: data.parsi_jewish_id || null,
+          dosham_id: data.dosham_id || null,
+          astrology_chart_url: data.astrology_chart_url || null,
           rasi_id: data.rasi_id || null,
           nakshatra_id: data.nakshatra_id || null,
           education_id: data.education_id || null,
@@ -836,21 +847,30 @@ export default function CreateProfile() {
                   religionId={formData.religion_id}
                   casteId={formData.caste_id}
                   subCasteId={formData.sub_caste_id}
-                  christianSubdivision={formData.christian_subdivision_id}
-                  muslimSubdivision={formData.muslim_subdivision_id}
-                  onReligionChange={(id) => setFormData(prev => ({...prev, religion_id: id, caste_id: null, sub_caste_id: null, christian_subdivision_id: null, muslim_subdivision_id: null}))}
+                  christianDenominationId={formData.christian_subdivision_id}
+                  muslimSubdivisionId={formData.muslim_subdivision_id}
+                  jainSubcasteId={formData.jain_subcaste_id}
+                  parsiJewishId={formData.parsi_jewish_id}
+                  onReligionChange={(id) => setFormData(prev => ({...prev, religion_id: id, caste_id: null, sub_caste_id: null, christian_subdivision_id: null, muslim_subdivision_id: null, jain_subcaste_id: null, parsi_jewish_id: null, rasi_id: null, nakshatra_id: null, dosham_id: null, astrology_chart_url: null}))}
                   onCasteChange={(id) => setFormData(prev => ({...prev, caste_id: id, sub_caste_id: null}))}
                   onSubCasteChange={(id) => setFormData(prev => ({...prev, sub_caste_id: id}))}
-                  onChristianSubdivisionChange={(id) => setFormData(prev => ({...prev, christian_subdivision_id: id}))}
+                  onChristianDenominationChange={(id) => setFormData(prev => ({...prev, christian_subdivision_id: id}))}
                   onMuslimSubdivisionChange={(id) => setFormData(prev => ({...prev, muslim_subdivision_id: id}))}
+                  onJainSubcasteChange={(id) => setFormData(prev => ({...prev, jain_subcaste_id: id}))}
+                  onParsiJewishChange={(id) => setFormData(prev => ({...prev, parsi_jewish_id: id}))}
                 />
 
                 <div className="mt-4">
                   <AstrologyDropdowns
                     rasiId={formData.rasi_id}
                     nakshatraId={formData.nakshatra_id}
+                    doshamId={formData.dosham_id}
+                    astrologyChartUrl={formData.astrology_chart_url}
+                    isHindu={formData.religion_id !== null && religions.find(r => r.id === formData.religion_id)?.name.toLowerCase().includes('hindu') || false}
                     onRasiChange={(id) => setFormData(prev => ({...prev, rasi_id: id}))}
                     onNakshatraChange={(id) => setFormData(prev => ({...prev, nakshatra_id: id}))}
+                    onDoshamChange={(id) => setFormData(prev => ({...prev, dosham_id: id}))}
+                    onAstrologyChartChange={(url) => setFormData(prev => ({...prev, astrology_chart_url: url}))}
                     showNote={true}
                   />
                 </div>

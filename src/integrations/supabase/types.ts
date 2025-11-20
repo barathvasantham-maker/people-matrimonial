@@ -301,6 +301,27 @@ export type Database = {
         }
         Relationships: []
       }
+      christian_denomination_master: {
+        Row: {
+          created_at: string | null
+          denomination_name: string
+          id: string
+          is_active: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          denomination_name: string
+          id?: string
+          is_active?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          denomination_name?: string
+          id?: string
+          is_active?: boolean | null
+        }
+        Relationships: []
+      }
       christian_subdivisions: {
         Row: {
           created_at: string | null
@@ -554,6 +575,27 @@ export type Database = {
           },
         ]
       }
+      dosham_master: {
+        Row: {
+          created_at: string | null
+          dosham_name: string
+          id: string
+          is_active: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          dosham_name: string
+          id?: string
+          is_active?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          dosham_name?: string
+          id?: string
+          is_active?: boolean | null
+        }
+        Relationships: []
+      }
       education_levels: {
         Row: {
           created_at: string | null
@@ -665,6 +707,27 @@ export type Database = {
           },
         ]
       }
+      jain_subcaste_master: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          subcaste_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          subcaste_name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          subcaste_name?: string
+        }
+        Relationships: []
+      }
       languages: {
         Row: {
           created_at: string | null
@@ -748,6 +811,27 @@ export type Database = {
           state_code?: string
           state_name?: string
           state_type?: string
+        }
+        Relationships: []
+      }
+      muslim_subdivision_master: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          subdivision_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          subdivision_name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          subdivision_name?: string
         }
         Relationships: []
       }
@@ -838,6 +922,27 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name?: string
+        }
+        Relationships: []
+      }
+      parsi_jewish_master: {
+        Row: {
+          community_name: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+        }
+        Insert: {
+          community_name: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+        }
+        Update: {
+          community_name?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
         }
         Relationships: []
       }
@@ -1213,9 +1318,11 @@ export type Database = {
           additional_education_details: string | null
           annual_income_range: string | null
           assets: string | null
+          astrology_chart_url: string | null
           caste: string | null
           caste_id: string | null
           children_status: Database["public"]["Enums"]["children_status"] | null
+          christian_denomination_id: string | null
           christian_subdivision: string | null
           city: string | null
           contact_email: string | null
@@ -1226,6 +1333,7 @@ export type Database = {
           created_at: string
           date_of_birth: string
           district_id: string | null
+          dosham_id: string | null
           drinking_habit: Database["public"]["Enums"]["drinking_habit"] | null
           education: string | null
           education_id: string | null
@@ -1239,6 +1347,7 @@ export type Database = {
           id: string
           income_range: string | null
           is_nri: boolean | null
+          jain_subcaste_id: string | null
           languages: string[] | null
           living_with_family: boolean | null
           local_body_id: string | null
@@ -1247,6 +1356,7 @@ export type Database = {
           mother_status: string | null
           mother_tongue: string | null
           muslim_subdivision: string | null
+          muslim_subdivision_id: string | null
           nakshatra: string | null
           nakshatra_id: string | null
           native_city: string | null
@@ -1254,6 +1364,7 @@ export type Database = {
           occupation_details: string | null
           occupation_id: string | null
           owner_user_id: string
+          parsi_jewish_id: string | null
           photos: string[] | null
           physical_condition: string | null
           privacy: Database["public"]["Enums"]["privacy_level"]
@@ -1282,11 +1393,13 @@ export type Database = {
           additional_education_details?: string | null
           annual_income_range?: string | null
           assets?: string | null
+          astrology_chart_url?: string | null
           caste?: string | null
           caste_id?: string | null
           children_status?:
             | Database["public"]["Enums"]["children_status"]
             | null
+          christian_denomination_id?: string | null
           christian_subdivision?: string | null
           city?: string | null
           contact_email?: string | null
@@ -1297,6 +1410,7 @@ export type Database = {
           created_at?: string
           date_of_birth: string
           district_id?: string | null
+          dosham_id?: string | null
           drinking_habit?: Database["public"]["Enums"]["drinking_habit"] | null
           education?: string | null
           education_id?: string | null
@@ -1312,6 +1426,7 @@ export type Database = {
           id?: string
           income_range?: string | null
           is_nri?: boolean | null
+          jain_subcaste_id?: string | null
           languages?: string[] | null
           living_with_family?: boolean | null
           local_body_id?: string | null
@@ -1320,6 +1435,7 @@ export type Database = {
           mother_status?: string | null
           mother_tongue?: string | null
           muslim_subdivision?: string | null
+          muslim_subdivision_id?: string | null
           nakshatra?: string | null
           nakshatra_id?: string | null
           native_city?: string | null
@@ -1327,6 +1443,7 @@ export type Database = {
           occupation_details?: string | null
           occupation_id?: string | null
           owner_user_id: string
+          parsi_jewish_id?: string | null
           photos?: string[] | null
           physical_condition?: string | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
@@ -1355,11 +1472,13 @@ export type Database = {
           additional_education_details?: string | null
           annual_income_range?: string | null
           assets?: string | null
+          astrology_chart_url?: string | null
           caste?: string | null
           caste_id?: string | null
           children_status?:
             | Database["public"]["Enums"]["children_status"]
             | null
+          christian_denomination_id?: string | null
           christian_subdivision?: string | null
           city?: string | null
           contact_email?: string | null
@@ -1370,6 +1489,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string
           district_id?: string | null
+          dosham_id?: string | null
           drinking_habit?: Database["public"]["Enums"]["drinking_habit"] | null
           education?: string | null
           education_id?: string | null
@@ -1385,6 +1505,7 @@ export type Database = {
           id?: string
           income_range?: string | null
           is_nri?: boolean | null
+          jain_subcaste_id?: string | null
           languages?: string[] | null
           living_with_family?: boolean | null
           local_body_id?: string | null
@@ -1393,6 +1514,7 @@ export type Database = {
           mother_status?: string | null
           mother_tongue?: string | null
           muslim_subdivision?: string | null
+          muslim_subdivision_id?: string | null
           nakshatra?: string | null
           nakshatra_id?: string | null
           native_city?: string | null
@@ -1400,6 +1522,7 @@ export type Database = {
           occupation_details?: string | null
           occupation_id?: string | null
           owner_user_id?: string
+          parsi_jewish_id?: string | null
           photos?: string[] | null
           physical_condition?: string | null
           privacy?: Database["public"]["Enums"]["privacy_level"]
@@ -1432,6 +1555,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "profiles_christian_denomination_id_fkey"
+            columns: ["christian_denomination_id"]
+            isOneToOne: false
+            referencedRelation: "christian_denomination_master"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "profiles_country_id_fkey"
             columns: ["country_id"]
             isOneToOne: false
@@ -1446,10 +1576,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "profiles_dosham_id_fkey"
+            columns: ["dosham_id"]
+            isOneToOne: false
+            referencedRelation: "dosham_master"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "profiles_education_id_fkey"
             columns: ["education_id"]
             isOneToOne: false
             referencedRelation: "education_levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_jain_subcaste_id_fkey"
+            columns: ["jain_subcaste_id"]
+            isOneToOne: false
+            referencedRelation: "jain_subcaste_master"
             referencedColumns: ["id"]
           },
           {
@@ -1464,6 +1608,13 @@ export type Database = {
             columns: ["managed_by_agent_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_muslim_subdivision_id_fkey"
+            columns: ["muslim_subdivision_id"]
+            isOneToOne: false
+            referencedRelation: "muslim_subdivision_master"
             referencedColumns: ["id"]
           },
           {
@@ -1485,6 +1636,13 @@ export type Database = {
             columns: ["owner_user_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_parsi_jewish_id_fkey"
+            columns: ["parsi_jewish_id"]
+            isOneToOne: false
+            referencedRelation: "parsi_jewish_master"
             referencedColumns: ["id"]
           },
           {
