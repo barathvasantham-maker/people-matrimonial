@@ -13,13 +13,17 @@ interface ReligionCasteDropdownsProps {
   religionId: string | null;
   casteId: string | null;
   subCasteId: string | null;
-  christianSubdivision: string | null;
-  muslimSubdivision: string | null;
+  christianDenominationId: string | null;
+  muslimSubdivisionId: string | null;
+  jainSubcasteId: string | null;
+  parsiJewishId: string | null;
   onReligionChange: (id: string | null) => void;
   onCasteChange: (id: string | null) => void;
   onSubCasteChange: (id: string | null) => void;
-  onChristianSubdivisionChange: (id: string | null) => void;
+  onChristianDenominationChange: (id: string | null) => void;
   onMuslimSubdivisionChange: (id: string | null) => void;
+  onJainSubcasteChange: (id: string | null) => void;
+  onParsiJewishChange: (id: string | null) => void;
 }
 
 interface Religion {
@@ -42,32 +46,39 @@ export const ReligionCasteDropdowns = ({
   religionId,
   casteId,
   subCasteId,
-  christianSubdivision,
-  muslimSubdivision,
+  christianDenominationId,
+  muslimSubdivisionId,
+  jainSubcasteId,
+  parsiJewishId,
   onReligionChange,
   onCasteChange,
   onSubCasteChange,
-  onChristianSubdivisionChange,
+  onChristianDenominationChange,
   onMuslimSubdivisionChange,
+  onJainSubcasteChange,
+  onParsiJewishChange,
 }: ReligionCasteDropdownsProps) => {
   const [religions, setReligions] = useState<Religion[]>([]);
   const [castes, setCastes] = useState<Caste[]>([]);
   const [subCastes, setSubCastes] = useState<Caste[]>([]);
-  const [christianSubdivisions, setChristianSubdivisions] = useState<Subdivision[]>([]);
+  const [christianDenominations, setChristianDenominations] = useState<Subdivision[]>([]);
   const [muslimSubdivisions, setMuslimSubdivisions] = useState<Subdivision[]>([]);
+  const [jainSubcastes, setJainSubcastes] = useState<Subdivision[]>([]);
+  const [parsiJewish, setParsiJewish] = useState<Subdivision[]>([]);
   const [selectedReligionName, setSelectedReligionName] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadReligions();
-    loadChristianSubdivisions();
+    loadChristianDenominations();
     loadMuslimSubdivisions();
+    loadJainSubcastes();
+    loadParsiJewish();
   }, []);
 
   useEffect(() => {
     if (religionId) {
       loadCastes(religionId);
-      // Get religion name
       const religion = religions.find(r => r.id === religionId);
       setSelectedReligionName(religion?.name || "");
     } else {
@@ -136,31 +147,72 @@ export const ReligionCasteDropdowns = ({
     setLoading(false);
   };
 
-  const loadChristianSubdivisions = async () => {
+  const loadChristianDenominations = async () => {
     const { data, error } = await supabase
-      .from("christian_subdivisions")
-      .select("id, name")
-      .order("name");
+      .from("christian_denomination_master")
+      .select("id, denomination_name")
+      .eq("is_active", true)
+      .order("denomination_name");
 
     if (error) {
-      console.error("Error loading Christian subdivisions:", error);
+      console.error("Error loading Christian denominations:", error);
     } else {
-      setChristianSubdivisions(data || []);
+      setChristianDenominations(data?.map(d => ({ id: d.id, name: d.denomination_name })) || []);
     }
   };
 
   const loadMuslimSubdivisions = async () => {
     const { data, error } = await supabase
-      .from("muslim_subdivisions")
-      .select("id, name")
-      .order("name");
+      .from("muslim_subdivision_master")
+      .select("id, subdivision_name")
+      .eq("is_active", true)
+      .order("subdivision_name");
 
     if (error) {
       console.error("Error loading Muslim subdivisions:", error);
     } else {
-      setMuslimSubdivisions(data || []);
+      setMuslimSubdivisions(data?.map(d => ({ id: d.id, name: d.subdivision_name })) || []);
     }
   };
+
+  const loadJainSubcastes = async () => {
+    const { data, error } = await supabase
+      .from("jain_subcaste_master")
+      .select("id, subcaste_name")
+      .eq("is_active", true)
+      .order("subcaste_name");
+
+    if (error) {
+      console.error("Error loading Jain subcastes:", error);
+    } else {
+      setJainSubcastes(data?.map(d => ({ id: d.id, name: d.subcaste_name })) || []);
+    }
+  };
+
+  const loadParsiJewish = async () => {
+    const { data, error } = await supabase
+      .from("parsi_jewish_master")
+      .select("id, community_name")
+      .eq("is_active", true)
+      .order("community_name");
+
+    if (error) {
+      console.error("Error loading Parsi/Jewish communities:", error);
+    } else {
+      setParsiJewish(data?.map(d => ({ id: d.id, name: d.community_name })) || []);
+    }
+  };
+
+  const isChristianSelected = selectedReligionName.toLowerCase().includes('christian');
+  const isMuslimSelected = selectedReligionName.toLowerCase().includes('muslim');
+  const isJainSelected = selectedReligionName.toLowerCase().includes('jain');
+  const isParsiSelected = selectedReligionName.toLowerCase().includes('parsi');
+  const isJewishSelected = selectedReligionName.toLowerCase().includes('jewish');
+  const isHinduSelected = selectedReligionName.toLowerCase().includes('hindu');
+  const isSikhSelected = selectedReligionName.toLowerCase().includes('sikh');
+  const isBuddhistSelected = selectedReligionName.toLowerCase().includes('buddhist');
+  
+  const showCasteSubcaste = isHinduSelected || isSikhSelected || isBuddhistSelected;
 
   return (
     <div className="space-y-4">
@@ -172,8 +224,10 @@ export const ReligionCasteDropdowns = ({
             onReligionChange(value || null);
             onCasteChange(null);
             onSubCasteChange(null);
-            onChristianSubdivisionChange(null);
+            onChristianDenominationChange(null);
             onMuslimSubdivisionChange(null);
+            onJainSubcasteChange(null);
+            onParsiJewishChange(null);
           }}
           disabled={loading}
         >
@@ -190,21 +244,21 @@ export const ReligionCasteDropdowns = ({
         </Select>
       </div>
 
-      {religionId && selectedReligionName.toLowerCase().includes("christian") && (
+      {isChristianSelected && (
         <div>
-          <Label htmlFor="christianSubdivision">Christian Subdivision</Label>
+          <Label htmlFor="christian-denomination">Christian Denomination</Label>
           <Select
-            value={christianSubdivision || ""}
-            onValueChange={(value) => onChristianSubdivisionChange(value || null)}
+            value={christianDenominationId || ""}
+            onValueChange={(value) => onChristianDenominationChange(value || null)}
             disabled={loading}
           >
-            <SelectTrigger id="christianSubdivision">
-              <SelectValue placeholder="Select subdivision" />
+            <SelectTrigger id="christian-denomination">
+              <SelectValue placeholder="Select Christian Denomination" />
             </SelectTrigger>
             <SelectContent className="z-[80]">
-              {christianSubdivisions.map((subdivision) => (
-                <SelectItem key={subdivision.id} value={subdivision.id}>
-                  {subdivision.name}
+              {christianDenominations.map((sub) => (
+                <SelectItem key={sub.id} value={sub.id}>
+                  {sub.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -212,21 +266,21 @@ export const ReligionCasteDropdowns = ({
         </div>
       )}
 
-      {religionId && selectedReligionName.toLowerCase().includes("muslim") && (
+      {isMuslimSelected && (
         <div>
-          <Label htmlFor="muslimSubdivision">Muslim Subdivision</Label>
+          <Label htmlFor="muslim-subdivision">Muslim Sub-division</Label>
           <Select
-            value={muslimSubdivision || ""}
+            value={muslimSubdivisionId || ""}
             onValueChange={(value) => onMuslimSubdivisionChange(value || null)}
             disabled={loading}
           >
-            <SelectTrigger id="muslimSubdivision">
-              <SelectValue placeholder="Select subdivision" />
+            <SelectTrigger id="muslim-subdivision">
+              <SelectValue placeholder="Select Muslim Sub-division" />
             </SelectTrigger>
             <SelectContent className="z-[80]">
-              {muslimSubdivisions.map((subdivision) => (
-                <SelectItem key={subdivision.id} value={subdivision.id}>
-                  {subdivision.name}
+              {muslimSubdivisions.map((sub) => (
+                <SelectItem key={sub.id} value={sub.id}>
+                  {sub.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -234,24 +288,21 @@ export const ReligionCasteDropdowns = ({
         </div>
       )}
 
-      {religionId && selectedReligionName.toLowerCase().includes("hindu") && castes.length > 0 && (
+      {isJainSelected && (
         <div>
-          <Label htmlFor="caste">Caste / Community</Label>
+          <Label htmlFor="jain-subcaste">Jain Subcaste</Label>
           <Select
-            value={casteId || ""}
-            onValueChange={(value) => {
-              onCasteChange(value || null);
-              onSubCasteChange(null);
-            }}
+            value={jainSubcasteId || ""}
+            onValueChange={(value) => onJainSubcasteChange(value || null)}
             disabled={loading}
           >
-            <SelectTrigger id="caste">
-              <SelectValue placeholder="Select caste" />
+            <SelectTrigger id="jain-subcaste">
+              <SelectValue placeholder="Select Jain Subcaste" />
             </SelectTrigger>
             <SelectContent className="z-[80]">
-              {castes.map((caste) => (
-                <SelectItem key={caste.id} value={caste.id}>
-                  {caste.name}
+              {jainSubcastes.map((sub) => (
+                <SelectItem key={sub.id} value={sub.id}>
+                  {sub.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -259,26 +310,75 @@ export const ReligionCasteDropdowns = ({
         </div>
       )}
 
-      {casteId && subCastes.length > 0 && (
+      {(isParsiSelected || isJewishSelected) && (
         <div>
-          <Label htmlFor="subCaste">Sub-Caste</Label>
+          <Label htmlFor="parsi-jewish">Community</Label>
           <Select
-            value={subCasteId || ""}
-            onValueChange={(value) => onSubCasteChange(value || null)}
+            value={parsiJewishId || ""}
+            onValueChange={(value) => onParsiJewishChange(value || null)}
             disabled={loading}
           >
-            <SelectTrigger id="subCaste">
-              <SelectValue placeholder="Select sub-caste" />
+            <SelectTrigger id="parsi-jewish">
+              <SelectValue placeholder="Select Community" />
             </SelectTrigger>
             <SelectContent className="z-[80]">
-              {subCastes.map((subCaste) => (
-                <SelectItem key={subCaste.id} value={subCaste.id}>
-                  {subCaste.name}
+              {parsiJewish.map((sub) => (
+                <SelectItem key={sub.id} value={sub.id}>
+                  {sub.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
+      )}
+
+      {showCasteSubcaste && (
+        <>
+          <div>
+            <Label htmlFor="caste">Caste</Label>
+            <Select
+              value={casteId || ""}
+              onValueChange={(value) => {
+                onCasteChange(value || null);
+                onSubCasteChange(null);
+              }}
+              disabled={loading}
+            >
+              <SelectTrigger id="caste">
+                <SelectValue placeholder="Select caste" />
+              </SelectTrigger>
+              <SelectContent className="z-[80]">
+                {castes.map((caste) => (
+                  <SelectItem key={caste.id} value={caste.id}>
+                    {caste.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {casteId && (
+            <div>
+              <Label htmlFor="sub-caste">Sub-Caste</Label>
+              <Select
+                value={subCasteId || ""}
+                onValueChange={(value) => onSubCasteChange(value || null)}
+                disabled={loading}
+              >
+                <SelectTrigger id="sub-caste">
+                  <SelectValue placeholder="Select sub-caste" />
+                </SelectTrigger>
+                <SelectContent className="z-[80]">
+                  {subCastes.map((subcaste) => (
+                    <SelectItem key={subcaste.id} value={subcaste.id}>
+                      {subcaste.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
