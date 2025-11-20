@@ -119,8 +119,13 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (religionsRes.data) setReligions(religionsRes.data);
     if (castesRes.data) setCastes(castesRes.data);
     if (subCastesRes.data) setSubCastes(subCastesRes.data);
-    if (christianSubsRes.data) setChristianSubdivisions(christianSubsRes.data);
+    if (christianDenomsRes.data) setChristianDenominations(christianDenomsRes.data);
     if (muslimSubsRes.data) setMuslimSubdivisions(muslimSubsRes.data);
+    if (jainSubcastesRes.data) setJainSubcastes(jainSubcastesRes.data);
+    if (parsiJewishRes.data) setParsiJewish(parsiJewishRes.data);
+    if (rasisRes.data) setRasis(rasisRes.data);
+    if (nakshatrasRes.data) setNakshatras(nakshatrasRes.data);
+    if (doshamRes.data) setDoshams(doshamRes.data);
     if (countriesRes.data) setCountries(countriesRes.data);
     
     // Process unique states from locations_master
@@ -203,9 +208,14 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
 
   const hasChristianReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('christian'));
   const hasMuslimReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('muslim'));
+  const hasJainReligion = filters.religion_id?.some(id => religions.find(r => r.id === id)?.name.toLowerCase().includes('jain'));
+  const hasParsiOrJewishReligion = filters.religion_id?.some(id => {
+    const religion = religions.find(r => r.id === id);
+    return ['parsi', 'jewish'].some(name => religion?.name.toLowerCase().includes(name));
+  });
   const hasHinduReligion = filters.religion_id?.some(id => {
     const religion = religions.find(r => r.id === id);
-    return ['hindu', 'jain', 'sikh', 'buddhist'].some(name => religion?.name.toLowerCase().includes(name));
+    return ['hindu', 'sikh', 'buddhist'].some(name => religion?.name.toLowerCase().includes(name));
   });
 
   // Debug logging
@@ -215,7 +225,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     console.log('Has Christian:', hasChristianReligion);
     console.log('Has Muslim:', hasMuslimReligion);
     console.log('Has Hindu:', hasHinduReligion);
-    console.log('Christian subdivisions:', christianSubdivisions);
+    console.log('Christian denominations:', christianDenominations);
     console.log('Muslim subdivisions:', muslimSubdivisions);
   }, [filters.religion_id, hasChristianReligion, hasMuslimReligion, hasHinduReligion]);
 
@@ -264,25 +274,43 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             label="Religion" 
             options={religions} 
             selectedIds={filters.religion_id||[]} 
-            onChange={(ids)=>setFilters({...filters,religion_id:ids, caste_id: [], sub_caste_id: [], christian_subdivision_id: [], muslim_subdivision_id: []})} 
+            onChange={(ids)=>setFilters({...filters,religion_id:ids, caste_id: [], sub_caste_id: [], christian_denomination_id: [], muslim_subdivision_id: [], jain_subcaste_id: [], parsi_jewish_id: []})} 
             placeholder="Select religion(s)"
           />
           {hasChristianReligion && (
             <MultiSelectDropdown 
-              label="Christian Subdivision" 
-              options={christianSubdivisions} 
-              selectedIds={filters.christian_subdivision_id||[]} 
-              onChange={(ids)=>setFilters({...filters,christian_subdivision_id:ids})} 
-              placeholder="Select Christian subdivision(s)"
+              label="Christian Denomination" 
+              options={christianDenominations.map(d => ({ id: d.id, name: d.denomination_name }))} 
+              selectedIds={filters.christian_denomination_id||[]} 
+              onChange={(ids)=>setFilters({...filters,christian_denomination_id:ids})} 
+              placeholder="Select Christian denomination(s)"
             />
           )}
           {hasMuslimReligion && (
             <MultiSelectDropdown 
               label="Muslim Subdivision" 
-              options={muslimSubdivisions} 
+              options={muslimSubdivisions.map(m => ({ id: m.id, name: m.subdivision_name }))} 
               selectedIds={filters.muslim_subdivision_id||[]} 
               onChange={(ids)=>setFilters({...filters,muslim_subdivision_id:ids})} 
               placeholder="Select Muslim subdivision(s)"
+            />
+          )}
+          {hasJainReligion && (
+            <MultiSelectDropdown 
+              label="Jain Subcaste" 
+              options={jainSubcastes.map(j => ({ id: j.id, name: j.subcaste_name }))} 
+              selectedIds={filters.jain_subcaste_id||[]} 
+              onChange={(ids)=>setFilters({...filters,jain_subcaste_id:ids})} 
+              placeholder="Select Jain subcaste(s)"
+            />
+          )}
+          {hasParsiOrJewishReligion && (
+            <MultiSelectDropdown 
+              label="Parsi/Jewish Community" 
+              options={parsiJewish.map(p => ({ id: p.id, name: p.community_name }))} 
+              selectedIds={filters.parsi_jewish_id||[]} 
+              onChange={(ids)=>setFilters({...filters,parsi_jewish_id:ids})} 
+              placeholder="Select community"
             />
           )}
           {hasHinduReligion && (
@@ -302,6 +330,31 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
               onChange={(ids)=>setFilters({...filters,sub_caste_id:ids})} 
               placeholder={filters.caste_id?.length ? "Select sub-caste(s)" : "Select caste first"}
             />
+          )}
+          {hasHinduReligion && (
+            <>
+              <MultiSelectDropdown 
+                label="Rasi / Moon Sign" 
+                options={rasis} 
+                selectedIds={filters.rasi_id||[]} 
+                onChange={(ids)=>setFilters({...filters,rasi_id:ids})} 
+                placeholder="Select rasi(s)"
+              />
+              <MultiSelectDropdown 
+                label="Nakshatra / Star" 
+                options={nakshatras} 
+                selectedIds={filters.nakshatra_id||[]} 
+                onChange={(ids)=>setFilters({...filters,nakshatra_id:ids})} 
+                placeholder="Select nakshatra(s)"
+              />
+              <MultiSelectDropdown 
+                label="Dosham" 
+                options={doshams.map(d => ({ id: d.id, name: d.dosham_name }))} 
+                selectedIds={filters.dosham_id||[]} 
+                onChange={(ids)=>setFilters({...filters,dosham_id:ids})} 
+                placeholder="Select dosham(s)"
+              />
+            </>
           )}
         </div>
         <Separator/>
