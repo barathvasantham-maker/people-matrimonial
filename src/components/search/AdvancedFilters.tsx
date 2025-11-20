@@ -112,8 +112,8 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       supabase.from('nakshatras_new').select('id, name').eq('is_active', true).order('order_index'),
       supabase.from('dosham_master').select('id, dosham_name').eq('is_active', true).order('dosham_name'),
       supabase.from('countries_new').select('id, name').eq('is_active', true).order('name'),
-      supabase.from('locations_master').select('state_code, state_name, state_type').order('state_name'),
-      supabase.from('locations_master').select('state_code, district_short_code, district_name').not('district_short_code', 'is', null).order('district_name'),
+      supabase.from('states').select('id, name, country_id').eq('is_active', true).order('name'),
+      supabase.from('districts').select('id, name, state_id').eq('is_active', true).order('name'),
       supabase.from('local_bodies').select('id, name, district_id').eq('is_active', true).order('name'),
       supabase.from('languages').select('id, name').order('name'),
       supabase.from('education_levels').select('id, name, group_name').eq('is_active', true).order('sort_order'),
@@ -131,34 +131,16 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (nakshatrasRes.data) setNakshatras(nakshatrasRes.data);
     if (doshamRes.data) setDoshams(doshamRes.data);
     if (countriesRes.data) setCountries(countriesRes.data);
-    
-    // Process unique states from locations_master
-    if (statesRes.data) {
-      const uniqueStates = statesRes.data.reduce((acc: Array<{ id: string; name: string; country_id: string }>, curr) => {
-        if (!acc.find(s => s.id === curr.state_code)) {
-          acc.push({
-            id: curr.state_code,
-            name: `${curr.state_name}${curr.state_type === 'UT' ? ' (UT)' : ''}`,
-            country_id: 'india' // Mark all as India for filtering
-          });
-        }
-        return acc;
-      }, []);
-      setStates(uniqueStates);
-    }
-    
-    // Process districts from locations_master
-    if (districtsRes.data) {
-      const mappedDistricts = districtsRes.data.map(d => ({
-        id: d.district_short_code,
-        name: d.district_name,
-        state_id: d.state_code
-      }));
-      setDistricts(mappedDistricts);
-    }
+    if (statesRes.data) setStates(statesRes.data);
+    if (districtsRes.data) setDistricts(districtsRes.data);
     
     if (localBodiesRes.data) setLocalBodies(localBodiesRes.data);
-    if (languagesRes.data) setLanguages(languagesRes.data);
+    if (languagesRes.data) {
+      console.log('Languages loaded:', languagesRes.data);
+      setLanguages(languagesRes.data);
+    } else {
+      console.error('Languages failed to load:', languagesRes.error);
+    }
     if (educationsRes.data) setEducations(educationsRes.data);
     if (occupationsRes.data) setOccupations(occupationsRes.data);
   };
