@@ -50,6 +50,7 @@ const EditProfile = () => {
     native_state_id: '',
     native_district_id: '',
     native_local_body_id: '',
+    native_city: '',
     education_id: '',
     additional_education_details: '',
     occupation_id: '',
@@ -121,6 +122,7 @@ const EditProfile = () => {
       native_state_id: data.native_state_id || '',
       native_district_id: data.native_district_id || '',
       native_local_body_id: data.native_local_body_id || '',
+      native_city: data.native_city || '',
       education_id: data.education_id || '',
       additional_education_details: data.additional_education_details || '',
       occupation_id: data.occupation_id || '',
@@ -171,6 +173,7 @@ const EditProfile = () => {
         native_state_id: formData.native_state_id || null,
         native_district_id: formData.native_district_id || null,
         native_local_body_id: formData.native_local_body_id || null,
+        native_city: formData.native_city || null,
         education_id: formData.education_id || null,
         additional_education_details: formData.additional_education_details || null,
         occupation_id: formData.occupation_id || null,
@@ -398,6 +401,15 @@ const EditProfile = () => {
                   onLocalBodyChange={(id) => setFormData({ ...formData, native_local_body_id: id || '' })}
                   onNRIChange={() => {}} // Not needed for native place
                 />
+                <div className="mt-4">
+                  <Label htmlFor="native_city">Native City</Label>
+                  <Input
+                    id="native_city"
+                    value={formData.native_city}
+                    onChange={(e) => setFormData({ ...formData, native_city: e.target.value })}
+                    placeholder="Enter your native city"
+                  />
+                </div>
               </CardContent>
             </Card>
 

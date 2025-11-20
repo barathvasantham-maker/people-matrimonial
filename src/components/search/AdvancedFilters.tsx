@@ -34,6 +34,8 @@ interface FilterState {
   native_state_id?: string[];
   native_district_id?: string[];
   native_local_body_id?: string[];
+  city?: string;
+  native_city?: string;
   mother_tongue_id?: string[];
   rasi_id?: string[];
   nakshatra_id?: string[];
@@ -404,6 +406,16 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             onChange={(ids)=>setFilters({...filters,local_body_id:ids})} 
             placeholder={filters.district_id?.length ? (filteredLocalBodies.length === 0 ? "No local bodies available" : "Select local body(ies)") : "Select district first"}
           />
+          <div className="space-y-2">
+            <Label>City / Town</Label>
+            <Textarea
+              value={filters.city || ''}
+              onChange={(e) => setFilters({ ...filters, city: e.target.value })}
+              placeholder="Enter city or town name"
+              className="bg-background"
+              rows={2}
+            />
+          </div>
         </div>
         <Separator/>
         <div className="space-y-4">
@@ -436,6 +448,16 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
             onChange={(ids)=>setFilters({...filters,native_local_body_id:ids})} 
             placeholder={filters.native_district_id?.length ? (nativeFilteredLocalBodies.length === 0 ? "No local bodies available" : "Select native local body(ies)") : "Select native district first"}
           />
+          <div className="space-y-2">
+            <Label>Native City</Label>
+            <Textarea
+              value={filters.native_city || ''}
+              onChange={(e) => setFilters({ ...filters, native_city: e.target.value })}
+              placeholder="Enter native city name"
+              className="bg-background"
+              rows={2}
+            />
+          </div>
         </div>
         <Separator/>
         <div className="space-y-4">
