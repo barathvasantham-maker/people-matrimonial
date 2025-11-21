@@ -1,18 +1,89 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Heart, Shield, Users, CheckCircle2, Lock, UserCheck, Globe, Star, CreditCard } from 'lucide-react';
-import { useState } from 'react';
+import { Search, Heart, Shield, Users, CheckCircle2, Lock, UserCheck, Globe, Star, CreditCard, UserPlus, MessageCircle, Smartphone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import coupleImage from "@/assets/couple-duotone.svg";
-import privacyShield from "@/assets/privacy-shield.svg";
 import Logo from '@/components/Logo';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { supabase } from '@/integrations/supabase/client';
 const Index = () => {
-  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
-  const handleSearch = (e: React.FormEvent) => {
+  const [quickRegForm, setQuickRegForm] = useState({
+    profileFor: '',
+    name: '',
+    gender: '',
+    age: '',
+    religion: '',
+    caste: ''
+  });
+  
+  const [religions, setReligions] = useState<Array<{ id: string; name: string }>>([]);
+  const [castes, setCastes] = useState<Array<{ id: string; name: string }>>([]);
+  const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
+
+  useEffect(() => {
+    fetchReligions();
+  }, []);
+
+  useEffect(() => {
+    if (quickRegForm.religion) {
+      fetchCastes(quickRegForm.religion);
+    }
+  }, [quickRegForm.religion]);
+
+  const fetchReligions = async () => {
+    const { data } = await supabase
+      .from('religions_new')
+      .select('id, name')
+      .eq('is_active', true)
+      .order('name');
+    if (data) setReligions(data);
+  };
+
+  const fetchCastes = async (religionId: string) => {
+    const { data } = await supabase
+      .from('castes')
+      .select('id, name')
+      .eq('religion_id', religionId)
+      .eq('is_active', true)
+      .order('name');
+    if (data) setCastes(data);
+  };
+
+  const handleQuickRegSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+    navigate('/profile/create', { state: { quickRegData: quickRegForm } });
+  };
+
+  const successStories = [
+    {
+      couple: "Rajesh & Priya",
+      location: "Mumbai, Maharashtra",
+      story: "Found our perfect match through People Matrimonial. The verification process made us feel secure and confident.",
+      image: "👫"
+    },
+    {
+      couple: "Arjun & Meera",
+      location: "Bangalore, Karnataka",
+      story: "After months of searching, we found each other here. Best decision we ever made!",
+      image: "💑"
+    },
+    {
+      couple: "Vikram & Anjali",
+      location: "Delhi, NCR",
+      story: "The horoscope matching feature helped us find our perfect compatibility. Happily married now!",
+      image: "👨‍👩‍👧"
+    }
+  ];
+
+  const nextStory = () => {
+    setCurrentStoryIndex((prev) => (prev + 1) % successStories.length);
+  };
+
+  const prevStory = () => {
+    setCurrentStoryIndex((prev) => (prev - 1 + successStories.length) % successStories.length);
   };
   const features = [{
     icon: Lock,
@@ -41,29 +112,32 @@ const Index = () => {
   }];
   return <div className="min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-md border-b">
+      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b shadow-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Logo to="/" />
           
-          <nav className="hidden md:flex items-center gap-6">
-            <Link to="/search" className="text-sm font-medium hover:text-secondary transition-colors">
-              Find Partner
+          <nav className="hidden md:flex items-center gap-8">
+            <Link to="/auth/signup" className="text-sm font-medium hover:text-primary transition-colors">
+              Register
             </Link>
-            <Link to="#features" className="text-sm font-medium hover:text-secondary transition-colors">
-              Features
+            <Link to="/search" className="text-sm font-medium hover:text-primary transition-colors">
+              Search
             </Link>
-            <Link to="#" className="text-sm font-medium hover:text-secondary transition-colors">
+            <Link to="#help" className="text-sm font-medium hover:text-primary transition-colors">
               Help
+            </Link>
+            <Link to="/auth/signin" className="text-sm font-medium hover:text-primary transition-colors">
+              Login
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex md:hidden items-center gap-2">
             <Link to="/auth/signin">
-              <Button variant="ghost" size="sm">Sign In</Button>
+              <Button variant="ghost" size="sm">Login</Button>
             </Link>
             <Link to="/auth/signup">
-              <Button size="sm" className="gradient-cta hover:opacity-90 transition-opacity">
-                Get Started
+              <Button size="sm" className="bg-primary text-primary-foreground">
+                Register
               </Button>
             </Link>
           </div>
@@ -71,233 +145,389 @@ const Index = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden gradient-hero py-20 md:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-secondary/20 via-transparent to-transparent"></div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent"></div>
-        
-        <div className="container mx-auto px-4 relative">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-fade-in">
-              <div className="flex justify-center md:justify-start mb-6">
-                <Logo to="/" size="lg" showText={false} className="scale-150 md:scale-[2]" />
-              </div>
-              <div className="space-y-4">
-                <h1 className="text-4xl md:text-6xl font-bold text-primary leading-tight">
-                  People Connected. Lives United
-                </h1>
-                <p className="text-lg md:text-xl text-foreground/80">
-                  The Journey to Your Forever Starts Now
-                </p>
-              </div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background py-12 md:py-20">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+            {/* Left Side */}
+            <div className="space-y-6 animate-fade-in">
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-primary leading-tight">
+                Find Your Perfect Life Partner with People Matrimonial
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground flex flex-wrap gap-2 md:gap-4 items-center">
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  Verified profiles
+                </span>
+                <span>·</span>
+                <span className="flex items-center gap-2">
+                  <Globe className="h-5 w-5 text-primary" />
+                  India & NRIs
+                </span>
+                <span>·</span>
+                <span className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-primary" />
+                  Trusted matches
+                </span>
+              </p>
 
-              {/* Search Bar */}
-              <form onSubmit={handleSearch} className="flex gap-2 max-w-lg">
-                <Input type="text" placeholder="Search by city, profession, community..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-12 bg-card shadow-md" />
-                <Button type="submit" size="lg" className="gradient-cta hover:opacity-90 transition-opacity">
-                  <Search className="h-5 w-5" />
+              <div className="flex flex-wrap gap-4 pt-4">
+                <Link to="/auth/signup">
+                  <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg">
+                    Register Free
+                  </Button>
+                </Link>
+                <Link to="/auth/signin">
+                  <Button size="lg" variant="outline" className="border-2">
+                    Login
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Side - Quick Registration Form */}
+            <div className="bg-card border-2 border-primary/20 rounded-2xl p-6 md:p-8 shadow-2xl animate-fade-in">
+              <h3 className="text-2xl font-bold text-primary mb-6">Quick Registration</h3>
+              <form onSubmit={handleQuickRegSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="profileFor">Profile for</Label>
+                  <Select 
+                    value={quickRegForm.profileFor} 
+                    onValueChange={(value) => setQuickRegForm(prev => ({ ...prev, profileFor: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Myself">Myself</SelectItem>
+                      <SelectItem value="Son">Son</SelectItem>
+                      <SelectItem value="Daughter">Daughter</SelectItem>
+                      <SelectItem value="Brother">Brother</SelectItem>
+                      <SelectItem value="Sister">Sister</SelectItem>
+                      <SelectItem value="Relative">Relative</SelectItem>
+                      <SelectItem value="Friend">Friend</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input 
+                    id="name"
+                    value={quickRegForm.name}
+                    onChange={(e) => setQuickRegForm(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Enter full name"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select 
+                      value={quickRegForm.gender}
+                      onValueChange={(value) => setQuickRegForm(prev => ({ ...prev, gender: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="age">Age</Label>
+                    <Input 
+                      id="age"
+                      type="number"
+                      value={quickRegForm.age}
+                      onChange={(e) => setQuickRegForm(prev => ({ ...prev, age: e.target.value }))}
+                      placeholder="Age"
+                      min="18"
+                      max="100"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="religion">Religion</Label>
+                  <Select 
+                    value={quickRegForm.religion}
+                    onValueChange={(value) => setQuickRegForm(prev => ({ ...prev, religion: value, caste: '' }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select religion" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {religions.map(religion => (
+                        <SelectItem key={religion.id} value={religion.id}>
+                          {religion.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="caste">Caste</Label>
+                  <Select 
+                    value={quickRegForm.caste}
+                    onValueChange={(value) => setQuickRegForm(prev => ({ ...prev, caste: value }))}
+                    disabled={!quickRegForm.religion}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select caste" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {castes.map(caste => (
+                        <SelectItem key={caste.id} value={caste.id}>
+                          {caste.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="lg">
+                  Start Registration
                 </Button>
               </form>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap gap-4">
-                <Link to="/search">
-                  <Button size="lg" className="gradient-cta hover:opacity-90 transition-opacity shadow-lg">
-                    Start Searching
-                  </Button>
-                </Link>
-                <Link to="/profile/create">
-                  <Button size="lg" variant="outline" className="border-2 border-secondary text-secondary hover:bg-secondary/10">
-                    Create Free Profile
-                  </Button>
-                </Link>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8">
-                <div className="text-center space-y-1">
-                  <Users className="h-6 w-6 text-secondary mx-auto" />
-                  <p className="text-sm font-semibold">10,000+</p>
-                  <p className="text-xs text-muted-foreground">Happy Couples</p>
-                </div>
-                <div className="text-center space-y-1">
-                  <CheckCircle2 className="h-6 w-6 text-secondary mx-auto" />
-                  <p className="text-sm font-semibold">Verified</p>
-                  <p className="text-xs text-muted-foreground">100% Profiles</p>
-                </div>
-                <div className="text-center space-y-1">
-                  <Shield className="h-6 w-6 text-secondary mx-auto" />
-                  <p className="text-sm font-semibold">Privacy</p>
-                  <p className="text-xs text-muted-foreground">Protected</p>
-                </div>
-                <div className="text-center space-y-1">
-                  <UserCheck className="h-6 w-6 text-secondary mx-auto" />
-                  <p className="text-sm font-semibold">KYC</p>
-                  <p className="text-xs text-muted-foreground">Verified Agents</p>
-                </div>
-              </div>
             </div>
+          </div>
 
-            {/* Hero Image */}
-            <div className="hidden md:block animate-fade-in">
-              <div className="relative">
-                <div className="absolute inset-0 bg-secondary/20 blur-3xl rounded-full"></div>
-                
-              </div>
+          {/* Key Stats - Below Hero */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 mt-12 md:mt-16">
+            <div className="bg-card rounded-xl p-4 md:p-6 text-center shadow-md border hover:shadow-lg transition-shadow">
+              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">50,000+</div>
+              <div className="text-sm md:text-base text-muted-foreground">Active Profiles</div>
+            </div>
+            <div className="bg-card rounded-xl p-4 md:p-6 text-center shadow-md border hover:shadow-lg transition-shadow">
+              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">10,000+</div>
+              <div className="text-sm md:text-base text-muted-foreground">Success Stories</div>
+            </div>
+            <div className="bg-card rounded-xl p-4 md:p-6 text-center shadow-md border hover:shadow-lg transition-shadow">
+              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">100%</div>
+              <div className="text-sm md:text-base text-muted-foreground">Secure & Private</div>
+            </div>
+            <div className="bg-card rounded-xl p-4 md:p-6 text-center shadow-md border hover:shadow-lg transition-shadow">
+              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">24/7</div>
+              <div className="text-sm md:text-base text-muted-foreground">Support Available</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-24 bg-gradient-to-b from-background to-muted/30">
+      <section className="py-16 md:py-24 bg-gradient-to-b from-muted/30 to-background">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-3xl md:text-5xl font-bold text-primary">
-              Why Choose People Matrimony?
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              Modern matchmaking with traditional values. Security, privacy, and genuine connections.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => <div key={index} className="group bg-card rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-border/50 hover:border-secondary/50">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-secondary/20 to-secondary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <feature.icon className="h-7 w-7 text-secondary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-3 text-foreground group-hover:text-secondary transition-colors">
-                  {feature.title}
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>)}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-24 bg-gradient-to-b from-muted/30 to-background">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+          <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16 space-y-4">
             <h2 className="text-3xl md:text-5xl font-bold text-primary">
               How It Works
             </h2>
             <p className="text-lg text-muted-foreground">
-              Simple, secure, and transparent process from start to finish
+              Simple 3-step process to find your perfect match
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center text-2xl font-bold mx-auto shadow-lg">
+            <div className="bg-card rounded-2xl p-8 text-center space-y-4 shadow-lg border hover:shadow-xl transition-shadow">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-3xl font-bold mx-auto shadow-lg">
                 1
               </div>
-              <h3 className="text-xl font-semibold">Create Free Profile</h3>
-              <p className="text-muted-foreground">Sign up and create your profile with privacy controls. No credit card needed.</p>
+              <UserPlus className="h-12 w-12 text-primary mx-auto" />
+              <h3 className="text-xl font-semibold">Create Your Profile</h3>
+              <p className="text-muted-foreground">Register for free and create a detailed profile with photos. Complete verification for better matches.</p>
             </div>
 
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center text-2xl font-bold mx-auto shadow-lg">
+            <div className="bg-card rounded-2xl p-8 text-center space-y-4 shadow-lg border hover:shadow-xl transition-shadow">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-3xl font-bold mx-auto shadow-lg">
                 2
               </div>
-              <h3 className="text-xl font-semibold">Browse & Connect</h3>
-              <p className="text-muted-foreground">Search verified profiles. Get help from our network of trusted agents.</p>
+              <Search className="h-12 w-12 text-primary mx-auto" />
+              <h3 className="text-xl font-semibold">Get Matches</h3>
+              <p className="text-muted-foreground">Browse verified profiles based on your preferences. Use advanced filters to find compatible matches.</p>
             </div>
 
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-secondary to-primary text-white flex items-center justify-center text-2xl font-bold mx-auto shadow-lg">
+            <div className="bg-card rounded-2xl p-8 text-center space-y-4 shadow-lg border hover:shadow-xl transition-shadow">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-3xl font-bold mx-auto shadow-lg">
                 3
               </div>
-              <h3 className="text-xl font-semibold">Pay to Unlock</h3>
-              <p className="text-muted-foreground">Unlock contact details for just ₹99 when you find someone interesting.</p>
+              <MessageCircle className="h-12 w-12 text-primary mx-auto" />
+              <h3 className="text-xl font-semibold">Connect & Proceed</h3>
+              <p className="text-muted-foreground">Send interests, unlock contacts for ₹99, and start chatting with your potential life partner.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-br from-primary via-secondary to-primary relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==')]"></div>
-        </div>
-        
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <div className="max-w-3xl mx-auto space-y-8">
-            <h2 className="text-3xl md:text-5xl font-bold text-white">
-              Ready to Find Your Life Partner?
+      {/* Featured Success Stories */}
+      <section className="py-16 md:py-24 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16 space-y-4">
+            <h2 className="text-3xl md:text-5xl font-bold text-primary">
+              Success Stories
             </h2>
-            <p className="text-lg md:text-xl text-white/90">
-              Join thousands of happy couples who found their perfect match through People Matrimony
+            <p className="text-lg text-muted-foreground">
+              Real couples who found their perfect match through People Matrimonial
             </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/profile/create">
-                <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl text-lg px-8">
-                  Create Your Profile - It's Free!
-                </Button>
+          </div>
+
+          <div className="max-w-4xl mx-auto relative">
+            <div className="bg-card rounded-2xl p-8 md:p-12 shadow-xl border">
+              <div className="text-center space-y-6">
+                <div className="text-6xl md:text-8xl">{successStories[currentStoryIndex].image}</div>
+                <h3 className="text-2xl md:text-3xl font-bold text-primary">
+                  {successStories[currentStoryIndex].couple}
+                </h3>
+                <p className="text-muted-foreground font-medium">
+                  {successStories[currentStoryIndex].location}
+                </p>
+                <p className="text-lg text-foreground italic max-w-2xl mx-auto">
+                  "{successStories[currentStoryIndex].story}"
+                </p>
+              </div>
+            </div>
+
+            {/* Carousel Controls */}
+            <div className="flex justify-center items-center gap-4 mt-8">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={prevStory}
+                className="rounded-full"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </Button>
+              <div className="flex gap-2">
+                {successStories.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentStoryIndex(index)}
+                    className={`w-3 h-3 rounded-full transition-colors ${
+                      index === currentStoryIndex ? 'bg-primary' : 'bg-muted'
+                    }`}
+                  />
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={nextStory}
+                className="rounded-full"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </Button>
+            </div>
+
+            <div className="text-center mt-8">
+              <Link to="#" className="text-primary hover:underline font-medium">
+                View all success stories →
               </Link>
             </div>
-
-            <div className="flex flex-wrap justify-center gap-6 text-white/90 text-sm pt-4">
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                100% Free to Register
-              </span>
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                No Credit Card Required
-              </span>
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                Complete Privacy Control
-              </span>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* App Download Section */}
+      <section className="py-16 md:py-24 bg-gradient-to-br from-primary/10 via-secondary/10 to-primary/10">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center space-y-8">
+            <Smartphone className="h-20 w-20 text-primary mx-auto" />
+            <h2 className="text-3xl md:text-5xl font-bold text-primary">
+              Use People Matrimonial on the Go
+            </h2>
+            <p className="text-lg md:text-xl text-muted-foreground">
+              Our mobile app is coming soon! Get notified when it launches.
+            </p>
+            
+            <div className="flex flex-wrap justify-center gap-4 pt-4">
+              <button className="bg-card hover:bg-muted transition-colors px-8 py-4 rounded-xl shadow-lg border flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center text-white font-bold">
+                  P
+                </div>
+                <div className="text-left">
+                  <div className="text-xs text-muted-foreground">GET IT ON</div>
+                  <div className="text-lg font-semibold">Google Play</div>
+                </div>
+              </button>
+              
+              <button className="bg-card hover:bg-muted transition-colors px-8 py-4 rounded-xl shadow-lg border flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center text-white font-bold">
+                  A
+                </div>
+                <div className="text-left">
+                  <div className="text-xs text-muted-foreground">Download on the</div>
+                  <div className="text-lg font-semibold">App Store</div>
+                </div>
+              </button>
+            </div>
+
+            <p className="text-sm text-muted-foreground italic">
+              * App coming soon - use our website for full access now
+            </p>
+          </div>
+        </div>
+      </section>
+
       <footer className="bg-card border-t py-12">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+            {/* Company Info */}
+            <div className="col-span-2 md:col-span-1 space-y-4">
               <Logo showText={false} size="sm" to="/" />
               <p className="text-sm text-muted-foreground">
                 Finding perfect matches with privacy, trust, and transparency.
               </p>
             </div>
 
+            {/* Company Links */}
             <div>
               <h3 className="font-semibold mb-4">Company</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="#" className="hover:text-secondary transition-colors">About Us</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Terms of Service</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Privacy Policy</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">About Us</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Careers</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Contact Us</Link></li>
               </ul>
             </div>
 
+            {/* Help Links */}
             <div>
-              <h3 className="font-semibold mb-4">Support</h3>
+              <h3 className="font-semibold mb-4" id="help">Help</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="#" className="hover:text-secondary transition-colors">FAQ</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Help Center</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Contact</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">FAQ</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Safety Tips</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Support</Link></li>
               </ul>
             </div>
 
+            {/* Legal Links */}
             <div>
-              <h3 className="font-semibold mb-4">For Partners</h3>
+              <h3 className="font-semibold mb-4">Legal</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/agent/home" className="hover:text-secondary transition-colors">Become an Agent</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Agent Login</Link></li>
-                <li><Link to="#" className="hover:text-secondary transition-colors">Success Stories</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Terms & Conditions</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+                <li><Link to="#" className="hover:text-primary transition-colors">Refund Policy</Link></li>
+              </ul>
+            </div>
+
+            {/* Matrimonial Services */}
+            <div>
+              <h3 className="font-semibold mb-4">Matrimonial</h3>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><Link to="/search?religion=hindu" className="hover:text-primary transition-colors">Hindu Matrimony</Link></li>
+                <li><Link to="/search?religion=muslim" className="hover:text-primary transition-colors">Muslim Matrimony</Link></li>
+                <li><Link to="/search?religion=christian" className="hover:text-primary transition-colors">Christian Matrimony</Link></li>
+                <li><Link to="/search?religion=jain" className="hover:text-primary transition-colors">Jain Matrimony</Link></li>
+                <li><Link to="/search?religion=sikh" className="hover:text-primary transition-colors">Sikh Matrimony</Link></li>
+                <li><Link to="/search?religion=buddhist" className="hover:text-primary transition-colors">Buddhist Matrimony</Link></li>
               </ul>
             </div>
           </div>
 
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2025 People Matrimony. All rights reserved.</p>
+            <p>&copy; 2025 People Matrimonial. All rights reserved.</p>
           </div>
         </div>
       </footer>
