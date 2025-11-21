@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/lib/LanguageContext";
 import Index from "./pages/Index";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
+import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import AgentDashboard from "./pages/AgentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -46,16 +47,19 @@ const App = () => (
         <AuthProvider>
           <LanguageProvider>
             <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth/signin" element={<SignIn />} />
-              <Route path="/auth/signup" element={<SignUp />} />
+          <Route path="/" element={<Index />} />
+          <Route path="/auth/signin" element={<SignIn />} />
+          <Route path="/auth/signup" element={<SignUp />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/profile/create" element={<Register />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/unlocks" element={<ContactUnlocks />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/interests" element={<Interests />} />
               <Route path="/shortlists" element={<Shortlists />} />
               <Route path="/profile/settings" element={<ProfileSettings />} />
-              <Route path="/profile/create" element={<CreateProfile />} />
+          <Route path="/profile/create" element={<Register />} />
+          <Route path="/profile/edit" element={<CreateProfile />} />
               <Route path="/agent/*" element={<AgentDashboard />} />
               <Route path="/agent/payout" element={<RequestPayout />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
