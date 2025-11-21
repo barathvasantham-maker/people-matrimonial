@@ -281,7 +281,7 @@ export default function Register() {
         profile_created_by: formData.profile_created_by,
         gender: formData.gender as 'male' | 'female',
         date_of_birth: formData.date_of_birth,
-        marital_status: formData.marital_status,
+        marital_status: formData.marital_status as any,
         children_status: formData.children_status as any,
         height_cm: formData.height_cm,
         physical_condition: formData.physical_condition,
@@ -328,8 +328,8 @@ export default function Register() {
         contact_email: formData.email,
         
         // Status
-        status: 'draft', // Will be activated after review
-        privacy: 'public'
+        status: 'draft' as any, // Will be activated after review
+        privacy: 'public' as any
       };
 
       const { error: profileError } = await supabase
