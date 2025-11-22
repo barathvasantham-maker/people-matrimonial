@@ -901,6 +901,77 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          action_url: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_chat_id: string | null
+          related_interest_id: string | null
+          related_profile_id: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          action_url?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          related_chat_id?: string | null
+          related_interest_id?: string | null
+          related_profile_id?: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          action_url?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_chat_id?: string | null
+          related_interest_id?: string | null
+          related_profile_id?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_related_chat_id_fkey"
+            columns: ["related_chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_related_interest_id_fkey"
+            columns: ["related_interest_id"]
+            isOneToOne: false
+            referencedRelation: "interests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_related_profile_id_fkey"
+            columns: ["related_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_related_profile_id_fkey"
+            columns: ["related_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       occupations: {
         Row: {
           category: string
@@ -2277,6 +2348,16 @@ export type Database = {
       interest_status: "pending" | "accepted" | "declined"
       marital_status: "never_married" | "divorced" | "widowed" | "separated"
       message_type: "text" | "image" | "system"
+      notification_type:
+        | "profile_view"
+        | "interest_received"
+        | "interest_accepted"
+        | "message_received"
+        | "new_match"
+        | "profile_approved"
+        | "photo_approved"
+        | "subscription_expiring"
+        | "subscription_expired"
       payment_provider: "razorpay" | "stripe" | "paypal" | "dummy"
       payment_status: "pending" | "success" | "failed"
       payout_method: "upi" | "bank"
@@ -2423,6 +2504,17 @@ export const Constants = {
       interest_status: ["pending", "accepted", "declined"],
       marital_status: ["never_married", "divorced", "widowed", "separated"],
       message_type: ["text", "image", "system"],
+      notification_type: [
+        "profile_view",
+        "interest_received",
+        "interest_accepted",
+        "message_received",
+        "new_match",
+        "profile_approved",
+        "photo_approved",
+        "subscription_expiring",
+        "subscription_expired",
+      ],
       payment_provider: ["razorpay", "stripe", "paypal", "dummy"],
       payment_status: ["pending", "success", "failed"],
       payout_method: ["upi", "bank"],

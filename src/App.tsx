@@ -27,6 +27,7 @@ import NotFound from "./pages/NotFound";
 
 import EditProfile from "./pages/EditProfile";
 import PartnerPreferences from "./pages/PartnerPreferences";
+import Notifications from "./pages/Notifications";
 import OwnerOverview from "./pages/owner/OwnerOverview";
 import PhotoModeration from "./pages/owner/PhotoModeration";
 import ProfileEdits from "./pages/owner/ProfileEdits";
@@ -58,6 +59,7 @@ const App = () => (
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/unlocks" element={<ContactUnlocks />} />
               <Route path="/dashboard/preferences" element={<PartnerPreferences />} />
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/interests" element={<Interests />} />
               <Route path="/shortlists" element={<Shortlists />} />
