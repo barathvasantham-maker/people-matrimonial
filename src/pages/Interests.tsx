@@ -27,6 +27,7 @@ interface Interest {
     height_cm: number | null;
     religion: string | null;
     caste: string | null;
+    mother_tongue_id: string | null;
     city: string | null;
     state: string | null;
     country: string | null;
@@ -50,6 +51,19 @@ const Interests = () => {
     searchDate: "",
   });
   const [userProfileId, setUserProfileId] = useState<string | null>(null);
+  const [motherTongues, setMotherTongues] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchMotherTongues();
+  }, []);
+
+  const fetchMotherTongues = async () => {
+    const { data } = await supabase
+      .from('mother_tongue_master')
+      .select('*')
+      .eq('is_active', true);
+    if (data) setMotherTongues(data);
+  };
 
   const calculateAge = (dob: string) => {
     const birthDate = new Date(dob);
@@ -99,7 +113,7 @@ const Interests = () => {
       let query = supabase.from("interests").select(`
         *,
         profile:receiver_profile_id (
-          id, gender, date_of_birth, height_cm, religion, caste, 
+          id, gender, date_of_birth, height_cm, religion, caste, mother_tongue_id,
           city, state, country, photos, owner_user_id
         )
       `);
@@ -138,7 +152,7 @@ const Interests = () => {
               // Fetch receiver's profile
               const { data: profile } = await supabase
                 .from("profiles")
-                .select("id, gender, date_of_birth, height_cm, religion, caste, city, state, country, photos, owner_user_id")
+                .select("id, gender, date_of_birth, height_cm, religion, caste, mother_tongue_id, city, state, country, photos, owner_user_id")
                 .eq("id", interest.receiver_profile_id)
                 .single();
               
@@ -147,7 +161,7 @@ const Interests = () => {
               // Fetch sender's profile
               const { data: senderProfile } = await supabase
                 .from("profiles")
-                .select("id, gender, date_of_birth, height_cm, religion, caste, city, state, country, photos, owner_user_id")
+                .select("id, gender, date_of_birth, height_cm, religion, caste, mother_tongue_id, city, state, country, photos, owner_user_id")
                 .eq("owner_user_id", interest.sender_user_id)
                 .single();
               
@@ -404,6 +418,14 @@ const Interests = () => {
                               <span className="text-muted-foreground">Caste:</span>{" "}
                               {interest.profile?.caste || "N/A"}
                             </p>
+                            {interest.profile?.mother_tongue_id && (() => {
+                              const mt = motherTongues.find(m => m.id === interest.profile?.mother_tongue_id);
+                              return mt ? (
+                                <p className="text-foreground">
+                                  <span className="text-muted-foreground">Mother Tongue:</span> {mt.name}
+                                </p>
+                              ) : null;
+                            })()}
                             <p className="text-foreground col-span-2">
                               <span className="text-muted-foreground">Location:</span>{" "}
                               {[interest.profile?.city, interest.profile?.state, interest.profile?.country]
