@@ -17,6 +17,7 @@ interface Profile {
   height_cm: number | null;
   religion: string | null;
   caste: string | null;
+  mother_tongue_id: string | null;
   education: string | null;
   profession: string | null;
   city: string | null;
@@ -49,6 +50,19 @@ const Matches = () => {
     religion: "",
     location: "",
   });
+  const [motherTongues, setMotherTongues] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchMotherTongues();
+  }, []);
+
+  const fetchMotherTongues = async () => {
+    const { data } = await supabase
+      .from('mother_tongue_master')
+      .select('*')
+      .eq('is_active', true);
+    if (data) setMotherTongues(data);
+  };
 
   const calculateAge = (dob: string) => {
     const birthDate = new Date(dob);
@@ -288,6 +302,14 @@ const Matches = () => {
                             <span className="text-muted-foreground">Caste:</span>{" "}
                             {profile.caste || "N/A"}
                           </p>
+                          {profile.mother_tongue_id && (() => {
+                            const mt = motherTongues.find(m => m.id === profile.mother_tongue_id);
+                            return mt ? (
+                              <p className="text-foreground">
+                                <span className="text-muted-foreground">Mother Tongue:</span> {mt.name}
+                              </p>
+                            ) : null;
+                          })()}
                           <p className="text-foreground">
                             <span className="text-muted-foreground">Education:</span>{" "}
                             {profile.education || "N/A"}

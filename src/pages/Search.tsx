@@ -22,6 +22,7 @@ interface Profile {
   height_cm: number | null;
   religion: string | null;
   caste: string | null;
+  mother_tongue_id: string | null;
   education: string | null;
   profession: string | null;
   city: string | null;
@@ -97,12 +98,13 @@ const Search = () => {
   const [rasis, setRasis] = useState<any[]>([]);
   const [nakshatras, setNakshatras] = useState<any[]>([]);
   const [doshams, setDoshams] = useState<any[]>([]);
+  const [motherTongues, setMotherTongues] = useState<any[]>([]);
   useEffect(() => {
     fetchMasterData();
   }, []);
 
   const fetchMasterData = async () => {
-    const [religionsRes, castesRes, countriesRes, statesRes, districtsRes, educationRes, occupationsRes, rasisRes, nakshatrasRes, doshamsRes] = await Promise.all([
+    const [religionsRes, castesRes, countriesRes, statesRes, districtsRes, educationRes, occupationsRes, rasisRes, nakshatrasRes, doshamsRes, motherTonguesRes] = await Promise.all([
       supabase.from('religions_new').select('*').eq('is_active', true),
       supabase.from('castes').select('*').eq('is_active', true),
       supabase.from('countries_new').select('*').eq('is_active', true),
@@ -113,6 +115,7 @@ const Search = () => {
       supabase.from('rasis_new').select('*').eq('is_active', true),
       supabase.from('nakshatras_new').select('*').eq('is_active', true),
       supabase.from('dosham_master').select('*').eq('is_active', true),
+      supabase.from('mother_tongue_master').select('*').eq('is_active', true),
     ]);
 
     if (religionsRes.data) setReligions(religionsRes.data);
@@ -125,6 +128,7 @@ const Search = () => {
     if (rasisRes.data) setRasis(rasisRes.data);
     if (nakshatrasRes.data) setNakshatras(nakshatrasRes.data);
     if (doshamsRes.data) setDoshams(doshamsRes.data);
+    if (motherTonguesRes.data) setMotherTongues(motherTonguesRes.data);
   };
   const fetchProfiles = async (filters: any) => {
     setLoading(true);
@@ -929,6 +933,10 @@ const Search = () => {
                         <div className="pt-2 border-t">
                           <p className="text-xs text-muted-foreground">
                             {profile.religion} {profile.caste && `• ${profile.caste}`}
+                            {profile.mother_tongue_id && (() => {
+                              const mt = motherTongues.find(m => m.id === profile.mother_tongue_id);
+                              return mt ? ` • ${mt.name}` : '';
+                            })()}
                           </p>
                         </div>
                       )}

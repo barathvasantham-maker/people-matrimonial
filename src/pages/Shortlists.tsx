@@ -18,12 +18,22 @@ const Shortlists = () => {
   const { user } = useAuth();
   const [shortlists, setShortlists] = useState<Shortlist[]>([]);
   const [loading, setLoading] = useState(true);
+  const [motherTongues, setMotherTongues] = useState<any[]>([]);
 
   useEffect(() => {
+    fetchMotherTongues();
     if (user) {
       fetchShortlists();
     }
   }, [user]);
+
+  const fetchMotherTongues = async () => {
+    const { data } = await supabase
+      .from('mother_tongue_master')
+      .select('*')
+      .eq('is_active', true);
+    if (data) setMotherTongues(data);
+  };
 
   const fetchShortlists = async () => {
     setLoading(true);
@@ -159,6 +169,16 @@ const Shortlists = () => {
                     {profile?.education && (
                       <p className="text-xs text-muted-foreground truncate mt-2">
                         {profile.education}
+                      </p>
+                    )}
+
+                    {profile?.religion && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {profile.religion} {profile.caste && `• ${profile.caste}`}
+                        {profile.mother_tongue_id && (() => {
+                          const mt = motherTongues.find((m: any) => m.id === profile.mother_tongue_id);
+                          return mt ? ` • ${mt.name}` : '';
+                        })()}
                       </p>
                     )}
                   </Link>
