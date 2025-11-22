@@ -1,11 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 
 interface Chat {
   id: string;
   last_message_at: string;
+  last_message?: string;
+  unread_count?: number;
   other_user: {
     email: string;
     profile?: {
@@ -70,9 +73,19 @@ const ChatList = ({ chats, selectedChatId, onChatSelect, loading }: ChatListProp
                   {name[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 text-left overflow-hidden">
-                <p className="font-medium truncate">{name}</p>
-                <p className="text-sm text-muted-foreground">{lastMessageTime}</p>
+              <div className="flex-1 text-left overflow-hidden min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="font-medium truncate">{name}</p>
+                  {chat.unread_count && chat.unread_count > 0 && (
+                    <Badge variant="default" className="ml-2 h-5 min-w-5 px-1.5 rounded-full text-xs">
+                      {chat.unread_count}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground truncate">
+                  {chat.last_message || 'No messages yet'}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">{lastMessageTime}</p>
               </div>
             </button>
           );
