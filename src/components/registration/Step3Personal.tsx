@@ -11,18 +11,19 @@ interface Step3Props {
 }
 
 export function Step3Personal({ formData, onChange, errors }: Step3Props) {
-  const [languages, setLanguages] = useState<Array<{ id: string; name: string }>>([]);
+  const [motherTongues, setMotherTongues] = useState<Array<{ id: string; name: string }>>([]);
 
   useEffect(() => {
-    fetchLanguages();
+    fetchMotherTongues();
   }, []);
 
-  const fetchLanguages = async () => {
+  const fetchMotherTongues = async () => {
     const { data } = await supabase
-      .from('languages')
+      .from('mother_tongue_master')
       .select('id, name')
+      .eq('is_active', true)
       .order('name');
-    if (data) setLanguages(data);
+    if (data) setMotherTongues(data);
   };
 
   // Generate height options (120cm to 220cm)
@@ -148,20 +149,20 @@ export function Step3Personal({ formData, onChange, errors }: Step3Props) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="mother_tongue" className="required">Mother Tongue</Label>
-        <Select value={formData.mother_tongue || ''} onValueChange={(value) => onChange('mother_tongue', value)}>
-          <SelectTrigger className={errors.mother_tongue ? 'border-destructive' : ''}>
+        <Label htmlFor="mother_tongue_id" className="required">Mother Tongue</Label>
+        <Select value={formData.mother_tongue_id || ''} onValueChange={(value) => onChange('mother_tongue_id', value)}>
+          <SelectTrigger className={errors.mother_tongue_id ? 'border-destructive' : ''}>
             <SelectValue placeholder="Select mother tongue" />
           </SelectTrigger>
-          <SelectContent>
-            {languages.map((lang) => (
-              <SelectItem key={lang.id} value={lang.name}>
-                {lang.name}
+          <SelectContent className="max-h-[300px] overflow-y-auto">
+            {motherTongues.map((mt) => (
+              <SelectItem key={mt.id} value={mt.id}>
+                {mt.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {errors.mother_tongue && <p className="text-sm text-destructive">{errors.mother_tongue}</p>}
+        {errors.mother_tongue_id && <p className="text-sm text-destructive">{errors.mother_tongue_id}</p>}
       </div>
 
       <div className="space-y-2">

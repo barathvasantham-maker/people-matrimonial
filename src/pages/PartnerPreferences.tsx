@@ -27,6 +27,7 @@ const PartnerPreferences = () => {
     marital_statuses: [] as string[],
     religions: [] as string[],
     castes: [] as string[],
+    mother_tongue_ids: [] as string[],
     education_levels: [] as string[],
     professions: [] as string[],
     countries: [] as string[],
@@ -46,6 +47,7 @@ const PartnerPreferences = () => {
   // Master data
   const [religions, setReligions] = useState<any[]>([]);
   const [castes, setCastes] = useState<any[]>([]);
+  const [motherTongues, setMotherTongues] = useState<any[]>([]);
   const [countries, setCountries] = useState<any[]>([]);
   const [states, setStates] = useState<any[]>([]);
   const [educationLevels, setEducationLevels] = useState<any[]>([]);
@@ -81,6 +83,7 @@ const PartnerPreferences = () => {
     const [
       religionsRes,
       castesRes,
+      motherTonguesRes,
       countriesRes,
       statesRes,
       educationRes,
@@ -91,6 +94,7 @@ const PartnerPreferences = () => {
     ] = await Promise.all([
       supabase.from('religions_new').select('*').eq('is_active', true),
       supabase.from('castes').select('*').eq('is_active', true),
+      supabase.from('mother_tongue_master').select('*').eq('is_active', true).order('name'),
       supabase.from('countries_new').select('*').eq('is_active', true),
       supabase.from('states').select('*').eq('is_active', true),
       supabase.from('education_levels').select('*').eq('is_active', true),
@@ -102,6 +106,7 @@ const PartnerPreferences = () => {
 
     if (religionsRes.data) setReligions(religionsRes.data);
     if (castesRes.data) setCastes(castesRes.data);
+    if (motherTonguesRes.data) setMotherTongues(motherTonguesRes.data);
     if (countriesRes.data) setCountries(countriesRes.data);
     if (statesRes.data) setStates(statesRes.data);
     if (educationRes.data) setEducationLevels(educationRes.data);
@@ -135,6 +140,7 @@ const PartnerPreferences = () => {
         marital_statuses: data.marital_statuses || [],
         religions: data.religions || [],
         castes: data.castes || [],
+        mother_tongue_ids: data.mother_tongue_ids || [],
         education_levels: data.education_levels || [],
         professions: data.professions || [],
         countries: data.countries || [],
@@ -159,6 +165,7 @@ const PartnerPreferences = () => {
         marital_statuses: preferences.marital_statuses,
         religions: preferences.religions,
         castes: preferences.castes,
+        mother_tongue_ids: preferences.mother_tongue_ids,
         education_levels: preferences.education_levels,
         professions: preferences.professions,
         countries: preferences.countries,
@@ -290,6 +297,13 @@ const PartnerPreferences = () => {
                   options={castes.map(c => ({ id: c.id, name: c.name }))}
                   selectedIds={preferences.castes}
                   onChange={(values) => setPreferences({ ...preferences, castes: values })}
+                />
+
+                <MultiSelectDropdown
+                  label="Mother Tongue"
+                  options={motherTongues.map(mt => ({ id: mt.id, name: mt.name }))}
+                  selectedIds={preferences.mother_tongue_ids}
+                  onChange={(values) => setPreferences({ ...preferences, mother_tongue_ids: values })}
                 />
               </CardContent>
             </Card>
