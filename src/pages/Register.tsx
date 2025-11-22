@@ -70,7 +70,7 @@ export default function Register() {
     height_cm: null as number | null,
     body_type: '',
     complexion: '',
-    mother_tongue: '',
+    mother_tongue_id: null as string | null,
     physical_condition: 'Normal',
 
     // Step 4 - Education
@@ -188,7 +188,7 @@ export default function Register() {
       case 2: // Personal
         if (!formData.marital_status) newErrors.marital_status = 'Required';
         if (!formData.height_cm) newErrors.height_cm = 'Required';
-        if (!formData.mother_tongue) newErrors.mother_tongue = 'Required';
+        if (!formData.mother_tongue_id) newErrors.mother_tongue_id = 'Required';
         if (!formData.physical_condition) newErrors.physical_condition = 'Required';
         break;
 
@@ -285,7 +285,7 @@ export default function Register() {
         children_status: formData.children_status as any,
         height_cm: formData.height_cm,
         physical_condition: formData.physical_condition,
-        mother_tongue: formData.mother_tongue,
+        mother_tongue_id: formData.mother_tongue_id,
         
         // Religion & Caste
         religion_id: formData.religion_id,

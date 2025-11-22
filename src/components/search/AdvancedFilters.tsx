@@ -72,7 +72,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
   const [states, setStates] = useState<Array<{ id: string; name: string; country_id: string }>>([]);
   const [districts, setDistricts] = useState<Array<{ id: string; name: string; state_id: string }>>([]);
   const [localBodies, setLocalBodies] = useState<Array<{ id: string; name: string; district_id: string }>>([]);
-  const [languages, setLanguages] = useState<Array<{ id: string; name: string }>>([]);
+  const [motherTongues, setMotherTongues] = useState<Array<{ id: string; name: string }>>([]);
   const [educations, setEducations] = useState<Array<{ id: string; name: string; group_name: string }>>([]);
   const [occupations, setOccupations] = useState<Array<{ id: string; name: string; category: string }>>([]);
 
@@ -97,7 +97,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       statesRes, 
       districtsRes, 
       localBodiesRes, 
-      languagesRes, 
+      motherTonguesRes, 
       educationsRes, 
       occupationsRes
     ] = await Promise.all([
@@ -115,7 +115,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
       supabase.from('states').select('id, name, country_id').eq('is_active', true).order('name'),
       supabase.from('districts').select('id, name, state_id').eq('is_active', true).order('name'),
       supabase.from('local_bodies').select('id, name, district_id').eq('is_active', true).order('name'),
-      supabase.from('languages').select('id, name').order('name'),
+      supabase.from('mother_tongue_master').select('id, name').eq('is_active', true).order('name'),
       supabase.from('education_levels').select('id, name, group_name').eq('is_active', true).order('sort_order'),
       supabase.from('occupations').select('id, name, category').eq('is_active', true).order('name')
     ]);
@@ -135,12 +135,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
     if (districtsRes.data) setDistricts(districtsRes.data);
     
     if (localBodiesRes.data) setLocalBodies(localBodiesRes.data);
-    if (languagesRes.data) {
-      console.log('Languages loaded:', languagesRes.data);
-      setLanguages(languagesRes.data);
-    } else {
-      console.error('Languages failed to load:', languagesRes.error);
-    }
+    if (motherTonguesRes.data) setMotherTongues(motherTonguesRes.data);
     if (educationsRes.data) setEducations(educationsRes.data);
     if (occupationsRes.data) setOccupations(occupationsRes.data);
   };
@@ -444,7 +439,7 @@ export const AdvancedFilters = ({ onApply, onClose }: AdvancedFiltersProps) => {
         <Separator/>
         <div className="space-y-4">
           <Label className="text-lg font-semibold">Language & Professional Details</Label>
-          <MultiSelectDropdown label="Mother Tongue" options={languages} selectedIds={filters.mother_tongue_id||[]} onChange={(ids)=>setFilters({...filters,mother_tongue_id:ids})} placeholder="Select mother tongue(s)"/>
+          <MultiSelectDropdown label="Mother Tongue" options={motherTongues} selectedIds={filters.mother_tongue_id||[]} onChange={(ids)=>setFilters({...filters,mother_tongue_id:ids})} placeholder="Select mother tongue(s)"/>
           <MultiSelectDropdown label="Education" options={educations} selectedIds={filters.education_id||[]} onChange={(ids)=>setFilters({...filters,education_id:ids})} placeholder="Select education level(s)"/>
           <MultiSelectDropdown label="Occupation" options={occupations} selectedIds={filters.occupation_id||[]} onChange={(ids)=>setFilters({...filters,occupation_id:ids})} placeholder="Select occupation(s)"/>
         </div>

@@ -814,6 +814,27 @@ export type Database = {
         }
         Relationships: []
       }
+      mother_tongue_master: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+        }
+        Relationships: []
+      }
       muslim_subdivision_master: {
         Row: {
           created_at: string | null
@@ -1221,6 +1242,7 @@ export type Database = {
           max_height: number | null
           min_age: number | null
           min_height: number | null
+          mother_tongue_ids: string[] | null
           professions: string[] | null
           religions: string[] | null
           states: string[] | null
@@ -1240,6 +1262,7 @@ export type Database = {
           max_height?: number | null
           min_age?: number | null
           min_height?: number | null
+          mother_tongue_ids?: string[] | null
           professions?: string[] | null
           religions?: string[] | null
           states?: string[] | null
@@ -1259,6 +1282,7 @@ export type Database = {
           max_height?: number | null
           min_age?: number | null
           min_height?: number | null
+          mother_tongue_ids?: string[] | null
           professions?: string[] | null
           religions?: string[] | null
           states?: string[] | null
@@ -1426,6 +1450,7 @@ export type Database = {
           marital_status: Database["public"]["Enums"]["marital_status"]
           mother_status: string | null
           mother_tongue: string | null
+          mother_tongue_id: string | null
           muslim_subdivision: string | null
           muslim_subdivision_id: string | null
           nakshatra: string | null
@@ -1509,6 +1534,7 @@ export type Database = {
           marital_status: Database["public"]["Enums"]["marital_status"]
           mother_status?: string | null
           mother_tongue?: string | null
+          mother_tongue_id?: string | null
           muslim_subdivision?: string | null
           muslim_subdivision_id?: string | null
           nakshatra?: string | null
@@ -1592,6 +1618,7 @@ export type Database = {
           marital_status?: Database["public"]["Enums"]["marital_status"]
           mother_status?: string | null
           mother_tongue?: string | null
+          mother_tongue_id?: string | null
           muslim_subdivision?: string | null
           muslim_subdivision_id?: string | null
           nakshatra?: string | null
@@ -1691,6 +1718,13 @@ export type Database = {
             columns: ["managed_by_agent_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_mother_tongue_id_fkey"
+            columns: ["mother_tongue_id"]
+            isOneToOne: false
+            referencedRelation: "mother_tongue_master"
             referencedColumns: ["id"]
           },
           {

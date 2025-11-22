@@ -17,6 +17,7 @@ import { LocationDropdowns } from '@/components/profile/LocationDropdowns';
 import { EducationDropdown } from '@/components/profile/EducationDropdown';
 import { OccupationDropdown } from '@/components/profile/OccupationDropdown';
 import PhotoUpload from '@/components/PhotoUpload';
+import { MotherTongueDropdown } from '@/components/profile/MotherTongueDropdown';
 
 const EditProfile = () => {
   const { user } = useAuth();
@@ -59,7 +60,7 @@ const EditProfile = () => {
     occupation_details: '',
     annual_income_range: '',
     about: '',
-    mother_tongue: '',
+    mother_tongue_id: '',
     languages: [] as string[],
     family_members: '',
     father_status: '',
@@ -139,7 +140,7 @@ const EditProfile = () => {
       occupation_details: data.occupation_details || '',
       annual_income_range: data.annual_income_range || '',
       about: data.about || '',
-      mother_tongue: data.mother_tongue || '',
+      mother_tongue_id: data.mother_tongue_id || '',
       languages: data.languages || [],
       family_members: data.family_members?.toString() || '',
       father_status: data.father_status || '',
@@ -198,7 +199,7 @@ const EditProfile = () => {
         occupation_details: formData.occupation_details || null,
         annual_income_range: formData.annual_income_range || null,
         about: formData.about || null,
-        mother_tongue: formData.mother_tongue || null,
+        mother_tongue_id: formData.mother_tongue_id || null,
         languages: formData.languages,
         family_members: formData.family_members ? parseInt(formData.family_members) : null,
         father_status: formData.father_status || null,
@@ -364,11 +365,10 @@ const EditProfile = () => {
                       )}
 
                       <div>
-                        <Label htmlFor="mother_tongue">Mother Tongue</Label>
-                        <Input
-                          id="mother_tongue"
-                          value={formData.mother_tongue}
-                          onChange={(e) => setFormData({ ...formData, mother_tongue: e.target.value })}
+                        <Label htmlFor="mother_tongue_id">Mother Tongue *</Label>
+                        <MotherTongueDropdown
+                          value={formData.mother_tongue_id}
+                          onChange={(value) => setFormData({ ...formData, mother_tongue_id: value })}
                         />
                       </div>
                     </div>

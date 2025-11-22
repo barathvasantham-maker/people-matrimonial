@@ -20,6 +20,26 @@ import {
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Logo from '@/components/Logo';
 
+// Mother Tongue Info Item Component
+const MotherTongueInfoItem = ({ profileId, motherTongueId }: { profileId: string; motherTongueId?: string }) => {
+  const [motherTongueName, setMotherTongueName] = useState<string>('Not specified');
+
+  useEffect(() => {
+    if (motherTongueId) {
+      supabase
+        .from('mother_tongue_master')
+        .select('name')
+        .eq('id', motherTongueId)
+        .single()
+        .then(({ data }) => {
+          if (data) setMotherTongueName(data.name);
+        });
+    }
+  }, [motherTongueId]);
+
+  return <InfoItem label="Mother Tongue" value={motherTongueName} />;
+};
+
 const ProfileView = () => {
   const { id } = useParams();
   const { user } = useAuth();
@@ -427,7 +447,7 @@ const ProfileView = () => {
                     <InfoItem label="Age" value={`${age} years`} />
                     <InfoItem label="Height" value={profile.height_cm ? `${profile.height_cm} cm` : 'Not specified'} />
                     <InfoItem label="Marital Status" value={profile.marital_status?.replace('_', ' ')} />
-                    <InfoItem label="Mother Tongue" value={profile.mother_tongue} />
+                    <MotherTongueInfoItem profileId={profile.id} motherTongueId={profile.mother_tongue_id} />
                     <InfoItem label="Physical Condition" value={profile.physical_condition} />
                     {profile.children_status && (
                       <InfoItem label="Children Status" value={profile.children_status} />
