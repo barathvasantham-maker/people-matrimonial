@@ -20,6 +20,7 @@ import ContactUnlocks from "./pages/dashboard/ContactUnlocks";
 import Chat from "./pages/Chat";
 import Interests from "./pages/Interests";
 import Shortlists from "./pages/Shortlists";
+import Matches from "./pages/Matches";
 import RequestPayout from "./pages/agent/RequestPayout";
 import PayoutRequests from "./pages/admin/PayoutRequests";
 import NotFound from "./pages/NotFound";
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/admin/payouts" element={<PayoutRequests />} />
               <Route path="/admin/import-locations" element={<ImportLocations />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/matches" element={<Matches />} />
               <Route path="/profile/:id" element={<ProfileView />} />
               
               {/* Owner Console Routes */}
