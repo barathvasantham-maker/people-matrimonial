@@ -29,6 +29,9 @@ export const MultiSelectDropdown = ({
     const idsMap = new Map<string, string[]>();
 
     options.forEach((opt) => {
+      // Skip options with undefined/null name
+      if (!opt.name) return;
+      
       const key = opt.name.trim().toLowerCase();
       if (!map.has(key)) {
         map.set(key, opt); // keep first as representative
