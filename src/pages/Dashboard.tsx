@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import Logo from '@/components/Logo';
+import NotificationDropdown from '@/components/NotificationDropdown';
 
 interface ProfileData {
   id: string;
@@ -141,6 +142,7 @@ const Dashboard = () => {
             <Link to="/">
               <Button variant="ghost" size="sm">Home</Button>
             </Link>
+            <NotificationDropdown />
             <span className="text-sm text-muted-foreground hidden md:block">{user.email}</span>
             <Button variant="outline" size="sm" onClick={() => signOut()}>
               <LogOut className="h-4 w-4 mr-2" />
