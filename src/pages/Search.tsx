@@ -63,7 +63,7 @@ const Search = () => {
     religion: [] as string[],
     caste: [] as string[],
     subcaste: [] as string[],
-    motherTongue: '',
+    motherTongue: [] as string[],
     education: [] as string[],
     occupation: [] as string[],
     country: [] as string[],
@@ -191,6 +191,11 @@ const Search = () => {
     }
     if (filters.district?.length > 0) {
       q = (q as any).in('district_id', filters.district);
+    }
+
+    // Mother Tongue filter
+    if (filters.motherTongue?.length > 0) {
+      q = (q as any).in('mother_tongue_id', filters.motherTongue);
     }
 
     // Lifestyle filters
@@ -509,6 +514,16 @@ const Search = () => {
                       selectedIds={regularFilters.caste}
                       onChange={(values) => setRegularFilters({ ...regularFilters, caste: values })}
                       placeholder="Select caste"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Mother Tongue</Label>
+                    <MultiSelectDropdown
+                      options={motherTongues}
+                      selectedIds={regularFilters.motherTongue}
+                      onChange={(values) => setRegularFilters({ ...regularFilters, motherTongue: values })}
+                      placeholder="Select mother tongue"
                     />
                   </div>
 
