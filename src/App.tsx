@@ -25,6 +25,8 @@ import RequestPayout from "./pages/agent/RequestPayout";
 import PayoutRequests from "./pages/admin/PayoutRequests";
 import NotFound from "./pages/NotFound";
 
+import EditProfile from "./pages/EditProfile";
+import PartnerPreferences from "./pages/PartnerPreferences";
 import OwnerOverview from "./pages/owner/OwnerOverview";
 import PhotoModeration from "./pages/owner/PhotoModeration";
 import ProfileEdits from "./pages/owner/ProfileEdits";
@@ -55,12 +57,13 @@ const App = () => (
           <Route path="/profile/create" element={<Register />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/unlocks" element={<ContactUnlocks />} />
+              <Route path="/dashboard/preferences" element={<PartnerPreferences />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/interests" element={<Interests />} />
               <Route path="/shortlists" element={<Shortlists />} />
               <Route path="/profile/settings" element={<ProfileSettings />} />
           <Route path="/profile/create" element={<Register />} />
-          <Route path="/profile/edit" element={<CreateProfile />} />
+          <Route path="/profile/edit" element={<EditProfile />} />
               <Route path="/agent/*" element={<AgentDashboard />} />
               <Route path="/agent/payout" element={<RequestPayout />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
