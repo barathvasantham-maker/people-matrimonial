@@ -3,9 +3,10 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Send, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Send, AlertCircle, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
@@ -26,6 +27,10 @@ interface ChatWindowProps {
       email: string;
       profile?: {
         photos: string[];
+        date_of_birth?: string;
+        city?: string;
+        state?: string;
+        country?: string;
       };
     };
   };
@@ -38,11 +43,12 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetchMessages();
     subscribeToMessages();
+    markMessagesAsRead();
   }, [chat.id]);
 
   useEffect(() => {
@@ -91,8 +97,21 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
   };
 
   const scrollToBottom = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const markMessagesAsRead = async () => {
+    if (!user) return;
+
+    try {
+      await supabase
+        .from('chat_messages')
+        .update({ is_read: true })
+        .eq('chat_id', chat.id)
+        .neq('sender_id', user.id)
+        .eq('is_read', false);
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
     }
   };
 
@@ -133,6 +152,27 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
 
   const photo = chat.other_user.profile?.photos?.[0];
   const name = chat.other_user.email.split('@')[0];
+  
+  const calculateAge = (dob: string) => {
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  const age = chat.other_user.profile?.date_of_birth 
+    ? calculateAge(chat.other_user.profile.date_of_birth)
+    : null;
+  
+  const location = [
+    chat.other_user.profile?.city,
+    chat.other_user.profile?.state,
+    chat.other_user.profile?.country
+  ].filter(Boolean).join(', ');
 
   return (
     <div className="flex flex-col h-full">
@@ -149,8 +189,13 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
             {name[0]?.toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <div className="flex-1">
-          <p className="font-medium">{name}</p>
+        <div className="flex-1 min-w-0">
+          <p className="font-medium truncate">{name}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {age && `${age} years`}
+            {age && location && ' • '}
+            {location}
+          </p>
           <p className="text-xs text-muted-foreground">
             {chat.is_active ? 'Active' : 'Chat disabled'}
           </p>
@@ -158,7 +203,7 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
       </div>
 
       {/* Messages */}
-      <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+      <ScrollArea className="flex-1 p-4">
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <p className="text-muted-foreground">Loading messages...</p>
@@ -195,7 +240,7 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
                           </p>
                         </div>
                       ) : (
-                        <p className="break-words">{message.message_text}</p>
+                        <p className="break-words whitespace-pre-wrap">{message.message_text}</p>
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1 px-2">
@@ -205,6 +250,7 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
                 </div>
               );
             })}
+            <div ref={messagesEndRef} />
           </div>
         )}
       </ScrollArea>
@@ -218,18 +264,40 @@ const ChatWindow = ({ chat, onBack }: ChatWindowProps) => {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSend} className="border-t p-4 flex gap-2">
-          <Input
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type a message..."
-            disabled={sending}
-            maxLength={1000}
-            className="flex-1"
-          />
-          <Button type="submit" disabled={!newMessage.trim() || sending} size="icon">
-            <Send className="h-4 w-4" />
-          </Button>
+        <form onSubmit={handleSend} className="border-t p-4">
+          <div className="flex gap-2">
+            <Textarea
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              placeholder="Type a message..."
+              disabled={sending}
+              maxLength={1000}
+              className="flex-1 min-h-[60px] max-h-[120px] resize-none"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend(e);
+                }
+              }}
+            />
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                disabled={sending}
+                title="Attach image (coming soon)"
+              >
+                <ImagePlus className="h-4 w-4" />
+              </Button>
+              <Button type="submit" disabled={!newMessage.trim() || sending} size="icon">
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Press Enter to send, Shift+Enter for new line
+          </p>
         </form>
       )}
     </div>

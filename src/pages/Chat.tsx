@@ -14,12 +14,18 @@ interface Chat {
   user_b: string;
   last_message_at: string;
   is_active: boolean;
+  last_message?: string;
+  unread_count?: number;
   other_user: {
     id: string;
     email: string;
     profile?: {
       id: string;
       photos: string[];
+      date_of_birth?: string;
+      city?: string;
+      state?: string;
+      country?: string;
     };
   };
 }
@@ -77,12 +83,31 @@ const Chat = () => {
           // Get other user's profile
           const { data: profileData } = await supabase
             .from('profiles')
-            .select('id, photos')
+            .select('id, photos, date_of_birth, city, state, country')
             .eq('owner_user_id', otherUserId)
             .maybeSingle();
 
+          // Get last message for this chat
+          const { data: lastMsg } = await supabase
+            .from('chat_messages')
+            .select('message_text, sender_id')
+            .eq('chat_id', chat.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          // Get unread count
+          const { count: unreadCount } = await supabase
+            .from('chat_messages')
+            .select('*', { count: 'exact', head: true })
+            .eq('chat_id', chat.id)
+            .eq('is_read', false)
+            .neq('sender_id', user.id);
+
           return {
             ...chat,
+            last_message: lastMsg?.message_text || undefined,
+            unread_count: unreadCount || 0,
             other_user: {
               id: otherUserId,
               email: userData?.email || 'Unknown',
