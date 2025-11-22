@@ -24,14 +24,16 @@ import {
 } from "@/components/ui/sidebar";
 
 const menuItems = [
-  { title: "Overview", url: "/owner", icon: Home, end: true },
-  { title: "Photo Moderation", url: "/owner/moderation/photos", icon: Image },
-  { title: "Profile Edits", url: "/owner/moderation/edits", icon: FileEdit },
-  { title: "Deletion Requests", url: "/owner/deletions", icon: Trash2 },
-  { title: "Admin Employees", url: "/owner/admins", icon: UserCog },
-  { title: "People Management", url: "/owner/people", icon: Users },
+  { title: "Dashboard", url: "/owner", icon: Home, end: true },
+  { title: "Users", url: "/owner/people", icon: Users },
+  { title: "Profiles Pending", url: "/owner/moderation/edits", icon: FileEdit },
+  { title: "Photos Pending", url: "/owner/moderation/photos", icon: Image },
+  { title: "Reported Profiles", url: "/owner/reports", icon: Shield },
+  { title: "Analytics", url: "/owner/analytics", icon: FileText },
   { title: "Permissions", url: "/owner/permissions", icon: ShieldCheck },
-  { title: "Safety Settings", url: "/owner/settings", icon: Settings },
+  { title: "Admin Employees", url: "/owner/admins", icon: UserCog },
+  { title: "Deletion Requests", url: "/owner/deletions", icon: Trash2 },
+  { title: "Settings", url: "/owner/settings", icon: Settings },
   { title: "Audit Logs", url: "/owner/audit", icon: FileText },
 ];
 
@@ -50,7 +52,7 @@ export function OwnerSidebar() {
         </div>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Management</SidebarGroupLabel>
+          <SidebarGroupLabel>Admin Console</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
