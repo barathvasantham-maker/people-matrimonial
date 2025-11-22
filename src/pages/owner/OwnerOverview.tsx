@@ -8,10 +8,14 @@ import { AlertTriangle, CheckCircle, Clock, Users } from "lucide-react";
 export default function OwnerOverview() {
   const navigate = useNavigate();
   const [stats, setStats] = useState({
+    totalUsers: 0,
+    activeUsers: 0,
+    newSignupsToday: 0,
+    interestsToday: 0,
+    messagesToday: 0,
     pendingPhotos: 0,
-    pendingEdits: 0,
-    pendingDeletions: 0,
-    pendingAdmins: 0,
+    pendingProfiles: 0,
+    reportedProfiles: 0,
   });
 
   useEffect(() => {
@@ -19,18 +23,33 @@ export default function OwnerOverview() {
   }, []);
 
   const fetchStats = async () => {
-    const [photos, edits, deletions, admins] = await Promise.all([
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const [users, profiles, photos, interests, messages, reports] = await Promise.all([
+      supabase.from('users').select('id, created_at', { count: 'exact' }),
+      supabase.from('profiles').select('id, status', { count: 'exact' }),
       supabase.from('photo_moderation_queue').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('profile_change_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('deletion_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('admin_employees').select('id', { count: 'exact', head: true }).eq('kyc_status', 'pending'),
+      supabase.from('interests').select('id, created_at', { count: 'exact' }),
+      supabase.from('chat_messages').select('id, created_at', { count: 'exact' }),
+      supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     ]);
 
+    const newSignupsToday = users.data?.filter(u => new Date(u.created_at) >= today).length || 0;
+    const interestsToday = interests.data?.filter(i => new Date(i.created_at) >= today).length || 0;
+    const messagesToday = messages.data?.filter(m => new Date(m.created_at) >= today).length || 0;
+    const activeProfiles = profiles.data?.filter(p => p.status === 'active').length || 0;
+    const draftProfiles = profiles.data?.filter(p => p.status === 'draft').length || 0;
+
     setStats({
+      totalUsers: users.count || 0,
+      activeUsers: activeProfiles,
+      newSignupsToday,
+      interestsToday,
+      messagesToday,
       pendingPhotos: photos.count || 0,
-      pendingEdits: edits.count || 0,
-      pendingDeletions: deletions.count || 0,
-      pendingAdmins: admins.count || 0,
+      pendingProfiles: draftProfiles,
+      reportedProfiles: reports.count || 0,
     });
   };
 
@@ -45,6 +64,80 @@ export default function OwnerOverview() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
+              <p className="text-sm text-muted-foreground">Total Users</p>
+              <p className="text-3xl font-bold">{stats.totalUsers}</p>
+            </div>
+            <Users className="h-8 w-8 text-primary" />
+          </div>
+          <Button 
+            variant="link" 
+            className="mt-4 p-0 h-auto" 
+            onClick={() => navigate('/owner/people')}
+          >
+            Manage Users →
+          </Button>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Active Profiles</p>
+              <p className="text-3xl font-bold">{stats.activeUsers}</p>
+            </div>
+            <CheckCircle className="h-8 w-8 text-success" />
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">New Signups Today</p>
+              <p className="text-3xl font-bold">{stats.newSignupsToday}</p>
+            </div>
+            <Users className="h-8 w-8 text-primary" />
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Interests Today</p>
+              <p className="text-3xl font-bold">{stats.interestsToday}</p>
+            </div>
+            <CheckCircle className="h-8 w-8 text-accent" />
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Messages Today</p>
+              <p className="text-3xl font-bold">{stats.messagesToday}</p>
+            </div>
+            <CheckCircle className="h-8 w-8 text-accent" />
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Pending Profiles</p>
+              <p className="text-3xl font-bold">{stats.pendingProfiles}</p>
+            </div>
+            <Clock className="h-8 w-8 text-warning" />
+          </div>
+          <Button 
+            variant="link" 
+            className="mt-4 p-0 h-auto" 
+            onClick={() => navigate('/owner/moderation/edits')}
+          >
+            Review →
+          </Button>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
               <p className="text-sm text-muted-foreground">Pending Photos</p>
               <p className="text-3xl font-bold">{stats.pendingPhotos}</p>
             </div>
@@ -55,58 +148,24 @@ export default function OwnerOverview() {
             className="mt-4 p-0 h-auto" 
             onClick={() => navigate('/owner/moderation/photos')}
           >
-            Review Photos →
+            Review →
           </Button>
         </Card>
 
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Pending Edits</p>
-              <p className="text-3xl font-bold">{stats.pendingEdits}</p>
-            </div>
-            <AlertTriangle className="h-8 w-8 text-warning" />
-          </div>
-          <Button 
-            variant="link" 
-            className="mt-4 p-0 h-auto" 
-            onClick={() => navigate('/owner/moderation/edits')}
-          >
-            Review Edits →
-          </Button>
-        </Card>
-
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Deletion Requests</p>
-              <p className="text-3xl font-bold">{stats.pendingDeletions}</p>
+              <p className="text-sm text-muted-foreground">Reported Profiles</p>
+              <p className="text-3xl font-bold">{stats.reportedProfiles}</p>
             </div>
             <AlertTriangle className="h-8 w-8 text-destructive" />
           </div>
           <Button 
             variant="link" 
             className="mt-4 p-0 h-auto" 
-            onClick={() => navigate('/owner/deletions')}
+            onClick={() => navigate('/owner/reports')}
           >
-            Review Requests →
-          </Button>
-        </Card>
-
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Pending Admins</p>
-              <p className="text-3xl font-bold">{stats.pendingAdmins}</p>
-            </div>
-            <Users className="h-8 w-8 text-primary" />
-          </div>
-          <Button 
-            variant="link" 
-            className="mt-4 p-0 h-auto" 
-            onClick={() => navigate('/owner/admins')}
-          >
-            Approve Admins →
+            Review →
           </Button>
         </Card>
       </div>
