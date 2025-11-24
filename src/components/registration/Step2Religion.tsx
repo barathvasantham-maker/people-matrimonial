@@ -51,14 +51,25 @@ export function Step2Religion({ formData, onChange, errors }: Step2Props) {
   };
 
   const fetchCastes = async (religionId: string) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('castes')
       .select('id, name')
       .eq('religion_id', religionId)
       .is('parent_caste_id', null)
       .eq('is_active', true)
       .order('name');
-    if (data) setCastes(data);
+    
+    if (error) {
+      console.error("Error loading castes:", error);
+      setCastes([]);
+    } else {
+      // Deduplicate castes by name (keep first occurrence)
+      const uniqueCastes = (data || []).filter(
+        (caste, index, self) =>
+          index === self.findIndex((c) => c.name === caste.name)
+      );
+      setCastes(uniqueCastes);
+    }
   };
 
   const fetchSubCastes = async (casteId: string) => {
