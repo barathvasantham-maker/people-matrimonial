@@ -517,10 +517,10 @@ const Index = () => {
               <h3 className="font-semibold mb-4">Matrimonial</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><Link to="/search?religion=hindu" className="hover:text-primary transition-colors">Hindu Matrimonial</Link></li>
-                <li><Link to="/search?religion=muslim" className="hover:text-primary transition-colors">Muslim Matrimony</Link></li>
-                <li><Link to="/search?religion=christian" className="hover:text-primary transition-colors">Christian Matrimony</Link></li>
-                <li><Link to="/search?religion=jain" className="hover:text-primary transition-colors">Jain Matrimony</Link></li>
-                <li><Link to="/search?religion=sikh" className="hover:text-primary transition-colors">Sikh Matrimony</Link></li>
+                <li><Link to="/search?religion=muslim" className="hover:text-primary transition-colors">Muslim Matrimonial</Link></li>
+                <li><Link to="/search?religion=christian" className="hover:text-primary transition-colors">Christian Matrimonial</Link></li>
+                <li><Link to="/search?religion=jain" className="hover:text-primary transition-colors">Jain Matrimonial</Link></li>
+                <li><Link to="/search?religion=sikh" className="hover:text-primary transition-colors">Sikh Matrimonial</Link></li>
                 <li><Link to="/search?religion=buddhist" className="hover:text-primary transition-colors">Buddhist Matrimony</Link></li>
               </ul>
             </div>
