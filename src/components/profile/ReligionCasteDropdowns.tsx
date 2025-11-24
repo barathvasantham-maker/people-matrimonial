@@ -216,17 +216,6 @@ export const ReligionCasteDropdowns = ({
   
   const showCasteSubcaste = isHinduSelected || isSikhSelected || isBuddhistSelected;
 
-  // Debug logging to trace the issue
-  console.log('🔍 ReligionCasteDropdowns Debug:', {
-    religionId,
-    selectedReligionName,
-    effectiveReligionName,
-    religionsLoaded: religions.length,
-    isHinduSelected,
-    showCasteSubcaste,
-    castesLoaded: castes.length
-  });
-
   return (
     <div className="space-y-4">
       <div>

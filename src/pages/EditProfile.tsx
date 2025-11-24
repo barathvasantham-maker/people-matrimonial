@@ -33,36 +33,36 @@ const EditProfile = () => {
     height_cm: '',
     marital_status: '',
     children_status: 'none',
-    religion_id: '',
-    caste_id: '',
-    sub_caste_id: '',
-    christian_denomination_id: '',
-    muslim_subdivision_id: '',
-    jain_subcaste_id: '',
-    parsi_jewish_id: '',
-    rasi_id: '',
-    nakshatra_id: '',
-    dosham_id: '',
+    religion_id: null as string | null,
+    caste_id: null as string | null,
+    sub_caste_id: null as string | null,
+    christian_denomination_id: null as string | null,
+    muslim_subdivision_id: null as string | null,
+    jain_subcaste_id: null as string | null,
+    parsi_jewish_id: null as string | null,
+    rasi_id: null as string | null,
+    nakshatra_id: null as string | null,
+    dosham_id: null as string | null,
     gothram: '',
     astrology_chart_url: '',
-    country_id: '',
-    state_id: '',
-    district_id: '',
-    local_body_id: '',
+    country_id: null as string | null,
+    state_id: null as string | null,
+    district_id: null as string | null,
+    local_body_id: null as string | null,
     city: '',
     is_nri: false,
-    native_country_id: '',
-    native_state_id: '',
-    native_district_id: '',
-    native_local_body_id: '',
+    native_country_id: null as string | null,
+    native_state_id: null as string | null,
+    native_district_id: null as string | null,
+    native_local_body_id: null as string | null,
     native_city: '',
-    education_id: '',
+    education_id: null as string | null,
     additional_education_details: '',
-    occupation_id: '',
+    occupation_id: null as string | null,
     occupation_details: '',
     annual_income_range: '',
     about: '',
-    mother_tongue_id: '',
+    mother_tongue_id: null as string | null,
     languages: [] as string[],
     family_members: '',
     father_status: '',
@@ -121,36 +121,36 @@ const EditProfile = () => {
       height_cm: data.height_cm?.toString() || '',
       marital_status: data.marital_status || '',
       children_status: data.children_status || 'none',
-      religion_id: data.religion_id || '',
-      caste_id: data.caste_id || '',
-      sub_caste_id: data.sub_caste_id || '',
-      christian_denomination_id: data.christian_denomination_id || '',
-      muslim_subdivision_id: data.muslim_subdivision_id || '',
-      jain_subcaste_id: data.jain_subcaste_id || '',
-      parsi_jewish_id: data.parsi_jewish_id || '',
-      rasi_id: data.rasi_id || '',
-      nakshatra_id: data.nakshatra_id || '',
-      dosham_id: data.dosham_id || '',
+      religion_id: data.religion_id || null,
+      caste_id: data.caste_id || null,
+      sub_caste_id: data.sub_caste_id || null,
+      christian_denomination_id: data.christian_denomination_id || null,
+      muslim_subdivision_id: data.muslim_subdivision_id || null,
+      jain_subcaste_id: data.jain_subcaste_id || null,
+      parsi_jewish_id: data.parsi_jewish_id || null,
+      rasi_id: data.rasi_id || null,
+      nakshatra_id: data.nakshatra_id || null,
+      dosham_id: data.dosham_id || null,
       gothram: data.gothram || '',
       astrology_chart_url: data.astrology_chart_url || '',
-      country_id: data.country_id || '',
-      state_id: data.state_id || '',
-      district_id: data.district_id || '',
-      local_body_id: data.local_body_id || '',
+      country_id: data.country_id || null,
+      state_id: data.state_id || null,
+      district_id: data.district_id || null,
+      local_body_id: data.local_body_id || null,
       city: data.city || '',
       is_nri: data.is_nri || false,
-      native_country_id: data.native_country_id || '',
-      native_state_id: data.native_state_id || '',
-      native_district_id: data.native_district_id || '',
-      native_local_body_id: data.native_local_body_id || '',
+      native_country_id: data.native_country_id || null,
+      native_state_id: data.native_state_id || null,
+      native_district_id: data.native_district_id || null,
+      native_local_body_id: data.native_local_body_id || null,
       native_city: data.native_city || '',
-      education_id: data.education_id || '',
+      education_id: data.education_id || null,
       additional_education_details: data.additional_education_details || '',
-      occupation_id: data.occupation_id || '',
+      occupation_id: data.occupation_id || null,
       occupation_details: data.occupation_details || '',
       annual_income_range: data.annual_income_range || '',
       about: data.about || '',
-      mother_tongue_id: data.mother_tongue_id || '',
+      mother_tongue_id: data.mother_tongue_id || null,
       languages: data.languages || [],
       family_members: data.family_members?.toString() || '',
       father_status: data.father_status || '',
@@ -402,7 +402,7 @@ const EditProfile = () => {
                         <Label htmlFor="mother_tongue_id">Mother Tongue *</Label>
                         <MotherTongueDropdown
                           value={formData.mother_tongue_id}
-                          onChange={(value) => setFormData({ ...formData, mother_tongue_id: value })}
+                          onChange={(value) => setFormData({ ...formData, mother_tongue_id: value || null })}
                         />
                       </div>
                     </div>
@@ -438,15 +438,15 @@ const EditProfile = () => {
                       parsiJewishId={formData.parsi_jewish_id}
                       selectedReligionName={selectedReligion?.name || ""}
                       onReligionChange={(id) => {
-                        setFormData({ ...formData, religion_id: id || '' });
+                        setFormData({ ...formData, religion_id: id || null });
                         // Let useEffect handle selectedReligion - prevents race condition
                       }}
-                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id || '' })}
-                      onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || '' })}
-                      onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id || '' })}
-                      onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id || '' })}
-                      onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id || '' })}
-                      onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id || '' })}
+                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id || null })}
+                      onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || null })}
+                      onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id || null })}
+                      onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id || null })}
+                      onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id || null })}
+                      onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id || null })}
                     />
 
                     {isHindu && (
@@ -458,9 +458,9 @@ const EditProfile = () => {
                           doshamId={formData.dosham_id}
                           astrologyChartUrl={formData.astrology_chart_url}
                           isHindu={isHindu}
-                          onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || '' })}
-                          onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || '' })}
-                          onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || '' })}
+                          onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || null })}
+                          onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || null })}
+                          onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || null })}
                           onAstrologyChartChange={(url) => setFormData({ ...formData, astrology_chart_url: url || '' })}
                         />
                         
@@ -489,7 +489,7 @@ const EditProfile = () => {
                     <EducationDropdown
                       educationId={formData.education_id}
                       additionalDetails={formData.additional_education_details}
-                      onEducationChange={(id) => setFormData({ ...formData, education_id: id || '' })}
+                      onEducationChange={(id) => setFormData({ ...formData, education_id: id || null })}
                       onAdditionalDetailsChange={(details) => setFormData({ ...formData, additional_education_details: details })}
                     />
                     
@@ -497,7 +497,7 @@ const EditProfile = () => {
                       occupationId={formData.occupation_id}
                       occupationDetails={formData.occupation_details}
                       annualIncomeRange={formData.annual_income_range}
-                      onOccupationChange={(id) => setFormData({ ...formData, occupation_id: id || '' })}
+                      onOccupationChange={(id) => setFormData({ ...formData, occupation_id: id || null })}
                       onOccupationDetailsChange={(details) => setFormData({ ...formData, occupation_details: details })}
                       onAnnualIncomeRangeChange={(range) => setFormData({ ...formData, annual_income_range: range })}
                     />
@@ -518,10 +518,10 @@ const EditProfile = () => {
                         stateId={formData.state_id}
                         districtId={formData.district_id}
                         localBodyId={formData.local_body_id}
-                        onCountryChange={(id) => setFormData({ ...formData, country_id: id || '' })}
-                        onStateChange={(id) => setFormData({ ...formData, state_id: id || '' })}
-                        onDistrictChange={(id) => setFormData({ ...formData, district_id: id || '' })}
-                        onLocalBodyChange={(id) => setFormData({ ...formData, local_body_id: id || '' })}
+                        onCountryChange={(id) => setFormData({ ...formData, country_id: id || null })}
+                        onStateChange={(id) => setFormData({ ...formData, state_id: id || null })}
+                        onDistrictChange={(id) => setFormData({ ...formData, district_id: id || null })}
+                        onLocalBodyChange={(id) => setFormData({ ...formData, local_body_id: id || null })}
                         onNRIChange={(isNRI) => setFormData({ ...formData, is_nri: isNRI })}
                       />
                       <div className="mt-4">
@@ -545,10 +545,10 @@ const EditProfile = () => {
                         stateId={formData.native_state_id}
                         districtId={formData.native_district_id}
                         localBodyId={formData.native_local_body_id}
-                        onCountryChange={(id) => setFormData({ ...formData, native_country_id: id || '' })}
-                        onStateChange={(id) => setFormData({ ...formData, native_state_id: id || '' })}
-                        onDistrictChange={(id) => setFormData({ ...formData, native_district_id: id || '' })}
-                        onLocalBodyChange={(id) => setFormData({ ...formData, native_local_body_id: id || '' })}
+                        onCountryChange={(id) => setFormData({ ...formData, native_country_id: id || null })}
+                        onStateChange={(id) => setFormData({ ...formData, native_state_id: id || null })}
+                        onDistrictChange={(id) => setFormData({ ...formData, native_district_id: id || null })}
+                        onLocalBodyChange={(id) => setFormData({ ...formData, native_local_body_id: id || null })}
                         onNRIChange={() => {}}
                       />
                       <div className="mt-4">
