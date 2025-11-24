@@ -69,6 +69,10 @@ export const ReligionCasteDropdowns = ({
   const [parsiJewish, setParsiJewish] = useState<Subdivision[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Fallback: If selectedReligionName is empty but religionId exists, look it up
+  const effectiveReligionName = selectedReligionName || 
+    (religionId ? religions.find(r => r.id === religionId)?.name || "" : "");
+
   useEffect(() => {
     loadReligions();
     loadChristianDenominations();
@@ -201,14 +205,14 @@ export const ReligionCasteDropdowns = ({
     }
   };
 
-  const isChristianSelected = selectedReligionName.toLowerCase().includes('christian');
-  const isMuslimSelected = selectedReligionName.toLowerCase().includes('muslim');
-  const isJainSelected = selectedReligionName.toLowerCase().includes('jain');
-  const isParsiSelected = selectedReligionName.toLowerCase().includes('parsi');
-  const isJewishSelected = selectedReligionName.toLowerCase().includes('jewish');
-  const isHinduSelected = selectedReligionName.toLowerCase().includes('hindu');
-  const isSikhSelected = selectedReligionName.toLowerCase().includes('sikh');
-  const isBuddhistSelected = selectedReligionName.toLowerCase().includes('buddhist');
+  const isChristianSelected = effectiveReligionName.toLowerCase().includes('christian');
+  const isMuslimSelected = effectiveReligionName.toLowerCase().includes('muslim');
+  const isJainSelected = effectiveReligionName.toLowerCase().includes('jain');
+  const isParsiSelected = effectiveReligionName.toLowerCase().includes('parsi');
+  const isJewishSelected = effectiveReligionName.toLowerCase().includes('jewish');
+  const isHinduSelected = effectiveReligionName.toLowerCase().includes('hindu');
+  const isSikhSelected = effectiveReligionName.toLowerCase().includes('sikh');
+  const isBuddhistSelected = effectiveReligionName.toLowerCase().includes('buddhist');
   
   const showCasteSubcaste = isHinduSelected || isSikhSelected || isBuddhistSelected;
 
