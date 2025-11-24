@@ -45,7 +45,7 @@ export function Step3Personal({ formData, onChange, errors }: Step3Props) {
           value={formData.marital_status} 
           onValueChange={(value) => {
             onChange('marital_status', value);
-            if (value === 'unmarried') {
+            if (value === 'never_married') {
               onChange('children_status', 'none');
               onChange('children_living_with', null);
             }
@@ -55,7 +55,7 @@ export function Step3Personal({ formData, onChange, errors }: Step3Props) {
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="unmarried">Never Married</SelectItem>
+            <SelectItem value="never_married">Never Married</SelectItem>
             <SelectItem value="widowed">Widowed</SelectItem>
             <SelectItem value="divorced">Divorced</SelectItem>
             <SelectItem value="separated">Awaiting Divorce</SelectItem>
@@ -64,7 +64,7 @@ export function Step3Personal({ formData, onChange, errors }: Step3Props) {
         {errors.marital_status && <p className="text-sm text-destructive">{errors.marital_status}</p>}
       </div>
 
-      {formData.marital_status && formData.marital_status !== 'unmarried' && (
+      {formData.marital_status && formData.marital_status !== 'never_married' && (
         <>
           <div className="space-y-2">
             <Label htmlFor="children_status">Number of Children</Label>
