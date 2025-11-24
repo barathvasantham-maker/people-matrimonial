@@ -139,6 +139,7 @@ export function Step8Horoscope({ formData, onChange, errors }: Step8Props) {
         <Label htmlFor="gothram">Gothram (Optional)</Label>
         <Input
           id="gothram"
+          type="text"
           value={formData.gothram || ''}
           onChange={(e) => onChange('gothram', e.target.value)}
           placeholder="Enter gothram"
