@@ -18,6 +18,7 @@ interface ReligionCasteDropdownsProps {
   jainSubcasteId: string | null;
   parsiJewishId: string | null;
   selectedReligionName?: string;
+  religions?: Religion[]; // Optional: pass from parent to avoid duplicate loading
   onReligionChange: (id: string | null) => void;
   onCasteChange: (id: string | null) => void;
   onSubCasteChange: (id: string | null) => void;
@@ -52,6 +53,7 @@ export const ReligionCasteDropdowns = ({
   jainSubcasteId,
   parsiJewishId,
   selectedReligionName = "",
+  religions: religionsProp,
   onReligionChange,
   onCasteChange,
   onSubCasteChange,
@@ -73,13 +75,18 @@ export const ReligionCasteDropdowns = ({
   const effectiveReligionName = selectedReligionName || 
     (religionId ? religions.find(r => r.id === religionId)?.name || "" : "");
 
+  // Load religions on mount (only if not provided as prop)
   useEffect(() => {
-    loadReligions();
+    if (religionsProp && religionsProp.length > 0) {
+      setReligions(religionsProp);
+    } else {
+      loadReligions();
+    }
     loadChristianDenominations();
     loadMuslimSubdivisions();
     loadJainSubcastes();
     loadParsiJewish();
-  }, []);
+  }, [religionsProp]);
 
   useEffect(() => {
     if (religionId) {

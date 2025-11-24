@@ -437,6 +437,7 @@ const EditProfile = () => {
                       jainSubcasteId={formData.jain_subcaste_id}
                       parsiJewishId={formData.parsi_jewish_id}
                       selectedReligionName={selectedReligion?.name || ""}
+                      religions={religions}
                       onReligionChange={(id) => {
                         setFormData({ ...formData, religion_id: id || null });
                         // Let useEffect handle selectedReligion - prevents race condition
