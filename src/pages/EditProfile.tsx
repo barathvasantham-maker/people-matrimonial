@@ -27,6 +27,7 @@ const EditProfile = () => {
   const [profile, setProfile] = useState<any>(null);
   
   const [formData, setFormData] = useState({
+    full_name: '',
     gender: '',
     date_of_birth: '',
     height_cm: '',
@@ -42,6 +43,7 @@ const EditProfile = () => {
     rasi_id: '',
     nakshatra_id: '',
     dosham_id: '',
+    gothram: '',
     astrology_chart_url: '',
     country_id: '',
     state_id: '',
@@ -67,6 +69,12 @@ const EditProfile = () => {
     mother_status: '',
     siblings_male: '',
     siblings_female: '',
+    brothers_married: '',
+    brothers_married_children: '',
+    brothers_unmarried: '',
+    sisters_married: '',
+    sisters_married_children: '',
+    sisters_unmarried: '',
     food_preference: 'vegetarian',
     smoking_habit: 'none',
     drinking_habit: 'none',
@@ -107,6 +115,7 @@ const EditProfile = () => {
 
     setProfile(data);
     setFormData({
+      full_name: data.full_name || '',
       gender: data.gender || '',
       date_of_birth: data.date_of_birth || '',
       height_cm: data.height_cm?.toString() || '',
@@ -122,6 +131,7 @@ const EditProfile = () => {
       rasi_id: data.rasi_id || '',
       nakshatra_id: data.nakshatra_id || '',
       dosham_id: data.dosham_id || '',
+      gothram: data.gothram || '',
       astrology_chart_url: data.astrology_chart_url || '',
       country_id: data.country_id || '',
       state_id: data.state_id || '',
@@ -147,6 +157,12 @@ const EditProfile = () => {
       mother_status: data.mother_status || '',
       siblings_male: data.siblings_male?.toString() || '',
       siblings_female: data.siblings_female?.toString() || '',
+      brothers_married: data.brothers_married?.toString() || '',
+      brothers_married_children: data.brothers_married_children?.toString() || '',
+      brothers_unmarried: data.brothers_unmarried?.toString() || '',
+      sisters_married: data.sisters_married?.toString() || '',
+      sisters_married_children: data.sisters_married_children?.toString() || '',
+      sisters_unmarried: data.sisters_unmarried?.toString() || '',
       food_preference: data.food_preference || 'vegetarian',
       smoking_habit: data.smoking_habit || 'none',
       drinking_habit: data.drinking_habit || 'none',
@@ -176,6 +192,7 @@ const EditProfile = () => {
 
     try {
       const updateData: any = {
+        full_name: formData.full_name || null,
         gender: formData.gender,
         date_of_birth: formData.date_of_birth,
         height_cm: formData.height_cm ? parseInt(formData.height_cm) : null,
@@ -206,6 +223,12 @@ const EditProfile = () => {
         mother_status: formData.mother_status || null,
         siblings_male: formData.siblings_male ? parseInt(formData.siblings_male) : null,
         siblings_female: formData.siblings_female ? parseInt(formData.siblings_female) : null,
+        brothers_married: formData.brothers_married ? parseInt(formData.brothers_married) : null,
+        brothers_married_children: formData.brothers_married_children ? parseInt(formData.brothers_married_children) : null,
+        brothers_unmarried: formData.brothers_unmarried ? parseInt(formData.brothers_unmarried) : null,
+        sisters_married: formData.sisters_married ? parseInt(formData.sisters_married) : null,
+        sisters_married_children: formData.sisters_married_children ? parseInt(formData.sisters_married_children) : null,
+        sisters_unmarried: formData.sisters_unmarried ? parseInt(formData.sisters_unmarried) : null,
         food_preference: formData.food_preference,
         smoking_habit: formData.smoking_habit,
         drinking_habit: formData.drinking_habit,
@@ -219,6 +242,7 @@ const EditProfile = () => {
         updateData.rasi_id = formData.rasi_id || null;
         updateData.nakshatra_id = formData.nakshatra_id || null;
         updateData.dosham_id = formData.dosham_id || null;
+        updateData.gothram = formData.gothram || null;
         updateData.astrology_chart_url = formData.astrology_chart_url || null;
       } else if (religionName === 'muslim') {
         updateData.muslim_subdivision_id = formData.muslim_subdivision_id || null;
@@ -279,14 +303,13 @@ const EditProfile = () => {
           
           <form onSubmit={handleSubmit}>
             <Tabs defaultValue="personal" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9">
+              <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
                 <TabsTrigger value="personal">Personal</TabsTrigger>
                 <TabsTrigger value="religion">Religion</TabsTrigger>
                 <TabsTrigger value="education">Education</TabsTrigger>
                 <TabsTrigger value="location">Location</TabsTrigger>
                 <TabsTrigger value="family">Family</TabsTrigger>
                 <TabsTrigger value="lifestyle">Lifestyle</TabsTrigger>
-                {isHindu && <TabsTrigger value="horoscope">Horoscope</TabsTrigger>}
                 <TabsTrigger value="photos">Photos</TabsTrigger>
                 <TabsTrigger value="preferences">Preferences</TabsTrigger>
               </TabsList>
@@ -298,6 +321,17 @@ const EditProfile = () => {
                     <CardTitle>Personal Details</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    <div>
+                      <Label htmlFor="full_name">Full Name *</Label>
+                      <Input
+                        id="full_name"
+                        value={formData.full_name}
+                        onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                        placeholder="Enter full name"
+                        required
+                      />
+                    </div>
+
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="gender">Gender *</Label>
@@ -393,7 +427,7 @@ const EditProfile = () => {
                   <CardHeader>
                     <CardTitle>Religion & Caste</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-6">
                     <ReligionCasteDropdowns
                       religionId={formData.religion_id}
                       casteId={formData.caste_id}
@@ -410,6 +444,33 @@ const EditProfile = () => {
                       onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id || '' })}
                       onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id || '' })}
                     />
+
+                    {isHindu && (
+                      <div className="space-y-4 pt-6 border-t">
+                        <h3 className="text-lg font-semibold">Horoscope Details</h3>
+                        <AstrologyDropdowns
+                          rasiId={formData.rasi_id}
+                          nakshatraId={formData.nakshatra_id}
+                          doshamId={formData.dosham_id}
+                          astrologyChartUrl={formData.astrology_chart_url}
+                          isHindu={isHindu}
+                          onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || '' })}
+                          onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || '' })}
+                          onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || '' })}
+                          onAstrologyChartChange={(url) => setFormData({ ...formData, astrology_chart_url: url || '' })}
+                        />
+                        
+                        <div>
+                          <Label htmlFor="gothram">Gothram (Optional)</Label>
+                          <Input
+                            id="gothram"
+                            value={formData.gothram}
+                            onChange={(e) => setFormData({ ...formData, gothram: e.target.value })}
+                            placeholder="Enter gothram"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -534,25 +595,119 @@ const EditProfile = () => {
                           onChange={(e) => setFormData({ ...formData, mother_status: e.target.value })}
                         />
                       </div>
+                    </div>
 
-                      <div>
-                        <Label htmlFor="siblings_male">Number of Brothers</Label>
-                        <Input
-                          id="siblings_male"
-                          type="number"
-                          value={formData.siblings_male}
-                          onChange={(e) => setFormData({ ...formData, siblings_male: e.target.value })}
-                        />
+                    <div className="grid md:grid-cols-2 gap-6 mt-6">
+                      <div className="space-y-4">
+                        <h4 className="font-semibold">Brothers</h4>
+                        <div>
+                          <Label htmlFor="brothers_married">Married</Label>
+                          <Select 
+                            value={formData.brothers_married?.toString() || '0'} 
+                            onValueChange={(value) => setFormData({ ...formData, brothers_married: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[0, 1, 2, 3, 4, 5].map(num => (
+                                <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {parseInt(formData.brothers_married || '0') > 0 && (
+                          <div>
+                            <Label htmlFor="brothers_married_children">Children of Married Brothers</Label>
+                            <Select 
+                              value={formData.brothers_married_children?.toString() || '0'} 
+                              onValueChange={(value) => setFormData({ ...formData, brothers_married_children: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                  <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        <div>
+                          <Label htmlFor="brothers_unmarried">Unmarried</Label>
+                          <Select 
+                            value={formData.brothers_unmarried?.toString() || '0'} 
+                            onValueChange={(value) => setFormData({ ...formData, brothers_unmarried: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[0, 1, 2, 3, 4, 5].map(num => (
+                                <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
 
-                      <div>
-                        <Label htmlFor="siblings_female">Number of Sisters</Label>
-                        <Input
-                          id="siblings_female"
-                          type="number"
-                          value={formData.siblings_female}
-                          onChange={(e) => setFormData({ ...formData, siblings_female: e.target.value })}
-                        />
+                      <div className="space-y-4">
+                        <h4 className="font-semibold">Sisters</h4>
+                        <div>
+                          <Label htmlFor="sisters_married">Married</Label>
+                          <Select 
+                            value={formData.sisters_married?.toString() || '0'} 
+                            onValueChange={(value) => setFormData({ ...formData, sisters_married: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[0, 1, 2, 3, 4, 5].map(num => (
+                                <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {parseInt(formData.sisters_married || '0') > 0 && (
+                          <div>
+                            <Label htmlFor="sisters_married_children">Children of Married Sisters</Label>
+                            <Select 
+                              value={formData.sisters_married_children?.toString() || '0'} 
+                              onValueChange={(value) => setFormData({ ...formData, sisters_married_children: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                  <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        <div>
+                          <Label htmlFor="sisters_unmarried">Unmarried</Label>
+                          <Select 
+                            value={formData.sisters_unmarried?.toString() || '0'} 
+                            onValueChange={(value) => setFormData({ ...formData, sisters_unmarried: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[0, 1, 2, 3, 4, 5].map(num => (
+                                <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -613,30 +768,6 @@ const EditProfile = () => {
                   </CardContent>
                 </Card>
               </TabsContent>
-
-              {/* Horoscope Tab (Hindu only) */}
-              {isHindu && (
-                <TabsContent value="horoscope">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Horoscope Details</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <AstrologyDropdowns
-                        rasiId={formData.rasi_id}
-                        nakshatraId={formData.nakshatra_id}
-                        doshamId={formData.dosham_id}
-                        astrologyChartUrl={formData.astrology_chart_url}
-                        isHindu={isHindu}
-                        onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || '' })}
-                        onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || '' })}
-                        onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || '' })}
-                        onAstrologyChartChange={(url) => setFormData({ ...formData, astrology_chart_url: url || '' })}
-                      />
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              )}
 
               {/* Photos Tab */}
               <TabsContent value="photos">

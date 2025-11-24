@@ -94,6 +94,26 @@ export function Step6Family({ formData, onChange, errors }: Step6Props) {
               </SelectContent>
             </Select>
           </div>
+          
+          {formData.brothers_married > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="brothers_married_children">Children of Married Brothers</Label>
+              <Select 
+                value={formData.brothers_married_children?.toString() || '0'} 
+                onValueChange={(value) => onChange('brothers_married_children', parseInt(value))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                    <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="brothers_unmarried">Unmarried</Label>
             <Select 
@@ -130,6 +150,26 @@ export function Step6Family({ formData, onChange, errors }: Step6Props) {
               </SelectContent>
             </Select>
           </div>
+          
+          {formData.sisters_married > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="sisters_married_children">Children of Married Sisters</Label>
+              <Select 
+                value={formData.sisters_married_children?.toString() || '0'} 
+                onValueChange={(value) => onChange('sisters_married_children', parseInt(value))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                    <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="sisters_unmarried">Unmarried</Label>
             <Select 

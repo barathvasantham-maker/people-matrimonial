@@ -1414,6 +1414,9 @@ export type Database = {
           annual_income_range: string | null
           assets: string | null
           astrology_chart_url: string | null
+          brothers_married: number | null
+          brothers_married_children: number | null
+          brothers_unmarried: number | null
           caste: string | null
           caste_id: string | null
           children_status: Database["public"]["Enums"]["children_status"] | null
@@ -1436,7 +1439,9 @@ export type Database = {
           family_members: number | null
           father_status: string | null
           food_preference: Database["public"]["Enums"]["food_preference"] | null
+          full_name: string | null
           gender: Database["public"]["Enums"]["gender"]
+          gothram: string | null
           height_cm: number | null
           horoscope_data: Json | null
           id: string
@@ -1478,6 +1483,9 @@ export type Database = {
           siblings_details: Json | null
           siblings_female: number | null
           siblings_male: number | null
+          sisters_married: number | null
+          sisters_married_children: number | null
+          sisters_unmarried: number | null
           smoking_habit: Database["public"]["Enums"]["smoking_habit"] | null
           state: string | null
           state_id: string | null
@@ -1494,6 +1502,9 @@ export type Database = {
           annual_income_range?: string | null
           assets?: string | null
           astrology_chart_url?: string | null
+          brothers_married?: number | null
+          brothers_married_children?: number | null
+          brothers_unmarried?: number | null
           caste?: string | null
           caste_id?: string | null
           children_status?:
@@ -1520,7 +1531,9 @@ export type Database = {
           food_preference?:
             | Database["public"]["Enums"]["food_preference"]
             | null
+          full_name?: string | null
           gender: Database["public"]["Enums"]["gender"]
+          gothram?: string | null
           height_cm?: number | null
           horoscope_data?: Json | null
           id?: string
@@ -1562,6 +1575,9 @@ export type Database = {
           siblings_details?: Json | null
           siblings_female?: number | null
           siblings_male?: number | null
+          sisters_married?: number | null
+          sisters_married_children?: number | null
+          sisters_unmarried?: number | null
           smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           state_id?: string | null
@@ -1578,6 +1594,9 @@ export type Database = {
           annual_income_range?: string | null
           assets?: string | null
           astrology_chart_url?: string | null
+          brothers_married?: number | null
+          brothers_married_children?: number | null
+          brothers_unmarried?: number | null
           caste?: string | null
           caste_id?: string | null
           children_status?:
@@ -1604,7 +1623,9 @@ export type Database = {
           food_preference?:
             | Database["public"]["Enums"]["food_preference"]
             | null
+          full_name?: string | null
           gender?: Database["public"]["Enums"]["gender"]
+          gothram?: string | null
           height_cm?: number | null
           horoscope_data?: Json | null
           id?: string
@@ -1646,6 +1667,9 @@ export type Database = {
           siblings_details?: Json | null
           siblings_female?: number | null
           siblings_male?: number | null
+          sisters_married?: number | null
+          sisters_married_children?: number | null
+          sisters_unmarried?: number | null
           smoking_habit?: Database["public"]["Enums"]["smoking_habit"] | null
           state?: string | null
           state_id?: string | null
