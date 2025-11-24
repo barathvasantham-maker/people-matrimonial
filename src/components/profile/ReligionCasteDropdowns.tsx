@@ -122,8 +122,14 @@ export const ReligionCasteDropdowns = ({
 
     if (error) {
       console.error("Error loading castes:", error);
+      setCastes([]);
     } else {
-      setCastes(data || []);
+      // Deduplicate castes by name (keep first occurrence)
+      const uniqueCastes = (data || []).filter(
+        (caste, index, self) =>
+          index === self.findIndex((c) => c.name === caste.name)
+      );
+      setCastes(uniqueCastes);
     }
     setLoading(false);
   };
