@@ -438,7 +438,7 @@ const EditProfile = () => {
                       parsiJewishId={formData.parsi_jewish_id}
                       selectedReligionName={selectedReligion?.name || ""}
                       onReligionChange={(id) => {
-                        setFormData({ ...formData, religion_id: id || '' });
+                        setFormData({ ...formData, religion_id: id });
                         if (id && religions.length > 0) {
                           const religion = religions.find(r => r.id === id);
                           if (religion) {
@@ -448,12 +448,12 @@ const EditProfile = () => {
                           setSelectedReligion(null);
                         }
                       }}
-                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id || '' })}
-                      onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || '' })}
-                      onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id || '' })}
-                      onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id || '' })}
-                      onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id || '' })}
-                      onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id || '' })}
+                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id })}
+                      onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id })}
+                      onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id })}
+                      onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id })}
+                      onJainSubcasteChange={(id) => setFormData({ ...formData, jain_subcaste_id: id })}
+                      onParsiJewishChange={(id) => setFormData({ ...formData, parsi_jewish_id: id })}
                     />
 
                     {isHindu && (
