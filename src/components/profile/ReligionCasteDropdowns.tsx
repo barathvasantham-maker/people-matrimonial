@@ -17,6 +17,7 @@ interface ReligionCasteDropdownsProps {
   muslimSubdivisionId: string | null;
   jainSubcasteId: string | null;
   parsiJewishId: string | null;
+  selectedReligionName?: string;
   onReligionChange: (id: string | null) => void;
   onCasteChange: (id: string | null) => void;
   onSubCasteChange: (id: string | null) => void;
@@ -50,6 +51,7 @@ export const ReligionCasteDropdowns = ({
   muslimSubdivisionId,
   jainSubcasteId,
   parsiJewishId,
+  selectedReligionName = "",
   onReligionChange,
   onCasteChange,
   onSubCasteChange,
@@ -65,7 +67,6 @@ export const ReligionCasteDropdowns = ({
   const [muslimSubdivisions, setMuslimSubdivisions] = useState<Subdivision[]>([]);
   const [jainSubcastes, setJainSubcastes] = useState<Subdivision[]>([]);
   const [parsiJewish, setParsiJewish] = useState<Subdivision[]>([]);
-  const [selectedReligionName, setSelectedReligionName] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -79,14 +80,11 @@ export const ReligionCasteDropdowns = ({
   useEffect(() => {
     if (religionId) {
       loadCastes(religionId);
-      const religion = religions.find(r => r.id === religionId);
-      setSelectedReligionName(religion?.name || "");
     } else {
       setCastes([]);
       setSubCastes([]);
-      setSelectedReligionName("");
     }
-  }, [religionId, religions]);
+  }, [religionId]);
 
   useEffect(() => {
     if (casteId) {

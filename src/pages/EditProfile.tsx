@@ -436,7 +436,18 @@ const EditProfile = () => {
                       muslimSubdivisionId={formData.muslim_subdivision_id}
                       jainSubcasteId={formData.jain_subcaste_id}
                       parsiJewishId={formData.parsi_jewish_id}
-                      onReligionChange={(id) => setFormData({ ...formData, religion_id: id || '' })}
+                      selectedReligionName={selectedReligion?.name || ""}
+                      onReligionChange={(id) => {
+                        setFormData({ ...formData, religion_id: id || '' });
+                        if (id && religions.length > 0) {
+                          const religion = religions.find(r => r.id === id);
+                          if (religion) {
+                            setSelectedReligion(religion);
+                          }
+                        } else {
+                          setSelectedReligion(null);
+                        }
+                      }}
                       onCasteChange={(id) => setFormData({ ...formData, caste_id: id || '' })}
                       onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || '' })}
                       onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id || '' })}
