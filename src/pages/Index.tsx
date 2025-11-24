@@ -521,7 +521,7 @@ const Index = () => {
                 <li><Link to="/search?religion=christian" className="hover:text-primary transition-colors">Christian Matrimonial</Link></li>
                 <li><Link to="/search?religion=jain" className="hover:text-primary transition-colors">Jain Matrimonial</Link></li>
                 <li><Link to="/search?religion=sikh" className="hover:text-primary transition-colors">Sikh Matrimonial</Link></li>
-                <li><Link to="/search?religion=buddhist" className="hover:text-primary transition-colors">Buddhist Matrimony</Link></li>
+                <li><Link to="/search?religion=buddhist" className="hover:text-primary transition-colors">Buddhist Matrimonial</Link></li>
               </ul>
             </div>
           </div>
