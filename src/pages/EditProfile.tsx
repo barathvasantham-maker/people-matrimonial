@@ -374,15 +374,15 @@ const EditProfile = () => {
                             <SelectValue placeholder="Select status" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="unmarried">Unmarried</SelectItem>
+                            <SelectItem value="never_married">Never Married</SelectItem>
                             <SelectItem value="divorced">Divorced</SelectItem>
                             <SelectItem value="widowed">Widowed</SelectItem>
-                            <SelectItem value="awaiting_divorce">Awaiting Divorce</SelectItem>
+                            <SelectItem value="separated">Awaiting Divorce</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
-                      {formData.marital_status !== 'unmarried' && (
+                      {formData.marital_status !== 'never_married' && (
                         <div>
                           <Label htmlFor="children_status">Children Status</Label>
                           <Select value={formData.children_status} onValueChange={(value) => setFormData({ ...formData, children_status: value })}>
