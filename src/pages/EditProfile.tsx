@@ -439,14 +439,7 @@ const EditProfile = () => {
                       selectedReligionName={selectedReligion?.name || ""}
                       onReligionChange={(id) => {
                         setFormData({ ...formData, religion_id: id || '' });
-                        if (id && religions.length > 0) {
-                          const religion = religions.find(r => r.id === id);
-                          if (religion) {
-                            setSelectedReligion(religion);
-                          }
-                        } else {
-                          setSelectedReligion(null);
-                        }
+                        // Let useEffect handle selectedReligion - prevents race condition
                       }}
                       onCasteChange={(id) => setFormData({ ...formData, caste_id: id || '' })}
                       onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id || '' })}
