@@ -15,6 +15,7 @@ import Logo from '@/components/Logo';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { toast } from 'sonner';
 import { MultiSelectDropdown } from '@/components/search/MultiSelectDropdown';
+import { AdvancedFilters } from '@/components/search/AdvancedFilters';
 interface Profile {
   id: string;
   gender: string;
@@ -99,9 +100,58 @@ const Search = () => {
   const [nakshatras, setNakshatras] = useState<any[]>([]);
   const [doshams, setDoshams] = useState<any[]>([]);
   const [motherTongues, setMotherTongues] = useState<any[]>([]);
+
+  // Filtered castes for conditional display
+  const [filteredCastes, setFilteredCastes] = useState<any[]>([]);
+  const [regularFilteredCastes, setRegularFilteredCastes] = useState<any[]>([]);
+
+  // Advanced filters modal
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   useEffect(() => {
     fetchMasterData();
   }, []);
+
+  // Helper functions for religion-based conditional rendering
+  const isHinduRelatedReligion = (religionId: string) => {
+    const religion = religions.find(r => r.id === religionId);
+    return religion && ['hindu', 'sikh', 'buddhist'].some(name => 
+      religion.name.toLowerCase().includes(name)
+    );
+  };
+
+  const shouldShowCaste = (selectedReligionIds: string | string[]) => {
+    if (!selectedReligionIds) return false;
+    const ids = Array.isArray(selectedReligionIds) ? selectedReligionIds : [selectedReligionIds];
+    return ids.some(id => id && isHinduRelatedReligion(id));
+  };
+
+  // Filter castes for Quick Search
+  useEffect(() => {
+    if (quickFilters.religion && isHinduRelatedReligion(quickFilters.religion)) {
+      const filtered = castes.filter(c => c.religion_id === quickFilters.religion);
+      setFilteredCastes(filtered);
+    } else {
+      setFilteredCastes([]);
+    }
+  }, [quickFilters.religion, castes, religions]);
+
+  // Filter castes for Regular Search
+  useEffect(() => {
+    if (regularFilters.religion && regularFilters.religion.length > 0) {
+      const hasHinduRelated = regularFilters.religion.some(id => isHinduRelatedReligion(id));
+      
+      if (hasHinduRelated) {
+        const filtered = castes.filter(c => 
+          regularFilters.religion.includes(c.religion_id)
+        );
+        setRegularFilteredCastes(filtered);
+      } else {
+        setRegularFilteredCastes([]);
+      }
+    } else {
+      setRegularFilteredCastes([]);
+    }
+  }, [regularFilters.religion, castes, religions]);
 
   const fetchMasterData = async () => {
     const [religionsRes, castesRes, countriesRes, statesRes, districtsRes, educationRes, occupationsRes, rasisRes, nakshatrasRes, doshamsRes, motherTonguesRes] = await Promise.all([
@@ -260,6 +310,74 @@ const Search = () => {
   const handleAdvancedSearch = () => {
     fetchProfiles(advancedFilters);
   };
+
+  const handleAdvancedFiltersApply = async (filters: any) => {
+    setLoading(true);
+    
+    let query = supabase
+      .from('profiles')
+      .select('*')
+      .eq('status', 'active');
+
+    // Apply all filters from the AdvancedFilters component
+    if (filters.gender) query = query.eq('gender', filters.gender);
+    
+    // Age filtering
+    if (filters.minAge || filters.maxAge) {
+      const today = new Date();
+      if (filters.maxAge) {
+        const minDob = new Date(today.getFullYear() - filters.maxAge, today.getMonth(), today.getDate());
+        query = query.gte('date_of_birth', minDob.toISOString().split('T')[0]);
+      }
+      if (filters.minAge) {
+        const maxDob = new Date(today.getFullYear() - filters.minAge, today.getMonth(), today.getDate());
+        query = query.lte('date_of_birth', maxDob.toISOString().split('T')[0]);
+      }
+    }
+
+    if (filters.minHeight) query = query.gte('height_cm', filters.minHeight);
+    if (filters.maxHeight) query = query.lte('height_cm', filters.maxHeight);
+    if (filters.maritalStatus?.length) query = query.in('marital_status', filters.maritalStatus);
+    if (filters.religion_id?.length) query = query.in('religion_id', filters.religion_id);
+    if (filters.caste_id?.length) query = query.in('caste_id', filters.caste_id);
+    if (filters.sub_caste_id?.length) query = query.in('sub_caste_id', filters.sub_caste_id);
+    if (filters.christian_denomination_id?.length) query = query.in('christian_denomination_id', filters.christian_denomination_id);
+    if (filters.muslim_subdivision_id?.length) query = query.in('muslim_subdivision_id', filters.muslim_subdivision_id);
+    if (filters.jain_subcaste_id?.length) query = query.in('jain_subcaste_id', filters.jain_subcaste_id);
+    if (filters.parsi_jewish_id?.length) query = query.in('parsi_jewish_id', filters.parsi_jewish_id);
+    if (filters.mother_tongue_id?.length) query = query.in('mother_tongue_id', filters.mother_tongue_id);
+    if (filters.country_id?.length) query = query.in('country_id', filters.country_id);
+    if (filters.state_id?.length) query = query.in('state_id', filters.state_id);
+    if (filters.district_id?.length) query = query.in('district_id', filters.district_id);
+    if (filters.education_id?.length) query = query.in('education_id', filters.education_id);
+    if (filters.occupation_id?.length) query = query.in('occupation_id', filters.occupation_id);
+    if (filters.food_preference?.length) query = query.in('food_preference', filters.food_preference);
+    if (filters.drinking_habit?.length) query = query.in('drinking_habit', filters.drinking_habit);
+    if (filters.smoking_habit?.length) query = query.in('smoking_habit', filters.smoking_habit);
+    if (filters.rasi_id?.length) query = query.in('rasi_id', filters.rasi_id);
+    if (filters.nakshatra_id?.length) query = query.in('nakshatra_id', filters.nakshatra_id);
+    if (filters.dosham_id?.length) query = query.in('dosham_id', filters.dosham_id);
+
+    // Sorting
+    if (sortBy === 'newest') {
+      query = query.order('created_at', { ascending: false });
+    } else if (sortBy === 'active') {
+      query = query.order('updated_at', { ascending: false });
+    }
+
+    query = query.limit(50);
+
+    const { data, error } = await query;
+    
+    if (error) {
+      console.error('Search error:', error);
+      toast.error('Failed to search profiles');
+    } else {
+      setProfiles(data || []);
+    }
+    
+    setLoading(false);
+  };
   const calculateAge = (dob: string) => {
     const today = new Date();
     const birthDate = new Date(dob);
@@ -354,7 +472,14 @@ const Search = () => {
 
                   <div className="space-y-2">
                     <Label>Religion</Label>
-                    <Select value={quickFilters.religion} onValueChange={(value) => setQuickFilters({ ...quickFilters, religion: value })}>
+                    <Select 
+                      value={quickFilters.religion} 
+                      onValueChange={(value) => setQuickFilters({ 
+                        ...quickFilters, 
+                        religion: value,
+                        caste: '' // Clear caste selection when religion changes
+                      })}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select religion" />
                       </SelectTrigger>
@@ -366,19 +491,21 @@ const Search = () => {
                     </Select>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>Caste</Label>
-                    <Select value={quickFilters.caste} onValueChange={(value) => setQuickFilters({ ...quickFilters, caste: value })}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select caste" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {castes.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {shouldShowCaste(quickFilters.religion) && (
+                    <div className="space-y-2">
+                      <Label>Caste</Label>
+                      <Select value={quickFilters.caste} onValueChange={(value) => setQuickFilters({ ...quickFilters, caste: value })}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select caste" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {filteredCastes.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label>Country</Label>
@@ -502,20 +629,26 @@ const Search = () => {
                     <MultiSelectDropdown
                       options={religions}
                       selectedIds={regularFilters.religion}
-                      onChange={(values) => setRegularFilters({ ...regularFilters, religion: values })}
+                      onChange={(values) => setRegularFilters({ 
+                        ...regularFilters, 
+                        religion: values,
+                        caste: [] // Clear caste selection when religion changes
+                      })}
                       placeholder="Select religion"
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>Caste</Label>
-                    <MultiSelectDropdown
-                      options={castes}
-                      selectedIds={regularFilters.caste}
-                      onChange={(values) => setRegularFilters({ ...regularFilters, caste: values })}
-                      placeholder="Select caste"
-                    />
-                  </div>
+                  {shouldShowCaste(regularFilters.religion) && (
+                    <div className="space-y-2">
+                      <Label>Caste</Label>
+                      <MultiSelectDropdown
+                        options={regularFilteredCastes}
+                        selectedIds={regularFilters.caste}
+                        onChange={(values) => setRegularFilters({ ...regularFilters, caste: values })}
+                        placeholder="Select caste"
+                      />
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label>Mother Tongue</Label>
@@ -609,215 +742,27 @@ const Search = () => {
 
           {/* Advanced Search Tab */}
           <TabsContent value="advanced" className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="space-y-6">
-                  {/* Include all regular filters */}
-                  <div>
-                    <h3 className="text-lg font-semibold mb-4">Basic Filters</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label>Gender</Label>
-                        <Select value={advancedFilters.gender} onValueChange={(value) => setAdvancedFilters({ ...advancedFilters, gender: value })}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select gender" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="male">Male</SelectItem>
-                            <SelectItem value="female">Female</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Age Range</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            type="number"
-                            placeholder="Min"
-                            value={advancedFilters.minAge}
-                            onChange={(e) => setAdvancedFilters({ ...advancedFilters, minAge: e.target.value })}
-                          />
-                          <Input
-                            type="number"
-                            placeholder="Max"
-                            value={advancedFilters.maxAge}
-                            onChange={(e) => setAdvancedFilters({ ...advancedFilters, maxAge: e.target.value })}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Height Range (cm)</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            type="number"
-                            placeholder="Min"
-                            value={advancedFilters.minHeight}
-                            onChange={(e) => setAdvancedFilters({ ...advancedFilters, minHeight: e.target.value })}
-                          />
-                          <Input
-                            type="number"
-                            placeholder="Max"
-                            value={advancedFilters.maxHeight}
-                            onChange={(e) => setAdvancedFilters({ ...advancedFilters, maxHeight: e.target.value })}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Marital Status</Label>
-                        <MultiSelectDropdown
-                          options={[
-                            { id: 'never_married', name: 'Never Married' },
-                            { id: 'divorced', name: 'Divorced' },
-                            { id: 'widowed', name: 'Widowed' },
-                            { id: 'separated', name: 'Separated' },
-                          ]}
-                          selectedIds={advancedFilters.maritalStatus}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, maritalStatus: values })}
-                          placeholder="Select marital status"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Religion</Label>
-                        <MultiSelectDropdown
-                          options={religions}
-                          selectedIds={advancedFilters.religion}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, religion: values })}
-                          placeholder="Select religion"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Education</Label>
-                        <MultiSelectDropdown
-                          options={educationLevels}
-                          selectedIds={advancedFilters.education}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, education: values })}
-                          placeholder="Select education"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Lifestyle Filters */}
-                  <div>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                      <SlidersHorizontal className="h-5 w-5" />
-                      Lifestyle Preferences
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label>Diet</Label>
-                        <MultiSelectDropdown
-                          options={[
-                            { id: 'vegetarian', name: 'Vegetarian' },
-                            { id: 'non_vegetarian', name: 'Non-Vegetarian' },
-                            { id: 'eggetarian', name: 'Eggetarian' },
-                            { id: 'vegan', name: 'Vegan' },
-                          ]}
-                          selectedIds={advancedFilters.diet}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, diet: values })}
-                          placeholder="Select diet"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Smoking</Label>
-                        <MultiSelectDropdown
-                          options={[
-                            { id: 'none', name: 'No' },
-                            { id: 'occasionally', name: 'Occasionally' },
-                            { id: 'yes', name: 'Yes' },
-                          ]}
-                          selectedIds={advancedFilters.smoking}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, smoking: values })}
-                          placeholder="Select smoking"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Drinking</Label>
-                        <MultiSelectDropdown
-                          options={[
-                            { id: 'none', name: 'No' },
-                            { id: 'socially', name: 'Socially' },
-                            { id: 'yes', name: 'Yes' },
-                          ]}
-                          selectedIds={advancedFilters.drinking}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, drinking: values })}
-                          placeholder="Select drinking"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Astrological Filters (for Hindus) */}
-                  <div>
-                    <h3 className="text-lg font-semibold mb-4">Astrological Details (Hindu)</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label>Rasi</Label>
-                        <MultiSelectDropdown
-                          options={rasis}
-                          selectedIds={advancedFilters.rasi}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, rasi: values })}
-                          placeholder="Select rasi"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Nakshatra</Label>
-                        <MultiSelectDropdown
-                          options={nakshatras}
-                          selectedIds={advancedFilters.nakshatra}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, nakshatra: values })}
-                          placeholder="Select nakshatra"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Dosham</Label>
-                        <MultiSelectDropdown
-                          options={doshams}
-                          selectedIds={advancedFilters.dosham}
-                          onChange={(values) => setAdvancedFilters({ ...advancedFilters, dosham: values })}
-                          placeholder="Select dosham"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-4">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="advanced-photo"
-                        checked={advancedFilters.withPhoto}
-                        onCheckedChange={(checked) => setAdvancedFilters({ ...advancedFilters, withPhoto: checked as boolean })}
-                      />
-                      <Label htmlFor="advanced-photo" className="cursor-pointer">With Photo Only</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="advanced-horoscope"
-                        checked={advancedFilters.withHoroscope}
-                        onCheckedChange={(checked) => setAdvancedFilters({ ...advancedFilters, withHoroscope: checked as boolean })}
-                      />
-                      <Label htmlFor="advanced-horoscope" className="cursor-pointer">With Horoscope</Label>
-                    </div>
-                  </div>
-
-                  <div className="mt-6">
-                    <Button onClick={handleAdvancedSearch} className="w-full gradient-cta">
-                      <SearchIcon className="mr-2 h-4 w-4" />
-                      Search Profiles
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {showAdvancedFilters ? (
+              <AdvancedFilters
+                onApply={(filters) => {
+                  handleAdvancedFiltersApply(filters);
+                  setShowAdvancedFilters(false);
+                }}
+                onClose={() => setShowAdvancedFilters(false)}
+              />
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <Button 
+                    onClick={() => setShowAdvancedFilters(true)} 
+                    className="w-full gradient-cta"
+                  >
+                    <SlidersHorizontal className="mr-2 h-4 w-4" />
+                    Open Advanced Filters
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
 
