@@ -219,7 +219,7 @@ export const ReligionCasteDropdowns = ({
       <div>
         <Label htmlFor="religion">Religion</Label>
         <Select
-          value={religionId || ""}
+          value={religionId || undefined}
           onValueChange={(value) => {
             onReligionChange(value || null);
             onCasteChange(null);
@@ -248,7 +248,7 @@ export const ReligionCasteDropdowns = ({
         <div>
           <Label htmlFor="christian-denomination">Christian Denomination</Label>
           <Select
-            value={christianDenominationId || ""}
+            value={christianDenominationId || undefined}
             onValueChange={(value) => onChristianDenominationChange(value || null)}
             disabled={loading}
           >
@@ -270,7 +270,7 @@ export const ReligionCasteDropdowns = ({
         <div>
           <Label htmlFor="muslim-subdivision">Muslim Sub-division</Label>
           <Select
-            value={muslimSubdivisionId || ""}
+            value={muslimSubdivisionId || undefined}
             onValueChange={(value) => onMuslimSubdivisionChange(value || null)}
             disabled={loading}
           >
@@ -292,7 +292,7 @@ export const ReligionCasteDropdowns = ({
         <div>
           <Label htmlFor="jain-subcaste">Jain Subcaste</Label>
           <Select
-            value={jainSubcasteId || ""}
+            value={jainSubcasteId || undefined}
             onValueChange={(value) => onJainSubcasteChange(value || null)}
             disabled={loading}
           >
@@ -314,7 +314,7 @@ export const ReligionCasteDropdowns = ({
         <div>
           <Label htmlFor="parsi-jewish">Community</Label>
           <Select
-            value={parsiJewishId || ""}
+            value={parsiJewishId || undefined}
             onValueChange={(value) => onParsiJewishChange(value || null)}
             disabled={loading}
           >
@@ -337,7 +337,7 @@ export const ReligionCasteDropdowns = ({
           <div>
             <Label htmlFor="caste">Caste</Label>
             <Select
-              value={casteId || ""}
+              value={casteId || undefined}
               onValueChange={(value) => {
                 onCasteChange(value || null);
                 onSubCasteChange(null);
@@ -361,7 +361,7 @@ export const ReligionCasteDropdowns = ({
             <div>
               <Label htmlFor="sub-caste">Sub-Caste</Label>
               <Select
-                value={subCasteId || ""}
+                value={subCasteId || undefined}
                 onValueChange={(value) => onSubCasteChange(value || null)}
                 disabled={loading}
               >
