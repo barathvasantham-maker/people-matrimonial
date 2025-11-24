@@ -26,44 +26,96 @@ const EditProfile = () => {
   const [submitting, setSubmitting] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    full_name: string;
+    gender: string;
+    date_of_birth: string;
+    height_cm: string;
+    marital_status: string;
+    children_status: string;
+    religion_id: string | null;
+    caste_id: string | null;
+    sub_caste_id: string | null;
+    christian_denomination_id: string | null;
+    muslim_subdivision_id: string | null;
+    jain_subcaste_id: string | null;
+    parsi_jewish_id: string | null;
+    rasi_id: string | null;
+    nakshatra_id: string | null;
+    dosham_id: string | null;
+    gothram: string;
+    astrology_chart_url: string;
+    country_id: string | null;
+    state_id: string | null;
+    district_id: string | null;
+    local_body_id: string | null;
+    city: string;
+    is_nri: boolean;
+    native_country_id: string | null;
+    native_state_id: string | null;
+    native_district_id: string | null;
+    native_local_body_id: string | null;
+    native_city: string;
+    education_id: string | null;
+    additional_education_details: string;
+    occupation_id: string | null;
+    occupation_details: string;
+    annual_income_range: string;
+    about: string;
+    mother_tongue_id: string | null;
+    languages: string[];
+    family_members: string;
+    father_status: string;
+    mother_status: string;
+    siblings_male: string;
+    siblings_female: string;
+    brothers_married: string;
+    brothers_married_children: string;
+    brothers_unmarried: string;
+    sisters_married: string;
+    sisters_married_children: string;
+    sisters_unmarried: string;
+    food_preference: string;
+    smoking_habit: string;
+    drinking_habit: string;
+  }>({
     full_name: '',
     gender: '',
     date_of_birth: '',
     height_cm: '',
     marital_status: '',
     children_status: 'none',
-    religion_id: '',
-    caste_id: '',
-    sub_caste_id: '',
-    christian_denomination_id: '',
-    muslim_subdivision_id: '',
-    jain_subcaste_id: '',
-    parsi_jewish_id: '',
-    rasi_id: '',
-    nakshatra_id: '',
-    dosham_id: '',
+    religion_id: null,
+    caste_id: null,
+    sub_caste_id: null,
+    christian_denomination_id: null,
+    muslim_subdivision_id: null,
+    jain_subcaste_id: null,
+    parsi_jewish_id: null,
+    rasi_id: null,
+    nakshatra_id: null,
+    dosham_id: null,
     gothram: '',
     astrology_chart_url: '',
-    country_id: '',
-    state_id: '',
-    district_id: '',
-    local_body_id: '',
+    country_id: null,
+    state_id: null,
+    district_id: null,
+    local_body_id: null,
     city: '',
     is_nri: false,
-    native_country_id: '',
-    native_state_id: '',
-    native_district_id: '',
-    native_local_body_id: '',
+    native_country_id: null,
+    native_state_id: null,
+    native_district_id: null,
+    native_local_body_id: null,
     native_city: '',
-    education_id: '',
+    education_id: null,
     additional_education_details: '',
-    occupation_id: '',
+    occupation_id: null,
     occupation_details: '',
     annual_income_range: '',
     about: '',
-    mother_tongue_id: '',
-    languages: [] as string[],
+    mother_tongue_id: null,
+    languages: [],
     family_members: '',
     father_status: '',
     mother_status: '',
@@ -121,36 +173,36 @@ const EditProfile = () => {
       height_cm: data.height_cm?.toString() || '',
       marital_status: data.marital_status || '',
       children_status: data.children_status || 'none',
-      religion_id: data.religion_id || '',
-      caste_id: data.caste_id || '',
-      sub_caste_id: data.sub_caste_id || '',
-      christian_denomination_id: data.christian_denomination_id || '',
-      muslim_subdivision_id: data.muslim_subdivision_id || '',
-      jain_subcaste_id: data.jain_subcaste_id || '',
-      parsi_jewish_id: data.parsi_jewish_id || '',
-      rasi_id: data.rasi_id || '',
-      nakshatra_id: data.nakshatra_id || '',
-      dosham_id: data.dosham_id || '',
+      religion_id: data.religion_id || null,
+      caste_id: data.caste_id || null,
+      sub_caste_id: data.sub_caste_id || null,
+      christian_denomination_id: data.christian_denomination_id || null,
+      muslim_subdivision_id: data.muslim_subdivision_id || null,
+      jain_subcaste_id: data.jain_subcaste_id || null,
+      parsi_jewish_id: data.parsi_jewish_id || null,
+      rasi_id: data.rasi_id || null,
+      nakshatra_id: data.nakshatra_id || null,
+      dosham_id: data.dosham_id || null,
       gothram: data.gothram || '',
       astrology_chart_url: data.astrology_chart_url || '',
-      country_id: data.country_id || '',
-      state_id: data.state_id || '',
-      district_id: data.district_id || '',
-      local_body_id: data.local_body_id || '',
+      country_id: data.country_id || null,
+      state_id: data.state_id || null,
+      district_id: data.district_id || null,
+      local_body_id: data.local_body_id || null,
       city: data.city || '',
       is_nri: data.is_nri || false,
-      native_country_id: data.native_country_id || '',
-      native_state_id: data.native_state_id || '',
-      native_district_id: data.native_district_id || '',
-      native_local_body_id: data.native_local_body_id || '',
+      native_country_id: data.native_country_id || null,
+      native_state_id: data.native_state_id || null,
+      native_district_id: data.native_district_id || null,
+      native_local_body_id: data.native_local_body_id || null,
       native_city: data.native_city || '',
-      education_id: data.education_id || '',
+      education_id: data.education_id || null,
       additional_education_details: data.additional_education_details || '',
-      occupation_id: data.occupation_id || '',
+      occupation_id: data.occupation_id || null,
       occupation_details: data.occupation_details || '',
       annual_income_range: data.annual_income_range || '',
       about: data.about || '',
-      mother_tongue_id: data.mother_tongue_id || '',
+      mother_tongue_id: data.mother_tongue_id || null,
       languages: data.languages || [],
       family_members: data.family_members?.toString() || '',
       father_status: data.father_status || '',
@@ -438,7 +490,20 @@ const EditProfile = () => {
                       parsiJewishId={formData.parsi_jewish_id}
                       selectedReligionName={selectedReligion?.name || ""}
                       onReligionChange={(id) => {
-                        setFormData({ ...formData, religion_id: id });
+                        setFormData({ 
+                          ...formData, 
+                          religion_id: id,
+                          // Clear religion-specific fields when religion changes
+                          caste_id: null,
+                          sub_caste_id: null,
+                          christian_denomination_id: null,
+                          muslim_subdivision_id: null,
+                          jain_subcaste_id: null,
+                          parsi_jewish_id: null,
+                          rasi_id: null,
+                          nakshatra_id: null,
+                          dosham_id: null
+                        });
                         if (id && religions.length > 0) {
                           const religion = religions.find(r => r.id === id);
                           if (religion) {
@@ -448,7 +513,7 @@ const EditProfile = () => {
                           setSelectedReligion(null);
                         }
                       }}
-                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id })}
+                      onCasteChange={(id) => setFormData({ ...formData, caste_id: id, sub_caste_id: null })}
                       onSubCasteChange={(id) => setFormData({ ...formData, sub_caste_id: id })}
                       onChristianDenominationChange={(id) => setFormData({ ...formData, christian_denomination_id: id })}
                       onMuslimSubdivisionChange={(id) => setFormData({ ...formData, muslim_subdivision_id: id })}
@@ -465,9 +530,9 @@ const EditProfile = () => {
                           doshamId={formData.dosham_id}
                           astrologyChartUrl={formData.astrology_chart_url}
                           isHindu={isHindu}
-                          onRasiChange={(id) => setFormData({ ...formData, rasi_id: id || '' })}
-                          onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id || '' })}
-                          onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id || '' })}
+                          onRasiChange={(id) => setFormData({ ...formData, rasi_id: id })}
+                          onNakshatraChange={(id) => setFormData({ ...formData, nakshatra_id: id })}
+                          onDoshamChange={(id) => setFormData({ ...formData, dosham_id: id })}
                           onAstrologyChartChange={(url) => setFormData({ ...formData, astrology_chart_url: url || '' })}
                         />
                         
