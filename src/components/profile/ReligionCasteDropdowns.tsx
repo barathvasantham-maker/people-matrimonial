@@ -234,7 +234,7 @@ export const ReligionCasteDropdowns = ({
           <SelectTrigger id="religion">
             <SelectValue placeholder="Select religion" />
           </SelectTrigger>
-          <SelectContent className="z-[80]">
+          <SelectContent>
             {religions.map((religion) => (
               <SelectItem key={religion.id} value={religion.id}>
                 {religion.name}
@@ -255,7 +255,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="christian-denomination">
               <SelectValue placeholder="Select Christian Denomination" />
             </SelectTrigger>
-            <SelectContent className="z-[80]">
+            <SelectContent>
               {christianDenominations.map((sub) => (
                 <SelectItem key={sub.id} value={sub.id}>
                   {sub.name}
@@ -277,7 +277,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="muslim-subdivision">
               <SelectValue placeholder="Select Muslim Sub-division" />
             </SelectTrigger>
-            <SelectContent className="z-[80]">
+            <SelectContent>
               {muslimSubdivisions.map((sub) => (
                 <SelectItem key={sub.id} value={sub.id}>
                   {sub.name}
@@ -299,7 +299,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="jain-subcaste">
               <SelectValue placeholder="Select Jain Subcaste" />
             </SelectTrigger>
-            <SelectContent className="z-[80]">
+            <SelectContent>
               {jainSubcastes.map((sub) => (
                 <SelectItem key={sub.id} value={sub.id}>
                   {sub.name}
@@ -321,7 +321,7 @@ export const ReligionCasteDropdowns = ({
             <SelectTrigger id="parsi-jewish">
               <SelectValue placeholder="Select Community" />
             </SelectTrigger>
-            <SelectContent className="z-[80]">
+            <SelectContent>
               {parsiJewish.map((sub) => (
                 <SelectItem key={sub.id} value={sub.id}>
                   {sub.name}
@@ -347,7 +347,7 @@ export const ReligionCasteDropdowns = ({
               <SelectTrigger id="caste">
                 <SelectValue placeholder="Select caste" />
               </SelectTrigger>
-              <SelectContent className="z-[80]">
+              <SelectContent>
                 {castes.map((caste) => (
                   <SelectItem key={caste.id} value={caste.id}>
                     {caste.name}
@@ -368,7 +368,7 @@ export const ReligionCasteDropdowns = ({
                 <SelectTrigger id="sub-caste">
                   <SelectValue placeholder="Select sub-caste" />
                 </SelectTrigger>
-                <SelectContent className="z-[80]">
+                <SelectContent>
                   {subCastes.map((subcaste) => (
                     <SelectItem key={subcaste.id} value={subcaste.id}>
                       {subcaste.name}
