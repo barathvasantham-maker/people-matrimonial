@@ -243,68 +243,74 @@ const EditProfile = () => {
     setSubmitting(true);
 
     try {
-      const updateData: any = {
-        full_name: formData.full_name || null,
-        gender: formData.gender,
-        date_of_birth: formData.date_of_birth,
-        height_cm: formData.height_cm ? parseInt(formData.height_cm) : null,
-        marital_status: formData.marital_status,
-        children_status: formData.children_status,
-        religion_id: formData.religion_id || null,
-        country_id: formData.country_id || null,
-        state_id: formData.state_id || null,
-        district_id: formData.district_id || null,
-        local_body_id: formData.local_body_id || null,
-        city: formData.city || null,
-        is_nri: formData.is_nri,
-        native_country_id: formData.native_country_id || null,
-        native_state_id: formData.native_state_id || null,
-        native_district_id: formData.native_district_id || null,
-        native_local_body_id: formData.native_local_body_id || null,
-        native_city: formData.native_city || null,
-        education_id: formData.education_id || null,
-        additional_education_details: formData.additional_education_details || null,
-        occupation_id: formData.occupation_id || null,
-        occupation_details: formData.occupation_details || null,
-        annual_income_range: formData.annual_income_range || null,
-        about: formData.about || null,
-        mother_tongue_id: formData.mother_tongue_id || null,
-        languages: formData.languages,
-        family_members: formData.family_members ? parseInt(formData.family_members) : null,
-        father_status: formData.father_status || null,
-        mother_status: formData.mother_status || null,
-        siblings_male: formData.siblings_male ? parseInt(formData.siblings_male) : null,
-        siblings_female: formData.siblings_female ? parseInt(formData.siblings_female) : null,
-        brothers_married: formData.brothers_married ? parseInt(formData.brothers_married) : null,
-        brothers_married_children: formData.brothers_married_children ? parseInt(formData.brothers_married_children) : null,
-        brothers_unmarried: formData.brothers_unmarried ? parseInt(formData.brothers_unmarried) : null,
-        sisters_married: formData.sisters_married ? parseInt(formData.sisters_married) : null,
-        sisters_married_children: formData.sisters_married_children ? parseInt(formData.sisters_married_children) : null,
-        sisters_unmarried: formData.sisters_unmarried ? parseInt(formData.sisters_unmarried) : null,
-        food_preference: formData.food_preference,
-        smoking_habit: formData.smoking_habit,
-        drinking_habit: formData.drinking_habit,
-      };
+     const updateData: any = {
+  full_name: formData.full_name || null,
+  gender: formData.gender,
+  date_of_birth: formData.date_of_birth,
+  height_cm: formData.height_cm ? parseInt(formData.height_cm) : null,
+  marital_status: formData.marital_status,
+  children_status: formData.children_status,
 
-      const religionName = selectedReligion?.name?.toLowerCase() || '';
+  religion_id: formData.religion_id || null,
+
+  country_id: formData.country_id || null,
+  state_id: formData.state_id || null,
+  district_id: formData.district_id || null,
+  local_body_id: formData.local_body_id || null,
+  city: formData.city || null,
+  is_nri: formData.is_nri,
+
+  native_country_id: formData.native_country_id || null,
+  native_state_id: formData.native_state_id || null,
+  native_district_id: formData.native_district_id || null,
+  native_local_body_id: formData.native_local_body_id || null,
+  native_city: formData.native_city || null,
+
+  education_id: formData.education_id || null,
+  additional_education_details: formData.additional_education_details || null,
+  occupation_id: formData.occupation_id || null,
+  occupation_details: formData.occupation_details || null,
+  annual_income_range: formData.annual_income_range || null,
+
+  about: formData.about || null,
+  mother_tongue_id: formData.mother_tongue_id || null,
+  languages: formData.languages,
+
+  family_members: formData.family_members ? parseInt(formData.family_members) : null,
+  father_status: formData.father_status || null,
+  mother_status: formData.mother_status || null,
+  siblings_male: formData.siblings_male ? parseInt(formData.siblings_male) : null,
+  siblings_female: formData.siblings_female ? parseInt(formData.siblings_female) : null,
+  brothers_married: formData.brothers_married ? parseInt(formData.brothers_married) : null,
+  brothers_married_children: formData.brothers_married_children ? parseInt(formData.brothers_married_children) : null,
+  brothers_unmarried: formData.brothers_unmarried ? parseInt(formData.brothers_unmarried) : null,
+  sisters_married: formData.sisters_married ? parseInt(formData.sisters_married) : null,
+  sisters_married_children: formData.sisters_married_children ? parseInt(formData.sisters_married_children) : null,
+  sisters_unmarried: formData.sisters_unmarried ? parseInt(formData.sisters_unmarried) : null,
+
+  food_preference: formData.food_preference,
+  smoking_habit: formData.smoking_habit,
+  drinking_habit: formData.drinking_habit,
+
+  // Always save these — prevents caste being lost
+  caste_id: formData.caste_id || null,
+  sub_caste_id: formData.sub_caste_id || null,
+
+  christian_denomination_id: formData.christian_denomination_id || null,
+  muslim_subdivision_id: formData.muslim_subdivision_id || null,
+  jain_subcaste_id: formData.jain_subcaste_id || null,
+  parsi_jewish_id: formData.parsi_jewish_id || null,
+
+  rasi_id: formData.rasi_id || null,
+  nakshatra_id: formData.nakshatra_id || null,
+  dosham_id: formData.dosham_id || null,
+  gothram: formData.gothram || null,
+  astrology_chart_url: formData.astrology_chart_url || null,
+};
+
+
       
-      if (religionName === 'hindu') {
-        updateData.caste_id = formData.caste_id || null;
-        updateData.sub_caste_id = formData.sub_caste_id || null;
-        updateData.rasi_id = formData.rasi_id || null;
-        updateData.nakshatra_id = formData.nakshatra_id || null;
-        updateData.dosham_id = formData.dosham_id || null;
-        updateData.gothram = formData.gothram || null;
-        updateData.astrology_chart_url = formData.astrology_chart_url || null;
-      } else if (religionName === 'muslim') {
-        updateData.muslim_subdivision_id = formData.muslim_subdivision_id || null;
-      } else if (religionName === 'christian') {
-        updateData.christian_denomination_id = formData.christian_denomination_id || null;
-      } else if (religionName === 'jain') {
-        updateData.jain_subcaste_id = formData.jain_subcaste_id || null;
-      } else if (religionName === 'parsi' || religionName === 'jewish') {
-        updateData.parsi_jewish_id = formData.parsi_jewish_id || null;
-      }
+console.log("PROFILE UPDATE DATA =>", updateData);
 
       const { error } = await supabase
         .from('profiles')

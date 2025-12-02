@@ -17,6 +17,7 @@ interface ReligionCasteDropdownsProps {
   muslimSubdivisionId: string | null;
   jainSubcasteId: string | null;
   parsiJewishId: string | null;
+  /** e.g. "Hindu", "Muslim", "Christian" – from profile data */
   selectedReligionName?: string;
   onReligionChange: (id: string | null) => void;
   onCasteChange: (id: string | null) => void;
@@ -69,6 +70,9 @@ export const ReligionCasteDropdowns = ({
   const [parsiJewish, setParsiJewish] = useState<Subdivision[]>([]);
   const [loading, setLoading] = useState(false);
 
+  /**
+   * 1) Load master data on mount
+   */
   useEffect(() => {
     loadReligions();
     loadChristianDenominations();
@@ -77,6 +81,38 @@ export const ReligionCasteDropdowns = ({
     loadParsiJewish();
   }, []);
 
+  /**
+   * 2) If Edit Profile passes only selectedReligionName (e.g. "Hindu")
+   *    but religionId is null, auto-lookup the ID once.
+   */
+  useEffect(() => {
+    const mapReligionNameToId = async () => {
+      if (!religionId && selectedReligionName) {
+        const { data, error } = await supabase
+          .from("religions_new")
+          .select("id, name")
+          .ilike("name", selectedReligionName) // case-insensitive match
+          .maybeSingle();
+
+        if (error) {
+          console.error("Error mapping religion name to id:", error);
+          return;
+        }
+
+        if (data?.id) {
+          // This will trigger the other useEffect that loads castes
+          onReligionChange(data.id);
+        }
+      }
+    };
+
+    mapReligionNameToId();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [religionId, selectedReligionName]);
+
+  /**
+   * 3) Load castes when religion changes
+   */
   useEffect(() => {
     if (religionId) {
       loadCastes(religionId);
@@ -86,6 +122,9 @@ export const ReligionCasteDropdowns = ({
     }
   }, [religionId]);
 
+  /**
+   * 4) Load sub-castes when caste changes
+   */
   useEffect(() => {
     if (casteId) {
       loadSubCastes(casteId);
@@ -161,7 +200,9 @@ export const ReligionCasteDropdowns = ({
     if (error) {
       console.error("Error loading Christian denominations:", error);
     } else {
-      setChristianDenominations(data?.map(d => ({ id: d.id, name: d.denomination_name })) || []);
+      setChristianDenominations(
+        data?.map((d) => ({ id: d.id, name: d.denomination_name })) || []
+      );
     }
   };
 
@@ -175,7 +216,9 @@ export const ReligionCasteDropdowns = ({
     if (error) {
       console.error("Error loading Muslim subdivisions:", error);
     } else {
-      setMuslimSubdivisions(data?.map(d => ({ id: d.id, name: d.subdivision_name })) || []);
+      setMuslimSubdivisions(
+        data?.map((d) => ({ id: d.id, name: d.subdivision_name })) || []
+      );
     }
   };
 
@@ -189,7 +232,9 @@ export const ReligionCasteDropdowns = ({
     if (error) {
       console.error("Error loading Jain subcastes:", error);
     } else {
-      setJainSubcastes(data?.map(d => ({ id: d.id, name: d.subcaste_name })) || []);
+      setJainSubcastes(
+        data?.map((d) => ({ id: d.id, name: d.subcaste_name })) || []
+      );
     }
   };
 
@@ -203,19 +248,23 @@ export const ReligionCasteDropdowns = ({
     if (error) {
       console.error("Error loading Parsi/Jewish communities:", error);
     } else {
-      setParsiJewish(data?.map(d => ({ id: d.id, name: d.community_name })) || []);
+      setParsiJewish(
+        data?.map((d) => ({ id: d.id, name: d.community_name })) || []
+      );
     }
   };
 
-  const isChristianSelected = selectedReligionName.toLowerCase().includes('christian');
-  const isMuslimSelected = selectedReligionName.toLowerCase().includes('muslim');
-  const isJainSelected = selectedReligionName.toLowerCase().includes('jain');
-  const isParsiSelected = selectedReligionName.toLowerCase().includes('parsi');
-  const isJewishSelected = selectedReligionName.toLowerCase().includes('jewish');
-  const isHinduSelected = selectedReligionName.toLowerCase().includes('hindu');
-  const isSikhSelected = selectedReligionName.toLowerCase().includes('sikh');
-  const isBuddhistSelected = selectedReligionName.toLowerCase().includes('buddhist');
-  
+  const normalizedReligion = selectedReligionName.toLowerCase();
+  const isChristianSelected = normalizedReligion.includes("christian");
+  const isMuslimSelected = normalizedReligion.includes("muslim");
+  const isJainSelected = normalizedReligion.includes("jain");
+  const isParsiSelected = normalizedReligion.includes("parsi");
+  const isJewishSelected = normalizedReligion.includes("jewish");
+  const isHinduSelected = normalizedReligion.includes("hindu");
+  const isSikhSelected = normalizedReligion.includes("sikh");
+  const isBuddhistSelected = normalizedReligion.includes("buddhist");
+
+  // Caste/Sub-caste logic – you can adjust to only Hindu if you want
   const showCasteSubcaste = isHinduSelected || isSikhSelected || isBuddhistSelected;
 
   return (
