@@ -1,8 +1,10 @@
 // export-data.js
 const { createClient } = require('@supabase/supabase-js');
 
-const supabaseUrl = 'https://nsmvenvijsntictleipt.supabase.co';
-const supabaseAnonKey = 'eyJpc3MiOiJzdXBhYmFzZSIsInRlZiI6Im5zbXZlbnZpanNudGljdGxlaXB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzk3MjAwMDAsImV4cCI6MjA1NTI5NjAwMH0.pC3MiOuzdXBhYmFzZSIsInJlZiI6Im5zbXZlbnZpanNudGljdGljdF90eXBlIjoic2VydmljZV9yb2xlIiwiaWF0IjoxNzM5NzIwMDAwfQ.0d2z8Z7v9v9v9v9v9v9v9v9v9v9v9v9v9v9v9v9v9v8';
+const supabaseUrl = 'https://gahmslutglnivevjlwtr.supabase.co';
+
+const supabaseAnonKey =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhaG1zbHV0Z2xuaXZldmpsd3RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzNjE2NDUsImV4cCI6MjA4MDkzNzY0NX0._w24f0tRT-dc2mLzOqvXEFvSHBX1mD8TJ4tdBpT7NjI';
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
