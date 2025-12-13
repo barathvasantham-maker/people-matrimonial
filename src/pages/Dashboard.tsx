@@ -70,7 +70,7 @@ const Dashboard = () => {
     // Fetch profile data
     const { data: profile } = await supabase
       .from('profiles')
-      .select('id, photos, about, education_id, occupation_id, rasi_id, family_details')
+      .select('*')
       .eq('owner_user_id', user.id)
       .maybeSingle();
 

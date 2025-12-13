@@ -279,11 +279,15 @@ export default function Register() {
       const profileData = {
         owner_user_id: authData.user.id,
         profile_created_by: formData.profile_created_by,
+        full_name: formData.full_name,
         gender: formData.gender as 'male' | 'female',
         date_of_birth: formData.date_of_birth,
         marital_status: formData.marital_status as any,
         children_status: formData.children_status as any,
+        children_living_with: formData.children_living_with,
         height_cm: formData.height_cm,
+        body_type: formData.body_type,
+        complexion: formData.complexion,
         physical_condition: formData.physical_condition,
         mother_tongue_id: formData.mother_tongue_id,
         
@@ -295,19 +299,37 @@ export default function Register() {
         christian_denomination_id: formData.christian_denomination_id,
         jain_subcaste_id: formData.jain_subcaste_id,
         parsi_jewish_id: formData.parsi_jewish_id,
+        willing_inter_community: formData.willing_inter_community,
         
         // Education & Work
         education_id: formData.education_id,
+        education_name: formData.education_name,
         additional_education_details: formData.additional_education_details,
+        employment_type: formData.employment_type,
         occupation_id: formData.occupation_id,
+        occupation_name: formData.occupation_name,
         occupation_details: formData.occupation_details,
         annual_income_range: formData.annual_income_range,
+        income_currency: formData.income_currency,
         
         // Location
         country_id: formData.country_id,
         state_id: formData.state_id,
         district_id: formData.district_id,
         city: formData.city,
+        citizenship: formData.citizenship,
+        residential_status: formData.residential_status,
+        
+        // Family
+        family_type: formData.family_type,
+        family_status: formData.family_status,
+        family_values: formData.family_values,
+        father_occupation: formData.father_occupation,
+        mother_occupation: formData.mother_occupation,
+        brothers_married: formData.brothers_married,
+        brothers_unmarried: formData.brothers_unmarried,
+        sisters_married: formData.sisters_married,
+        sisters_unmarried: formData.sisters_unmarried,
         
         // Lifestyle
         food_preference: formData.food_preference as any,
@@ -317,6 +339,7 @@ export default function Register() {
         // Horoscope (if Hindu)
         rasi_id: formData.rasi_id,
         nakshatra_id: formData.nakshatra_id,
+        gothram: formData.gothram,
         dosham_id: formData.dosham_id,
         astrology_chart_url: formData.astrology_chart_url,
         
